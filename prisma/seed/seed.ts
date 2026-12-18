@@ -1218,7 +1218,7 @@ async function main() {
     },
   ];
 
-  const virtualCustomers = Array.from({ length: 40 }, (_, idx) => {
+  const virtualCustomers = Array.from({ length: 7 }, (_, idx) => {
     const num = String(idx + 1).padStart(2, "0");
     const fullName = `${pick(FIRST_NAMES)} ${pick(MIDDLE_NAMES)} ${pick(LAST_NAMES)}`;
     return {
@@ -1279,8 +1279,8 @@ async function main() {
     allProducts.push(created);
   }
 
-  // 4. Create 400 Orders over 6 months (~45% linked to PcBuild + Quotation)
-  const ORDER_COUNT = 400;
+  // 4. Create 30 Orders over 6 months (~45% linked to PcBuild + Quotation)
+  const ORDER_COUNT = 30;
   const orderTimestamps = buildMonthlyTimestamps(ORDER_COUNT, now);
 
   let buildCounter = 0;
@@ -1524,13 +1524,8 @@ async function main() {
     });
   }
 
-  // 5. Generate 4,200+ EventLog records matching conversion funnel
-  // Funnel target counts across 1,450 unique sessions -> 4,380+ events
-  // page_view (1450) -> product_view (1080) -> build_pc_start (740) -> build_pc_complete (480) -> add_to_cart (560) -> begin_checkout (440) -> purchase (360)
-  // Wait: strictly monotonic funnel:
-  // page_view (1450) > product_view (1080) > build_pc_start (740) > build_pc_complete (520) > add_to_cart (460) > begin_checkout (410) > purchase (360)
-  // Total = 1450 + 1080 + 740 + 520 + 460 + 410 + 360 = 5,020 events!
-  const TOTAL_SESSIONS = 1450;
+  // 5. Generate ~170 EventLog records matching conversion funnel across 50 sessions
+  const TOTAL_SESSIONS = 50;
   const sessionTimestamps = buildMonthlyTimestamps(TOTAL_SESSIONS, now);
   const eventRows: Prisma.EventLogCreateManyInput[] = [];
 
@@ -1542,7 +1537,7 @@ async function main() {
     const userId = rng() < 0.45 ? pick(customerUsers).id : null;
     const sampleProduct = pick(allProducts);
 
-    // Step 1: page_view (100% -> 1450)
+    // Step 1: page_view (100% -> 50)
     eventRows.push({
       sessionId,
       userId,
@@ -1553,8 +1548,8 @@ async function main() {
       createdAt: baseTime,
     });
 
-    // Step 2: product_view (~74.5% -> ~1080)
-    if (s < 1080) {
+    // Step 2: product_view (~76% -> 38)
+    if (s < Math.round(TOTAL_SESSIONS * 0.76)) {
       eventRows.push({
         sessionId,
         userId,
@@ -1567,8 +1562,8 @@ async function main() {
       });
     }
 
-    // Step 3: build_pc_start (740)
-    if (s < 740) {
+    // Step 3: build_pc_start (52% -> 26)
+    if (s < Math.round(TOTAL_SESSIONS * 0.52)) {
       eventRows.push({
         sessionId,
         userId,
@@ -1580,8 +1575,8 @@ async function main() {
       });
     }
 
-    // Step 4: build_pc_complete (520)
-    if (s < 520) {
+    // Step 4: build_pc_complete (36% -> 18)
+    if (s < Math.round(TOTAL_SESSIONS * 0.36)) {
       eventRows.push({
         sessionId,
         userId,
@@ -1593,8 +1588,8 @@ async function main() {
       });
     }
 
-    // Step 5: add_to_cart (460)
-    if (s < 460) {
+    // Step 5: add_to_cart (30% -> 15)
+    if (s < Math.round(TOTAL_SESSIONS * 0.30)) {
       eventRows.push({
         sessionId,
         userId,
@@ -1607,8 +1602,8 @@ async function main() {
       });
     }
 
-    // Step 6: begin_checkout (410)
-    if (s < 410) {
+    // Step 6: begin_checkout (24% -> 12)
+    if (s < Math.round(TOTAL_SESSIONS * 0.24)) {
       eventRows.push({
         sessionId,
         userId,
@@ -1620,8 +1615,8 @@ async function main() {
       });
     }
 
-    // Step 7: purchase (360)
-    if (s < 360) {
+    // Step 7: purchase (20% -> 10)
+    if (s < Math.round(TOTAL_SESSIONS * 0.20)) {
       eventRows.push({
         sessionId,
         userId,
@@ -1695,7 +1690,7 @@ async function main() {
     "curl/8.9.1",
   ];
 
-  const securityTimestamps = buildMonthlyTimestamps(90, now);
+  const securityTimestamps = buildMonthlyTimestamps(20, now);
   const securityRows: Prisma.SecurityLogCreateManyInput[] = securityTimestamps.map((ts) => {
     const spec = pickWeighted(SECURITY_EVENT_SPECS.map((s) => ({ value: s, weight: s.weight })));
     return {
@@ -1842,7 +1837,7 @@ async function main() {
       SoLuong: s._count._all,
     })),
   );
-  console.log("7) TÀI KHOẢN SEED:", allUsers.length, "tài khoản (3 demo + 40 khách hàng ảo, mật khẩu: 123456).");
+  console.log("7) TÀI KHOẢN SEED:", allUsers.length, "tài khoản (3 demo + 7 khách hàng ảo, mật khẩu: 123456).");
 }
 
 main()

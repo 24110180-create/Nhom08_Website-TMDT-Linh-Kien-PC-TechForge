@@ -26,14 +26,13 @@
 
 ```text
 ├── database/
-│   ├── schema.sql           # Script DDL tạo 12 bảng MySQL 8.0
-│   └── techforge_pc.sql     # File SQL đầy đủ cấu trúc + dữ liệu mẫu (import để truy vấn trực tiếp)
+│   └── techforge_pc.sql     # File SQL duy nhất gồm cấu trúc 12 bảng + dữ liệu mẫu MySQL (152 KB)
 ├── docs/
 │   ├── PROJECT_CONTEXT.md   # Tài liệu kiến trúc & quy ước API chuẩn hóa
 │   └── GUIDE.md             # Hướng dẫn kịch bản demo đầu-cuối & deploy Vercel
 ├── prisma/
 │   ├── schema.prisma        # Định nghĩa 12 bảng MySQL chuẩn hóa
-│   └── seed/seed.ts         # Dữ liệu mẫu (43 users, 64 SP, 400 đơn, 5.020 events, 90 security logs)
+│   └── seed/seed.ts         # Dữ liệu mẫu gọn nhẹ (10 users, 64 SP, 30 đơn, ~170 events, 20 security logs)
 ├── public/
 │   ├── fonts/               # Font Unicode Roboto hỗ trợ Tiếng Việt cho PDF
 │   └── images/products/     # Ảnh chụp studio phần cứng cho 8 danh mục

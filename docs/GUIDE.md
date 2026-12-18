@@ -58,7 +58,7 @@ cp .env.example .env
 npx prisma db push
 npx prisma generate
 
-# Nạp dữ liệu mẫu (43 users, 64 sản phẩm, 400 đơn hàng, EventLog & SecurityLog)
+# Nạp dữ liệu mẫu gọn nhẹ (10 users, 64 sản phẩm, 30 đơn hàng, ~170 EventLog & 20 SecurityLog)
 npx tsx prisma/seed/seed.ts
 
 # Chạy bộ kiểm thử tự động & in bảng thống kê Chương 7

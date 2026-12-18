@@ -72,8 +72,7 @@ src/
     ├── format.ts                    # Định dạng VND & sinh mã TF*
     └── utils.ts                     # cn() helper (shadcn/ui)
 database/
-├── schema.sql                       # DDL tạo 12 bảng MySQL 8.0
-└── techforge_pc.sql                 # Dump MySQL đầy đủ cấu trúc + dữ liệu mẫu (import trực tiếp để truy vấn)
+└── techforge_pc.sql                 # File SQL MySQL 8.0 duy nhất gồm DDL 12 bảng + dữ liệu mẫu gọn nhẹ (import trực tiếp để truy vấn)
 prisma/
 ├── schema.prisma                    # 12 bảng MySQL chuẩn hóa
 └── seed/seed.ts                     # Dữ liệu mẫu users, categories, products, specs, orders, events & security logs
