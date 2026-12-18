@@ -1,0 +1,303 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Role {
+  CUSTOMER
+  STAFF
+  ADMIN
+}
+
+enum CategoryCode {
+  CPU
+  MAINBOARD
+  RAM
+  VGA
+  SSD
+  PSU
+  CASE
+  COOLER
+}
+
+enum TargetSegment {
+  GAMING
+  WORKSTATION
+  OFFICE
+}
+
+enum OrderStatus {
+  PENDING
+  CONFIRMED
+  PROCESSING
+  SHIPPED
+  DELIVERED
+  CANCELLED
+}
+
+enum PaymentMethod {
+  VNPAY
+  COD
+  INSTALLMENT
+}
+
+enum PaymentStatus {
+  PENDING
+  SUCCESS
+  FAILED
+  REFUNDED
+}
+
+enum SecuritySeverity {
+  INFO
+  LOW
+  MEDIUM
+  HIGH
+  CRITICAL
+}
+
+model User {
+  id           String        @id @default(cuid())
+  email        String        @unique
+  passwordHash String
+  fullName     String
+  phone        String?
+  role         Role          @default(CUSTOMER)
+  isActive     Boolean       @default(true)
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+
+  builds       PcBuild[]
+  quotations   Quotation[]
+  orders       Order[]
+  eventLogs    EventLog[]
+  securityLogs SecurityLog[]
+
+  @@index([role])
+}
+
+model Category {
+  id          String       @id @default(cuid())
+  code        CategoryCode @unique
+  name        String
+  slug        String       @unique
+  description String?
+  sortOrder   Int          @default(0)
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+
+  products    Product[]
+}
+
+model Product {
+  id          String        @id @default(cuid())
+  sku         String        @unique
+  name        String
+  slug        String        @unique
+  brand       String
+  description String?
+  imageUrl    String?
+  costPrice   Decimal       @db.Decimal(14, 2)
+  salePrice   Decimal       @db.Decimal(14, 2)
+  stockQty    Int           @default(0)
+  ratingAvg   Float         @default(0)
+  isActive    Boolean       @default(true)
+  categoryId  String
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+
+  category    Category      @relation(fields: [categoryId], references: [id])
+  spec        ProductSpec?
+  buildItems  PcBuildItem[]
+  orderItems  OrderItem[]
+
+  @@index([categoryId])
+  @@index([isActive, salePrice])
+}
+
+model ProductSpec {
+  id            String   @id @default(cuid())
+  productId     String   @unique
+  socket        String?
+  ramType       String?
+  ramSlots      Int?
+  maxRamGb      Int?
+  ramCapacityGb Int?
+  tdpWatt       Int?
+  psuWattage    Int?
+  formFactor    String?
+  vgaLengthMm   Int?
+  caseMaxVgaMm  Int?
+  specJson      Json?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  product       Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@index([socket])
+  @@index([ramType])
+}
+
+model PcBuild {
+  id            String        @id @default(cuid())
+  name          String
+  shareCode     String        @unique
+  targetSegment TargetSegment @default(OFFICE)
+  totalPrice    Decimal       @default(0) @db.Decimal(14, 2)
+  totalWattage  Int           @default(0)
+  isCompatible  Boolean       @default(true)
+  userId        String?
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+
+  user          User?         @relation(fields: [userId], references: [id], onDelete: SetNull)
+  items         PcBuildItem[]
+  quotations    Quotation[]
+  orders        Order[]
+
+  @@index([userId])
+  @@index([targetSegment])
+}
+
+model PcBuildItem {
+  id        String       @id @default(cuid())
+  buildId   String
+  productId String
+  slotRole  CategoryCode
+  quantity  Int          @default(1)
+  createdAt DateTime     @default(now())
+
+  build     PcBuild      @relation(fields: [buildId], references: [id], onDelete: Cascade)
+  product   Product      @relation(fields: [productId], references: [id])
+
+  @@unique([buildId, productId])
+  @@index([buildId])
+}
+
+model Quotation {
+  id               String   @id @default(cuid())
+  verifyCode       String   @unique
+  buildId          String
+  userId           String?
+  customerName     String?
+  customerEmail    String?
+  totalAmount      Decimal  @db.Decimal(14, 2)
+  docHashSha256    String
+  digitalSignature String
+  publicKeyId      String?
+  expiresAt        DateTime
+  isRevoked        Boolean  @default(false)
+  createdAt        DateTime @default(now())
+
+  build            PcBuild  @relation(fields: [buildId], references: [id])
+  user             User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([buildId])
+  @@index([userId])
+}
+
+model Order {
+  id                String        @id @default(cuid())
+  orderCode         String        @unique
+  userId            String?
+  buildId           String?
+  customerName      String
+  customerPhone     String
+  customerEmail     String?
+  shippingAddress   String
+  status            OrderStatus   @default(PENDING)
+  paymentMethod     PaymentMethod @default(VNPAY)
+  installmentMonths Int?
+  totalAmount       Decimal       @db.Decimal(14, 2)
+  utmSource         String?
+  utmCampaign       String?
+  note              String?
+  createdAt         DateTime      @default(now())
+  updatedAt         DateTime      @updatedAt
+
+  user              User?         @relation(fields: [userId], references: [id], onDelete: SetNull)
+  build             PcBuild?      @relation(fields: [buildId], references: [id], onDelete: SetNull)
+  items             OrderItem[]
+  payments          Payment[]
+
+  @@index([userId])
+  @@index([status])
+  @@index([utmSource])
+  @@index([createdAt])
+}
+
+model OrderItem {
+  id        String  @id @default(cuid())
+  orderId   String
+  productId String
+  quantity  Int     @default(1)
+  unitPrice Decimal @db.Decimal(14, 2)
+  unitCost  Decimal @db.Decimal(14, 2)
+
+  order     Order   @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  product   Product @relation(fields: [productId], references: [id])
+
+  @@index([orderId])
+  @@index([productId])
+}
+
+model Payment {
+  id               String        @id @default(cuid())
+  orderId          String
+  txnRef           String        @unique
+  vnpTransactionNo String?
+  amount           Decimal       @db.Decimal(14, 2)
+  bankCode         String?
+  responseCode     String?
+  status           PaymentStatus @default(PENDING)
+  checksumValid    Boolean       @default(false)
+  rawPayload       Json?
+  paidAt           DateTime?
+  createdAt        DateTime      @default(now())
+  updatedAt        DateTime      @updatedAt
+
+  order            Order         @relation(fields: [orderId], references: [id], onDelete: Cascade)
+
+  @@index([orderId])
+  @@index([status])
+}
+
+model EventLog {
+  id          String   @id @default(cuid())
+  sessionId   String
+  userId      String?
+  eventName   String
+  pagePath    String?
+  productId   String?
+  utmSource   String?
+  utmCampaign String?
+  deviceType  String?
+  metadata    Json?
+  createdAt   DateTime @default(now())
+
+  user        User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([sessionId])
+  @@index([eventName, createdAt])
+  @@index([utmSource])
+}
+
+model SecurityLog {
+  id        String           @id @default(cuid())
+  userId    String?
+  eventType String
+  severity  SecuritySeverity @default(INFO)
+  ipAddress String?
+  userAgent String?
+  details   Json?
+  createdAt DateTime         @default(now())
+
+  user      User?            @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([eventType, createdAt])
+  @@index([severity])
+}
