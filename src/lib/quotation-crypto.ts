@@ -1,7 +1,9 @@
 import crypto from "node:crypto";
+import fs from "node:fs";
+import path from "node:path";
 import QRCode from "qrcode";
 
-interface RsaKeyPair {
+export interface RsaKeyPair {
   keyId: string;
   privateKey: string;
   publicKey: string;
@@ -10,6 +12,8 @@ interface RsaKeyPair {
 const globalForQuoteKeys = globalThis as unknown as {
   quoteRsaKeyPair?: RsaKeyPair;
 };
+
+const DEV_KEY_FILE = path.join(process.cwd(), ".techforge-dev-rsa.json");
 
 function normalizePem(raw?: string): string | null {
   if (!raw || raw.trim().length === 0) return null;
@@ -25,26 +29,48 @@ export function getQuotationRsaKeys(): RsaKeyPair {
     return { keyId, privateKey: envPrivate, publicKey: envPublic };
   }
 
+  if (globalForQuoteKeys.quoteRsaKeyPair) {
+    return globalForQuoteKeys.quoteRsaKeyPair;
+  }
+
   if (process.env.NODE_ENV === "production") {
     throw new Error(
       "QUOTE_RSA_PRIVATE_KEY and QUOTE_RSA_PUBLIC_KEY must be set in production.",
     );
   }
 
-  if (!globalForQuoteKeys.quoteRsaKeyPair) {
-    const { privateKey, publicKey } = crypto.generateKeyPairSync("rsa", {
-      modulusLength: 2048,
-      publicKeyEncoding: { type: "spki", format: "pem" },
-      privateKeyEncoding: { type: "pkcs8", format: "pem" },
-    });
-    globalForQuoteKeys.quoteRsaKeyPair = {
-      keyId: `${keyId}-dev`,
-      privateKey,
-      publicKey,
-    };
+  try {
+    if (fs.existsSync(DEV_KEY_FILE)) {
+      const parsed = JSON.parse(fs.readFileSync(DEV_KEY_FILE, "utf-8")) as RsaKeyPair;
+      if (parsed.privateKey && parsed.publicKey) {
+        globalForQuoteKeys.quoteRsaKeyPair = parsed;
+        return parsed;
+      }
+    }
+  } catch {
+    // Regenerate dev key file if corrupt
   }
 
-  return globalForQuoteKeys.quoteRsaKeyPair;
+  const { privateKey, publicKey } = crypto.generateKeyPairSync("rsa", {
+    modulusLength: 2048,
+    publicKeyEncoding: { type: "spki", format: "pem" },
+    privateKeyEncoding: { type: "pkcs8", format: "pem" },
+  });
+
+  const devPair: RsaKeyPair = {
+    keyId: `${keyId}-dev`,
+    privateKey,
+    publicKey,
+  };
+
+  try {
+    fs.writeFileSync(DEV_KEY_FILE, JSON.stringify(devPair, null, 2), "utf-8");
+  } catch {
+    // Safe fallback if read-only filesystem
+  }
+
+  globalForQuoteKeys.quoteRsaKeyPair = devPair;
+  return devPair;
 }
 
 function sortJsonValue(value: unknown): unknown {
@@ -103,6 +129,14 @@ export function verifyQuotationSignature(
 export async function generateQuoteQrDataUrl(verifyUrl: string): Promise<string> {
   return QRCode.toDataURL(verifyUrl, {
     width: 180,
+    margin: 1,
+    errorCorrectionLevel: "M",
+  });
+}
+
+export async function generateQuoteQrPngBuffer(verifyUrl: string): Promise<Buffer> {
+  return QRCode.toBuffer(verifyUrl, {
+    width: 220,
     margin: 1,
     errorCorrectionLevel: "M",
   });

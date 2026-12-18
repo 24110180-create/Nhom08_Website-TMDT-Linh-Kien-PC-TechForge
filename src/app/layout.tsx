@@ -1,5 +1,9 @@
+import { Suspense } from "react";
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
+import { Footer } from "@/components/layout/footer";
+import { Navbar } from "@/components/layout/navbar";
+import { AppProviders } from "@/components/providers/app-providers";
 import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import "./globals.css";
@@ -15,22 +19,35 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "TechForge PC — Linh kiện PC & Build PC tự động",
+  title: {
+    default: "TechForge PC — Linh kiện PC & Build PC tự động",
+    template: "%s | TechForge PC",
+  },
   description:
-    "Website TMĐT Linh kiện PC & Thiết bị công nghệ tích hợp công cụ Build PC tự động, kiểm tra tương thích và báo giá PDF ký số.",
+    "Website TMĐT Linh kiện PC & Thiết bị công nghệ tích hợp công cụ Build PC tự động, kiểm tra tương thích phần cứng, AI Advisor và báo giá PDF ký số RSA/SHA-256.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="vi"
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
+      className={`dark ${geistSans.variable} ${geistMono.variable} h-full`}
     >
-      <body className="min-h-full flex flex-col">
-        <TooltipProvider>
-          {children}
-          <Toaster richColors position="top-right" />
-        </TooltipProvider>
+      <body className="min-h-full flex flex-col bg-slate-950 text-slate-100">
+        <AppProviders>
+          <TooltipProvider>
+            <Suspense
+              fallback={
+                <header className="h-16 border-b border-slate-800/80 bg-slate-950/85" />
+              }
+            >
+              <Navbar />
+            </Suspense>
+            <main className="flex-1">{children}</main>
+            <Footer />
+            <Toaster richColors position="top-right" />
+          </TooltipProvider>
+        </AppProviders>
       </body>
     </html>
   );
