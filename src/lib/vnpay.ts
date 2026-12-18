@@ -17,10 +17,29 @@ export interface BuildVnpayUrlInput {
   createDate?: Date;
 }
 
+export function isVnpayConfigured(): boolean {
+  const tmn = process.env.VNPAY_TMN_CODE || process.env.VNP_TMN_CODE || "";
+  const secret =
+    process.env.VNPAY_HASH_SECRET || process.env.VNP_HASH_SECRET || "";
+  return (
+    tmn.trim().length > 0 &&
+    secret.trim().length > 0 &&
+    !tmn.startsWith("YOUR_") &&
+    !secret.startsWith("YOUR_")
+  );
+}
+
 export function getVnpayConfig(overrideConfig?: Partial<VnpayConfig>): VnpayConfig {
-  const tmnCode = overrideConfig?.tmnCode ?? process.env.VNPAY_TMN_CODE ?? "";
+  const tmnCode =
+    overrideConfig?.tmnCode ??
+    process.env.VNPAY_TMN_CODE ??
+    process.env.VNP_TMN_CODE ??
+    "";
   const hashSecret =
-    overrideConfig?.hashSecret ?? process.env.VNPAY_HASH_SECRET ?? "";
+    overrideConfig?.hashSecret ??
+    process.env.VNPAY_HASH_SECRET ??
+    process.env.VNP_HASH_SECRET ??
+    "";
   const vnpUrl =
     overrideConfig?.vnpUrl ??
     process.env.VNPAY_URL ??

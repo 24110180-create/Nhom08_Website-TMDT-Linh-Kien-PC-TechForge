@@ -1,11 +1,12 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { ShoppingCart, Wrench } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { useCart } from "@/components/providers/app-providers";
+import { trackEvent } from "@/lib/tracker";
 
 interface ProductDetailActionsProps {
   product: {
@@ -24,6 +25,13 @@ interface ProductDetailActionsProps {
 export function ProductDetailActions({ product }: ProductDetailActionsProps) {
   const { addItem } = useCart();
   const [qty, setQty] = useState(1);
+
+  useEffect(() => {
+    trackEvent("product_view", {
+      productId: product.id,
+      metadata: { sku: product.sku, category: product.categoryCode },
+    });
+  }, [product.id, product.sku, product.categoryCode]);
 
   return (
     <div className="flex flex-wrap items-center gap-3">
@@ -65,6 +73,10 @@ export function ProductDetailActions({ product }: ProductDetailActionsProps) {
             },
             qty,
           );
+          trackEvent("add_to_cart", {
+            productId: product.id,
+            metadata: { sku: product.sku, quantity: qty },
+          });
           toast.success(`Đã thêm ${qty}× "${product.name}" vào giỏ hàng.`);
         }}
         className="gap-2 bg-cyan-500 font-bold text-slate-950 hover:bg-cyan-400"

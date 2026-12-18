@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import { Footer } from "@/components/layout/footer";
 import { Navbar } from "@/components/layout/navbar";
+import { RouteTracker } from "@/components/layout/route-tracker";
 import { AppProviders } from "@/components/providers/app-providers";
 import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -41,6 +42,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
                 <header className="h-16 border-b border-slate-800/80 bg-slate-950/85" />
               }
             >
+              <RouteTracker />
               <Navbar />
             </Suspense>
             <main className="flex-1">{children}</main>

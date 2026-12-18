@@ -1,18 +1,95 @@
 "use client";
 
-import React from "react";
+import React, { useState, useSyncExternalStore } from "react";
 import Link from "next/link";
-import { ArrowRight, Minus, Plus, ShoppingBag, Trash2, Wrench } from "lucide-react";
+import {
+  ArrowRight,
+  Mail,
+  Minus,
+  Plus,
+  ShoppingBag,
+  Sparkles,
+  Trash2,
+  Wrench,
+} from "lucide-react";
+import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { Separator } from "@/components/ui/separator";
-import { useCart } from "@/components/providers/app-providers";
+import {
+  readPreferredSegment,
+  useAuth,
+  useCart,
+} from "@/components/providers/app-providers";
 import { formatVnd } from "@/lib/format";
+
+function subscribeNoop() {
+  return () => {};
+}
 
 export default function CartPage() {
   const { items, totalItems, totalAmount, updateQuantity, removeItem, clearCart } =
     useCart();
+  const { user } = useAuth();
+
+  const savedSegment = useSyncExternalStore(
+    subscribeNoop,
+    readPreferredSegment,
+    () => null,
+  );
+  const segment = savedSegment ?? "GAMING";
+  const voucherCode =
+    segment === "WORKSTATION"
+      ? "TF-WORK15"
+      : segment === "OFFICE"
+        ? "TF-OFFICE5"
+        : "TF-GAMING10";
+
+  const [emailPreview, setEmailPreview] = useState<string | null>(null);
+  const [sendingEmail, setSendingEmail] = useState(false);
+
+  const handlePreviewRemarketingEmail = async () => {
+    setSendingEmail(true);
+    try {
+      const res = await fetch("/api/email/send", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          type: "remarketing",
+          to: user?.email || "customer@techforge.vn",
+          customerName: user?.fullName || "Khách hàng TechForge PC",
+          targetSegment: segment,
+          voucherCode,
+        }),
+      });
+      const json = (await res.json()) as {
+        success: boolean;
+        error?: string;
+        data?: { sent: boolean; htmlPreview: string };
+      };
+      if (!json.success || !json.data) {
+        toast.error(json.error || "Không thể tạo email remarketing.");
+        return;
+      }
+      setEmailPreview(json.data.htmlPreview);
+      toast.success(
+        json.data.sent
+          ? "Đã gửi email Remarketing qua Resend!"
+          : "Đã tạo Email Remarketing Preview!",
+      );
+    } catch {
+      toast.error("Lỗi kết nối máy chủ email.");
+    } finally {
+      setSendingEmail(false);
+    }
+  };
 
   return (
     <div className="mx-auto max-w-6xl space-y-6 px-4 py-8 sm:px-6">
@@ -38,6 +115,36 @@ export default function CartPage() {
           </Button>
         )}
       </div>
+
+      {/* Remarketing Voucher Banner */}
+      <Card className="border-emerald-500/35 bg-gradient-to-r from-emerald-950/35 via-slate-900 to-cyan-950/35">
+        <CardContent className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
+          <div className="space-y-1">
+            <div className="flex flex-wrap items-center gap-2">
+              <Badge className="gap-1 border border-emerald-500/40 bg-emerald-500/15 text-emerald-300">
+                <Sparkles className="h-3 w-3" />
+                Voucher Remarketing • {segment}
+              </Badge>
+              <Badge className="border border-cyan-500/40 bg-cyan-500/15 font-mono text-cyan-300">
+                {voucherCode}
+              </Badge>
+            </div>
+            <p className="text-xs text-slate-300">
+              Ưu đãi cá nhân hóa theo phân khúc cấu hình gần nhất của bạn. Miễn phí lắp ráp &amp; cân màu/test tải 12h.
+            </p>
+          </div>
+          <Button
+            size="sm"
+            variant="outline"
+            disabled={sendingEmail}
+            onClick={handlePreviewRemarketingEmail}
+            className="shrink-0 gap-1.5 border-emerald-500/40 bg-slate-950 text-xs text-emerald-300 hover:bg-emerald-500/15"
+          >
+            <Mail className="h-3.5 w-3.5" />
+            {sendingEmail ? "Đang tạo..." : "Xem Email Remarketing"}
+          </Button>
+        </CardContent>
+      </Card>
 
       {items.length === 0 ? (
         <Card className="border-slate-800 bg-slate-900/60 py-14 text-center">
@@ -183,6 +290,26 @@ export default function CartPage() {
           </div>
         </div>
       )}
+
+      <Dialog
+        open={Boolean(emailPreview)}
+        onOpenChange={(open) => !open && setEmailPreview(null)}
+      >
+        <DialogContent className="max-h-[85vh] overflow-hidden border-slate-800 bg-slate-950 text-slate-100 sm:max-w-2xl">
+          <DialogHeader>
+            <DialogTitle className="text-emerald-400">
+              Email Remarketing Preview ({segment})
+            </DialogTitle>
+          </DialogHeader>
+          {emailPreview && (
+            <iframe
+              title="Remarketing Email Preview"
+              srcDoc={emailPreview}
+              className="h-[60vh] w-full rounded-xl border border-slate-800 bg-white"
+            />
+          )}
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

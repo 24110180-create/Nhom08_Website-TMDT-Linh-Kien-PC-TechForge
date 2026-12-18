@@ -59,13 +59,9 @@ import {
   useAuth,
   useCart,
 } from "@/components/providers/app-providers";
-import {
-  checkPcCompatibility,
-  type CategorySlot,
-  type PcBuildComponentInput,
-  type PcComponentSpec,
-} from "@/lib/compatibility";
+import { checkPcCompatibility, type CategorySlot, type PcBuildComponentInput, type PcComponentSpec } from "@/lib/compatibility";
 import { formatVnd } from "@/lib/format";
+import { trackEvent } from "@/lib/tracker";
 
 export interface StudioProduct {
   id: string;
@@ -237,6 +233,9 @@ export function BuildPcStudio({
   );
 
   const selectProductForSlot = (slot: CategorySlot, product: StudioProduct) => {
+    if (selectedList.length === 0) {
+      trackEvent("build_pc_start", { metadata: { firstSlot: slot } });
+    }
     setSelectedMap((prev) => ({
       ...prev,
       [slot]: { slotRole: slot, quantity: 1, product },
@@ -377,6 +376,9 @@ export function BuildPcStudio({
         return;
       }
       applyBuiltItems(json.data.items, json.data.targetSegment);
+      trackEvent("build_pc_complete", {
+        metadata: { source: "auto_budget", targetSegment: json.data.targetSegment },
+      });
       setAutoModalOpen(false);
       toast.success(
         `Đã tự động lắp cấu hình ${json.data.targetSegment} tương thích 100%!`,
@@ -464,6 +466,9 @@ export function BuildPcStudio({
       setShareResult({
         shareCode: json.data.build.shareCode,
         shareUrl: json.data.shareUrl,
+      });
+      trackEvent("build_pc_share", {
+        metadata: { shareCode: json.data.build.shareCode, segment: compatibility.targetSegment },
       });
       toast.success(`Đã tạo link chia sẻ ${json.data.build.shareCode}!`);
     } catch {
@@ -560,6 +565,9 @@ export function BuildPcStudio({
       })),
     );
     toast.success(`Đã thêm cả bộ (${selectedList.length} hạng mục) vào giỏ hàng!`);
+    trackEvent("add_to_cart", {
+      metadata: { source: "build_pc_studio", itemCount: selectedList.length },
+    });
   };
 
   return (

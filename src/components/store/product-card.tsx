@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { useCart } from "@/components/providers/app-providers";
 import { formatVnd } from "@/lib/format";
+import { trackEvent } from "@/lib/tracker";
 
 export interface ProductCardItem {
   id: string;
@@ -100,6 +101,10 @@ export function ProductCard({ product }: { product: ProductCardItem }) {
                   },
                   1,
                 );
+                trackEvent("add_to_cart", {
+                  productId: product.id,
+                  metadata: { sku: product.sku, quantity: 1 },
+                });
                 toast.success(`Đã thêm "${product.name}" vào giỏ hàng.`);
               }}
               className="h-8 gap-1.5 bg-cyan-500/15 text-xs font-semibold text-cyan-300 border border-cyan-500/40 hover:bg-cyan-500 hover:text-slate-950"

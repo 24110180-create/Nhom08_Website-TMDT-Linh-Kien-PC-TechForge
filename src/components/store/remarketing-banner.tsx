@@ -87,6 +87,9 @@ export function RemarketingBanner() {
             <Badge variant="outline" className="border-slate-700 font-mono text-[11px] text-slate-300">
               Segment: {segment}
             </Badge>
+            <Badge className="border border-emerald-500/40 bg-emerald-500/15 font-mono text-[11px] text-emerald-300">
+              Voucher: {segment === "WORKSTATION" ? "TF-WORK15" : segment === "OFFICE" ? "TF-OFFICE5" : "TF-GAMING10"}
+            </Badge>
           </div>
           <h2 className="flex items-center gap-2 text-lg font-bold text-slate-50 sm:text-xl">
             <Icon className="h-5 w-5 text-cyan-400 shrink-0" />

@@ -7,6 +7,7 @@ import {
   apiUnauthorized,
   type ApiResponse,
 } from "@/lib/api-response";
+import { recordSecurityLog } from "@/lib/security-log";
 
 export const AUTH_COOKIE_NAME = "techforge_token";
 
@@ -121,6 +122,39 @@ export function requireRole(
   }
 
   if (!allowedRoles.includes(auth.user.role)) {
+    return { user: null, errorResponse: apiForbidden() };
+  }
+
+  return { user: auth.user, errorResponse: null };
+}
+
+/**
+ * RBAC check that logs unauthorized role escalation attempts into SecurityLog.
+ */
+export async function requireRoleWithAudit(
+  request: Request,
+  allowedRoles: Role[],
+): Promise<
+  | { user: AuthTokenPayload; errorResponse: null }
+  | { user: null; errorResponse: NextResponse<ApiResponse<never>> }
+> {
+  const auth = requireAuth(request);
+  if (auth.errorResponse || !auth.user) {
+    return auth;
+  }
+
+  if (!allowedRoles.includes(auth.user.role)) {
+    await recordSecurityLog({
+      userId: auth.user.sub,
+      eventType: "UNAUTHORIZED_RBAC_ACCESS",
+      severity: "HIGH",
+      request,
+      details: {
+        role: auth.user.role,
+        requiredRoles: allowedRoles,
+        path: new URL(request.url).pathname,
+      },
+    });
     return { user: null, errorResponse: apiForbidden() };
   }
 

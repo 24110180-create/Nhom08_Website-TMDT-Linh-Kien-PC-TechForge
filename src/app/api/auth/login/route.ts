@@ -13,6 +13,7 @@ import {
 } from "@/lib/auth";
 import prisma from "@/lib/prisma";
 import { checkRateLimit } from "@/lib/rate-limit";
+import { enforceCsrfOrigin } from "@/lib/security";
 import { getClientMeta, recordSecurityLog } from "@/lib/security-log";
 
 const loginSchema = z.object({
@@ -22,20 +23,8 @@ const loginSchema = z.object({
 
 export async function POST(request: Request) {
   try {
-    const meta = getClientMeta(request);
-    const rl = await checkRateLimit(`auth:login:${meta.ipAddress ?? "local"}`, {
-      limit: 20,
-      windowSeconds: 60,
-    });
-    if (!rl.success) {
-      await recordSecurityLog({
-        eventType: "RATE_LIMIT_EXCEEDED",
-        severity: "HIGH",
-        request,
-        details: { endpoint: "/api/auth/login" },
-      });
-      return apiRateLimited();
-    }
+    const csrfError = await enforceCsrfOrigin(request);
+    if (csrfError) return csrfError;
 
     const body = await request.json().catch(() => null);
     const parsed = loginSchema.safeParse(body);
@@ -46,37 +35,60 @@ export async function POST(request: Request) {
     }
 
     const email = parsed.data.email.trim().toLowerCase();
+    const meta = getClientMeta(request);
+    const rlKey = `auth:login:fail:${meta.ipAddress ?? "local"}:${email}`;
+
+    // Check existing failed attempts window (max 5 failed attempts / 5 minutes)
     const user = await prisma.user.findUnique({ where: { email } });
 
     if (!user || !user.isActive) {
+      const rl = await checkRateLimit(rlKey, { limit: 5, windowSeconds: 300 });
       await recordSecurityLog({
-        eventType: "LOGIN_FAILED",
-        severity: "MEDIUM",
+        eventType: rl.success ? "LOGIN_FAILED" : "RATE_LIMIT_EXCEEDED",
+        severity: rl.success ? "MEDIUM" : "HIGH",
         request,
-        details: { email, reason: "USER_NOT_FOUND_OR_INACTIVE" },
+        details: {
+          email,
+          reason: rl.success ? "USER_NOT_FOUND_OR_INACTIVE" : "TOO_MANY_LOGIN_ATTEMPTS",
+          remaining: rl.remaining,
+        },
       });
+      if (!rl.success) {
+        return apiRateLimited(
+          "Đăng nhập sai quá 5 lần trong 5 phút. Tài khoản tạm khóa thử lại sau.",
+        );
+      }
       return apiUnauthorized("Email hoặc mật khẩu không chính xác.");
     }
 
     const ok = await verifyPassword(parsed.data.password, user.passwordHash);
     if (!ok) {
+      const rl = await checkRateLimit(rlKey, { limit: 5, windowSeconds: 300 });
       await recordSecurityLog({
         userId: user.id,
-        eventType: "LOGIN_FAILED",
-        severity: "MEDIUM",
+        eventType: rl.success ? "LOGIN_FAILED" : "RATE_LIMIT_EXCEEDED",
+        severity: rl.success ? "MEDIUM" : "HIGH",
         request,
-        details: { email, reason: "INVALID_PASSWORD" },
+        details: {
+          email,
+          reason: rl.success ? "INVALID_PASSWORD" : "TOO_MANY_LOGIN_ATTEMPTS",
+          remaining: rl.remaining,
+        },
       });
+      if (!rl.success) {
+        return apiRateLimited(
+          "Đăng nhập sai quá 5 lần trong 5 phút. Vui lòng thử lại sau 5 phút.",
+        );
+      }
       return apiUnauthorized("Email hoặc mật khẩu không chính xác.");
     }
 
-    const tokenPayload = {
+    const token = signAuthToken({
       sub: user.id,
       email: user.email,
       fullName: user.fullName,
       role: user.role,
-    };
-    const token = signAuthToken(tokenPayload);
+    });
 
     const response = apiSuccess({
       user: {
@@ -90,7 +102,7 @@ export async function POST(request: Request) {
 
     response.cookies.set(AUTH_COOKIE_NAME, token, {
       httpOnly: true,
-      sameSite: "lax",
+      sameSite: "strict",
       secure: process.env.NODE_ENV === "production",
       path: "/",
       maxAge: 60 * 60 * 24 * 7,
