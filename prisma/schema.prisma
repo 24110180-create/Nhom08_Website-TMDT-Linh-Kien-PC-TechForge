@@ -105,6 +105,7 @@ model Product {
   salePrice   Decimal       @db.Decimal(14, 2)
   stockQty    Int           @default(0)
   ratingAvg   Float         @default(0)
+  reviewCount Int           @default(0)
   isActive    Boolean       @default(true)
   categoryId  String
   createdAt   DateTime      @default(now())
@@ -144,7 +145,7 @@ model ProductSpec {
 
 model PcBuild {
   id            String        @id @default(cuid())
-  name          String
+  buildName     String
   shareCode     String        @unique
   targetSegment TargetSegment @default(OFFICE)
   totalPrice    Decimal       @default(0) @db.Decimal(14, 2)

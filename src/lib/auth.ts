@@ -101,7 +101,7 @@ export function requireAuth(
   request: Request,
 ):
   | { user: AuthTokenPayload; errorResponse: null }
-  | { user: null; errorResponse: NextResponse<ApiResponse<null>> } {
+  | { user: null; errorResponse: NextResponse<ApiResponse<never>> } {
   const user = getAuthUser(request);
   if (!user) {
     return { user: null, errorResponse: apiUnauthorized() };
@@ -114,7 +114,7 @@ export function requireRole(
   allowedRoles: Role[],
 ):
   | { user: AuthTokenPayload; errorResponse: null }
-  | { user: null; errorResponse: NextResponse<ApiResponse<null>> } {
+  | { user: null; errorResponse: NextResponse<ApiResponse<never>> } {
   const auth = requireAuth(request);
   if (auth.errorResponse || !auth.user) {
     return auth;

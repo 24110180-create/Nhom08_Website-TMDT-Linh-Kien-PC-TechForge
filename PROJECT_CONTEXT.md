@@ -1,7 +1,8 @@
-# TechForge PC — Project Context & Architecture Guide
+# TechForge PC — Project Context & Architecture Guide (Đề tài A-3)
 
 ## 1. Tổng quan đề tài
-**TechForge PC** là hệ thống Website Thương mại Điện tử chuyên kinh doanh Linh kiện PC & Thiết bị công nghệ, tích hợp công cụ **Build PC tự động** (kiểm tra tương thích phần cứng thời gian thực, ước tính công suất nguồn, phân khúc cấu hình), **xuất báo giá PDF ký số (RSA/SHA-256 + QR Code)**, **thanh toán VNPay Sandbox**, và **Admin Analytics Dashboard** (Apache ECharts + phễu chuyển đổi sự kiện).
+**TechForge PC** — *Website TMĐT Linh kiện PC & Thiết bị công nghệ tích hợp công cụ Build PC tự động* (Đề tài A-3).
+Hệ thống cung cấp cửa hàng linh kiện PC, công cụ lắp ráp cấu hình tự động kiểm tra tương thích phần cứng thời gian thực, tư vấn cấu hình AI (Gemini API), xuất báo giá PDF Tiếng Việt ký số RSA/SHA-256 kèm mã QR xác thực, thanh toán VNPay Sandbox, bản đồ chi nhánh/giao hàng Leaflet/OSM, email thông báo Resend, và bảng điều khiển phân tích kinh doanh Apache ECharts.
 
 ---
 
@@ -9,66 +10,95 @@
 
 | Lớp kiến trúc | Công nghệ sử dụng | Ghi chú triển khai |
 |---|---|---|
-| **Full-stack Framework** | **Next.js (App Router)** + TypeScript | Route Groups `(store)` & `admin`, API Route Handlers dưới `src/app/api/*` |
-| **Styling & UI** | **Tailwind CSS** + `lucide-react` | Responsive Storefront, PC Builder & Admin Dashboard |
-| **Database** | **PostgreSQL / Supabase** | Lưu trữ quan hệ chuẩn hóa 12 bảng + `specJson` (`Json`) |
-| **ORM** | **Prisma ORM** (`prisma`, `@prisma/client`, `@prisma/adapter-pg`) | Singleton `PrismaClient` tại `src/lib/prisma.ts`, Client sinh tại `src/generated/prisma` |
-| **Charts & BI** | **Apache ECharts** (`echarts`) | Doanh thu, lợi nhuận gộp (`salePrice - costPrice`), funnel EventLog, phân khúc Build PC |
-| **Payment** | **VNPay Sandbox** | Tạo URL thanh toán, xác minh chữ ký `vnp_SecureHash` (`checksumValid`) & IPN callback |
-| **PDF & Ký số** | **`pdf-lib`**, **`qrcode`**, **`node:crypto` (RSA / SHA-256)** | Sinh file PDF báo giá có mã QR tra cứu (`/verify-quote`), băm `SHA-256` & ký số `RSA` |
-| **Auth & Security** | **`bcryptjs`**, **`jsonwebtoken`**, `SecurityLog` | RBAC 3 vai trò: `CUSTOMER`, `STAFF`, `ADMIN`; ghi nhận sự kiện bảo mật |
+| **Full-stack Framework** | **Next.js (App Router)** + TypeScript | Route Groups `(store)` & `admin`, Route Handlers dưới `src/app/api/*` |
+| **UI & Motion** | **Tailwind CSS v4**, **shadcn/ui**, **Framer Motion**, `lucide-react` | Component chuẩn hóa trong `src/components/ui/*`, toast qua `sonner` |
+| **Validation** | **Zod** (`zod`) | Xác thực payload API & form đầu vào |
+| **Database & ORM** | **Supabase PostgreSQL** + **Prisma ORM** (`@prisma/client`, `@prisma/adapter-pg`) | 12 bảng chuẩn hóa, Prisma Client sinh tại `src/generated/prisma` |
+| **Auth & Rate Limit** | **`bcryptjs`**, **`jsonwebtoken`**, **Upstash Redis (`@upstash/redis`, `@upstash/ratelimit`)** | RBAC 3 vai trò (`CUSTOMER`, `STAFF`, `ADMIN`); fallback in-memory khi chưa cấu hình Redis |
+| **AI Advisor** | **Gemini API** | Tư vấn cấu hình PC theo ngân sách & nhu cầu tại `/api/ai-advisor` |
+| **Payment** | **VNPay Sandbox** | Tạo URL thanh toán, kiểm tra chữ ký HMAC-SHA512 (`checksumValid`) & IPN |
+| **PDF, Font & QR** | **`pdf-lib`**, **`@pdf-lib/fontkit`**, **`qrcode`**, `node:crypto` | Xuất báo giá PDF hỗ trợ font Tiếng Việt (`public/fonts/`), băm `SHA-256`, ký số `RSA` & QR `/verify-quote` |
+| **Charts & Map** | **Apache ECharts (`echarts`)**, **Leaflet / OpenStreetMap (`leaflet`, `react-leaflet`)** | BI Dashboard doanh thu/lợi nhuận/phễu & bản đồ cửa hàng/giao nhận |
+| **Email** | **Resend (`resend`)**, **React Email (`@react-email/components`)** | Gửi email xác nhận đơn hàng & báo giá tại `/api/email` |
 
 ---
 
-## 3. Cấu trúc thư mục chính
+## 3. Phân chia cấu trúc thư mục theo 3 vai trò (SV1 / SV2 / SV3)
 
 ```text
 src/
 ├── app/
-│   ├── (store)/
-│   │   ├── products/        # Danh mục & chi tiết linh kiện PC
-│   │   ├── build-pc/        # Công cụ Build PC & kiểm tra tương thích
-│   │   ├── checkout/        # Giỏ hàng, trả góp & thanh toán VNPay
-│   │   └── verify-quote/    # Trang xác thực chữ ký số báo giá PDF
-│   ├── admin/
-│   │   └── dashboard/       # Dashboard thống kê ECharts & quản trị
+│   ├── (store)/                     # [SV1 + SV2] Storefront & Công cụ Build PC
+│   │   ├── products/                # [SV1] Danh sách & bộ lọc sản phẩm
+│   │   ├── products/[slug]/         # [SV1] Chi tiết sản phẩm & thông số kỹ thuật
+│   │   ├── cart/                    # [SV1] Giỏ hàng
+│   │   ├── checkout/                # [SV1/SV2] Đặt hàng, trả góp & VNPay Sandbox
+│   │   ├── build-pc/                # [SV2] Công cụ Build PC tự động & kiểm tra tương thích
+│   │   ├── build-pc/[shareCode]/    # [SV2] Xem & nạp cấu hình chia sẻ qua shareCode
+│   │   └── verify-quote/            # [SV2] Tra cứu & xác thực chữ ký số báo giá PDF
+│   ├── admin/                       # [SV3] Khu vực quản trị (RBAC: STAFF / ADMIN)
+│   │   ├── dashboard/               # [SV3] Dashboard Apache ECharts, KPI & Event funnel
+│   │   ├── products/                # [SV3] Quản lý sản phẩm, tồn kho & giá vốn
+│   │   └── orders/                  # [SV3] Quản lý đơn hàng & trạng thái thanh toán
 │   └── api/
-│       ├── auth/            # Đăng ký, đăng nhập, phiên JWT
-│       ├── products/        # CRUD & lọc sản phẩm theo thông số
-│       ├── build-pc/        # Kiểm tra tương thích, lưu/chia sẻ cấu hình & xuất báo giá PDF
-│       ├── orders/          # Tạo đơn hàng & quản lý trạng thái
-│       ├── payment/         # Tạo link VNPay Sandbox & xử lý Return/IPN
-│       ├── events/          # Thu thập EventLog (view, add_to_build, checkout...)
-│       └── analytics/       # Dữ liệu tổng hợp cho Apache ECharts
+│       ├── auth/                    # [SV1] Đăng ký, đăng nhập, hồ sơ phiên JWT
+│       ├── products/                # [SV1/SV3] Truy vấn & CRUD sản phẩm + ProductSpec
+│       ├── build-pc/                # [SV2] Kiểm tra tương thích, lưu/chia sẻ Build & xuất PDF
+│       ├── ai-advisor/              # [SV2] Tư vấn cấu hình PC bằng Gemini API
+│       ├── orders/                  # [SV1/SV3] Tạo & cập nhật đơn hàng
+│       ├── payment/                 # [SV2] Thanh toán VNPay Sandbox & xác thực checksum
+│       ├── events/                  # [SV3] Thu thập EventLog cho phễu chuyển đổi
+│       ├── analytics/               # [SV3] Tổng hợp dữ liệu biểu đồ ECharts
+│       ├── email/                   # [SV1/SV2] Gửi email Resend + React Email
+│       └── health/                  # Healthcheck hệ thống
 ├── components/
-│   ├── build-pc/            # UI chọn linh kiện, thanh tương thích, công suất PSU
-│   ├── dashboard/           # Wrapper component Apache ECharts & KPI cards
-│   └── layout/              # Header, Footer, Navbar, Sidebar
-├── generated/
-│   └── prisma/              # Prisma Client được generate từ prisma/schema.prisma
+│   ├── ui/                          # shadcn/ui base components
+│   ├── layout/                      # [SV1] Header, Footer, Navbar, Admin Sidebar
+│   ├── store/                       # [SV1] ProductCard, Filters, CartDrawer
+│   ├── build-pc/                    # [SV2] ComponentSelector, CompatibilityBanner, PsuMeter
+│   ├── map/                         # [SV1] Bản đồ Leaflet/OSM cửa hàng & giao hàng
+│   ├── dashboard/                   # [SV3] ECharts wrappers, KPI cards, Funnel charts
+│   └── emails/                      # [SV1/SV2] Templates React Email
+├── generated/prisma/                # Prisma Client sinh tự động
 └── lib/
-    ├── prisma.ts            # Singleton PrismaClient + PrismaPg adapter
-    └── compatibility.ts     # Thuật toán checkPcCompatibility & phân loại targetSegment
+    ├── prisma.ts                    # Singleton PrismaClient + PrismaPg
+    ├── compatibility.ts             # Thuật toán checkPcCompatibility & phân loại targetSegment
+    ├── api-response.ts              # Chuẩn hóa phản hồi JSON API
+    ├── auth.ts                      # Bcrypt, JWT & RBAC guards
+    ├── rate-limit.ts                # Upstash Redis rate limiter (fallback in-memory)
+    ├── security-log.ts              # Ghi nhận SecurityLog
+    ├── vnpay.ts                     # VNPay Sandbox URL & HMAC-SHA512 verifier
+    ├── quotation-crypto.ts          # SHA-256 hash, RSA signature & QR generator
+    ├── format.ts                    # Định dạng VND & sinh mã TF*
+    └── utils.ts                     # cn() helper (shadcn/ui)
 prisma/
-├── schema.prisma            # Định nghĩa 12 bảng PostgreSQL
-└── seed/                    # Dữ liệu mẫu linh kiện, tài khoản, đơn hàng & event logs
+├── schema.prisma                    # 12 bảng PostgreSQL chuẩn hóa
+└── seed/index.ts                    # Dữ liệu mẫu users, categories, products & specs
+public/
+├── fonts/                           # Font Unicode Tiếng Việt cho @pdf-lib/fontkit
+└── images/products/                 # Ảnh linh kiện PC
 ```
 
 ---
 
-## 4. Quy ước API Response
+## 4. Phân quyền RBAC
+- **`CUSTOMER`**: Duyệt sản phẩm, Build PC, lưu/chia sẻ cấu hình, tạo báo giá PDF, đặt hàng, thanh toán VNPay, xem đơn hàng cá nhân.
+- **`STAFF`**: Quyền `CUSTOMER` + quản lý sản phẩm, cập nhật tồn kho, xử lý đơn hàng, tra cứu báo giá.
+- **`ADMIN`**: Toàn quyền hệ thống, xem Dashboard doanh thu/lợi nhuận gộp (`salePrice - costPrice`), `SecurityLog`, `EventLog`, phân quyền tài khoản.
 
-Mọi API Route trong `src/app/api/**` **bắt buộc** trả về JSON thống nhất theo cấu trúc chuẩn:
+---
+
+## 5. Quy ước API JSON
+
+Mọi API Route trong `src/app/api/**` trả về JSON thống nhất theo định dạng:
 
 ```ts
 export interface ApiResponse<T = unknown> {
   success: boolean;
-  data: T | null;
-  error: {
-    code: string;
-    message: string;
-    details?: unknown;
-  } | null;
+  data?: T;
+  error?: string;
+  code?: string;
+  details?: unknown;
 }
 ```
 
@@ -80,47 +110,24 @@ export interface ApiResponse<T = unknown> {
     "compatible": true,
     "targetSegment": "GAMING",
     "recommendedPsuWatt": 688
-  },
-  "error": null
-}
-```
-
-### Ví dụ phản hồi lỗi (`400` / `401` / `403` / `404` / `422` / `500`)
-```json
-{
-  "success": false,
-  "data": null,
-  "error": {
-    "code": "VALIDATION_ERROR",
-    "message": "Socket CPU (LGA1700) không tương thích với Mainboard (AM5).",
-    "details": {
-      "field": "mainboard"
-    }
   }
 }
 ```
 
-### Quy ước mã lỗi phổ biến
-- `VALIDATION_ERROR` (`400` / `422`): Dữ liệu đầu vào hoặc cấu hình linh kiện không hợp lệ.
-- `UNAUTHORIZED` (`401`): Thiếu hoặc JWT không hợp lệ.
-- `FORBIDDEN` (`403`): Không đủ quyền RBAC (`CUSTOMER` / `STAFF` / `ADMIN`).
-- `NOT_FOUND` (`404`): Không tìm thấy tài nguyên (sản phẩm, mã báo giá, đơn hàng).
-- `CONFLICT` (`409`): Trùng email, mã SKU, `shareCode`, `verifyCode` hoặc không đủ tồn kho (`stockQty`).
-- `INTERNAL_ERROR` (`500`): Lỗi hệ thống không mong muốn (không làm lộ stack trace ở production).
+### Ví dụ phản hồi lỗi (`400` / `401` / `403` / `404` / `409` / `429` / `500`)
+```json
+{
+  "success": false,
+  "error": "Socket CPU (LGA1700) không tương thích với Mainboard (AM5).",
+  "code": "VALIDATION_ERROR"
+}
+```
 
 ---
 
-## 5. Quy tắc nghiệp vụ cốt lõi
-
-1. **Kiểm tra tương thích Build PC (`src/lib/compatibility.ts`)**:
-   - `CPU.socket === MAINBOARD.socket`
-   - `RAM.ramType === MAINBOARD.ramType`, số thanh RAM $\le$ `MAINBOARD.ramSlots`, tổng dung lượng RAM $\le$ `MAINBOARD.maxRamGb`
-   - `PSU.psuWattage >= 1.25 * (CPU.tdpWatt + VGA.tdpWatt + 100)`
-   - `VGA.vgaLengthMm <= CASE.caseMaxVgaMm`
-   - Tự động phân loại `targetSegment`: `GAMING`, `WORKSTATION`, hoặc `OFFICE`.
-2. **Bảo mật & Chống giả mạo báo giá**:
-   - Mỗi `Quotation` lưu `verifyCode`, `docHashSha256` (SHA-256 payload báo giá/PDF), và `digitalSignature` (chữ ký RSA).
-   - Trang `/verify-quote` xác thực toàn vẹn dữ liệu dựa trên `verifyCode` và đối chiếu chữ ký số.
-3. **Theo dõi chuyển đổi & Kiểm toán**:
-   - `EventLog` ghi nhận hành vi người dùng ẩn danh/đăng nhập theo `sessionId`, `utmSource`, `deviceType`.
-   - `SecurityLog` ghi nhận các sự kiện quan trọng (đăng nhập thất bại, sai checksum VNPay, truy cập trái phép RBAC).
+## 6. Quy tắc tương thích Build PC (`src/lib/compatibility.ts`)
+- `CPU.socket === MAINBOARD.socket`
+- `RAM.ramType === MAINBOARD.ramType`, tổng số thanh RAM $\le$ `MAINBOARD.ramSlots`, tổng dung lượng RAM $\le$ `MAINBOARD.maxRamGb`
+- `PSU.psuWattage >= 1.25 * (CPU.tdpWatt + VGA.tdpWatt + 100)`
+- `VGA.vgaLengthMm <= CASE.caseMaxVgaMm`
+- Tự động phân loại `targetSegment`: `GAMING` / `WORKSTATION` / `OFFICE`.
