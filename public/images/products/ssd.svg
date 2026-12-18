@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 480" fill="none">
+  <rect width="640" height="480" rx="24" fill="#090D16"/>
+  <g opacity="0.14" stroke="#06B6D4" stroke-width="1">
+    <path d="M0 96H640M0 192H640M0 288H640M0 384H640M128 0V480M256 0V480M384 0V480M512 0V480"/>
+  </g>
+  <rect x="118" y="182" width="404" height="116" rx="14" fill="#111827" stroke="#06B6D4" stroke-width="2.5"/>
+  <rect x="148" y="204" width="76" height="72" rx="8" fill="#1E293B" stroke="#22D3EE" stroke-width="1.5"/>
+  <rect x="242" y="204" width="96" height="72" rx="8" fill="#0F172A" stroke="#475569"/>
+  <rect x="356" y="204" width="96" height="72" rx="8" fill="#0F172A" stroke="#475569"/>
+  <text x="290" y="245" text-anchor="middle" fill="#67E8F9" font-family="ui-monospace, monospace" font-size="14" font-weight="700">NVMe</text>
+  <text x="404" y="245" text-anchor="middle" fill="#94A3B8" font-family="ui-monospace, monospace" font-size="14" font-weight="700">PCIe 4.0</text>
+  <path d="M522 204V276" stroke="#FBBF24" stroke-width="6" stroke-linecap="round"/>
+  <circle cx="128" cy="240" r="8" fill="#090D16" stroke="#22D3EE" stroke-width="2"/>
+  <rect x="36" y="34" width="104" height="32" rx="16" fill="#06B6D4" fill-opacity="0.18" stroke="#22D3EE"/>
+  <text x="88" y="55" text-anchor="middle" fill="#A5F3FC" font-family="ui-monospace, monospace" font-size="14" font-weight="700">SSD</text>
+</svg>

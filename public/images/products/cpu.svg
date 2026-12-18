@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 480" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="640" y2="480" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#090D16"/>
+      <stop offset="1" stop-color="#11192B"/>
+    </linearGradient>
+    <linearGradient id="ihs" x1="210" y1="130" x2="430" y2="350" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#1E293B"/>
+      <stop offset="1" stop-color="#0F172A"/>
+    </linearGradient>
+  </defs>
+  <rect width="640" height="480" rx="24" fill="url(#bg)"/>
+  <g opacity="0.16" stroke="#38BDF8" stroke-width="1">
+    <path d="M0 96H640M0 192H640M0 288H640M0 384H640M128 0V480M256 0V480M384 0V480M512 0V480"/>
+  </g>
+  <circle cx="320" cy="240" r="150" fill="#0EA5E9" opacity="0.08"/>
+  <rect x="180" y="100" width="280" height="280" rx="20" fill="#0F172A" stroke="#38BDF8" stroke-width="2.5"/>
+  <g stroke="#22D3EE" stroke-width="3" stroke-linecap="round">
+    <path d="M220 88V100M250 88V100M280 88V100M310 88V100M340 88V100M370 88V100M400 88V100M420 88V100"/>
+    <path d="M220 380V392M250 380V392M280 380V392M310 380V392M340 380V392M370 380V392M400 380V392M420 380V392"/>
+    <path d="M168 140H180M168 170H180M168 200H180M168 230H180M168 260H180M168 290H180M168 320H180M168 340H180"/>
+    <path d="M460 140H472M460 170H472M460 200H472M460 230H472M460 260H472M460 290H472M460 320H472M460 340H472"/>
+  </g>
+  <rect x="212" y="132" width="216" height="216" rx="16" fill="url(#ihs)" stroke="#475569" stroke-width="2"/>
+  <rect x="246" y="166" width="148" height="148" rx="12" fill="#090D16" stroke="#38BDF8" stroke-width="1.5"/>
+  <path d="M274 214H366M274 240H366M274 266H340" stroke="#38BDF8" stroke-width="4" stroke-linecap="round"/>
+  <circle cx="232" cy="152" r="5" fill="#22D3EE"/>
+  <rect x="36" y="34" width="104" height="32" rx="16" fill="#0EA5E9" fill-opacity="0.16" stroke="#38BDF8"/>
+  <text x="88" y="55" text-anchor="middle" fill="#7DD3FC" font-family="ui-monospace, monospace" font-size="14" font-weight="700">CPU</text>
+</svg>

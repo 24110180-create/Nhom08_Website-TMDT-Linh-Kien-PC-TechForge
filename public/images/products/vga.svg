@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 480" fill="none">
+  <rect width="640" height="480" rx="24" fill="#090D16"/>
+  <g opacity="0.14" stroke="#A855F7" stroke-width="1">
+    <path d="M0 96H640M0 192H640M0 288H640M0 384H640M128 0V480M256 0V480M384 0V480M512 0V480"/>
+  </g>
+  <rect x="96" y="156" width="448" height="168" rx="18" fill="#111827" stroke="#A855F7" stroke-width="2.5"/>
+  <rect x="86" y="146" width="14" height="210" rx="4" fill="#334155"/>
+  <g>
+    <circle cx="190" cy="240" r="54" fill="#0F172A" stroke="#C084FC" stroke-width="2"/>
+    <circle cx="190" cy="240" r="18" fill="#1E293B" stroke="#38BDF8" stroke-width="2"/>
+    <circle cx="320" cy="240" r="54" fill="#0F172A" stroke="#C084FC" stroke-width="2"/>
+    <circle cx="320" cy="240" r="18" fill="#1E293B" stroke="#38BDF8" stroke-width="2"/>
+    <circle cx="450" cy="240" r="54" fill="#0F172A" stroke="#C084FC" stroke-width="2"/>
+    <circle cx="450" cy="240" r="18" fill="#1E293B" stroke="#38BDF8" stroke-width="2"/>
+  </g>
+  <rect x="200" y="164" width="240" height="8" rx="4" fill="#38BDF8"/>
+  <path d="M168 324H310" stroke="#FBBF24" stroke-width="6" stroke-linecap="round"/>
+  <rect x="36" y="34" width="104" height="32" rx="16" fill="#A855F7" fill-opacity="0.18" stroke="#C084FC"/>
+  <text x="88" y="55" text-anchor="middle" fill="#E9D5FF" font-family="ui-monospace, monospace" font-size="14" font-weight="700">VGA</text>
+</svg>

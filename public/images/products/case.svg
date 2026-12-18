@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 480" fill="none">
+  <rect width="640" height="480" rx="24" fill="#090D16"/>
+  <g opacity="0.14" stroke="#3B82F6" stroke-width="1">
+    <path d="M0 96H640M0 192H640M0 288H640M0 384H640M128 0V480M256 0V480M384 0V480M512 0V480"/>
+  </g>
+  <rect x="196" y="64" width="248" height="352" rx="18" fill="#111827" stroke="#3B82F6" stroke-width="2.5"/>
+  <rect x="218" y="92" width="144" height="236" rx="12" fill="#0B1220" stroke="#60A5FA" stroke-width="1.5"/>
+  <circle cx="394" cy="136" r="24" fill="#0F172A" stroke="#38BDF8" stroke-width="2"/>
+  <circle cx="394" cy="200" r="24" fill="#0F172A" stroke="#38BDF8" stroke-width="2"/>
+  <circle cx="394" cy="264" r="24" fill="#0F172A" stroke="#38BDF8" stroke-width="2"/>
+  <rect x="218" y="344" width="204" height="48" rx="8" fill="#1E293B" stroke="#475569"/>
+  <rect x="234" y="138" width="90" height="90" rx="8" fill="#1E293B" stroke="#475569"/>
+  <rect x="234" y="250" width="112" height="22" rx="6" fill="#1E293B" stroke="#60A5FA"/>
+  <rect x="36" y="34" width="104" height="32" rx="16" fill="#3B82F6" fill-opacity="0.18" stroke="#60A5FA"/>
+  <text x="88" y="55" text-anchor="middle" fill="#BFDBFE" font-family="ui-monospace, monospace" font-size="14" font-weight="700">CASE</text>
+</svg>
