@@ -659,7 +659,7 @@ export function BuildPcStudio({
                           <img
                             src={
                               selected.product.imageUrl ||
-                              `/images/products/${meta.slot.toLowerCase()}.svg`
+                              `/images/products/${meta.slot.toLowerCase()}.jpg`
                             }
                             alt={selected.product.name}
                             className="h-full w-full object-cover"
@@ -984,7 +984,7 @@ export function BuildPcStudio({
                     <img
                       src={
                         product.imageUrl ||
-                        `/images/products/${product.categoryCode.toLowerCase()}.svg`
+                        `/images/products/${product.categoryCode.toLowerCase()}.jpg`
                       }
                       alt={product.name}
                       className="h-12 w-16 shrink-0 rounded-lg border border-slate-800 object-cover"

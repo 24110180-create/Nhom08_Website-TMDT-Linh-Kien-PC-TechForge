@@ -1251,7 +1251,7 @@ async function main() {
     if (!categoryId) continue;
 
     const costPrice = roundVnd(def.salePrice * (1 - def.marginRatio));
-    const imageUrl = `/images/products/${def.categoryCode.toLowerCase()}.svg`;
+    const imageUrl = `/images/products/${def.categoryCode.toLowerCase()}.jpg`;
 
     const created = await prisma.product.create({
       data: {

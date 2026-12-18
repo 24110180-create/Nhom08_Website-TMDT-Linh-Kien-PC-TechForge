@@ -184,7 +184,7 @@ export default function CartPage() {
                   <img
                     src={
                       item.imageUrl ||
-                      `/images/products/${item.categoryCode.toLowerCase()}.svg`
+                      `/images/products/${item.categoryCode.toLowerCase()}.jpg`
                     }
                     alt={item.name}
                     className="h-20 w-28 shrink-0 rounded-lg border border-slate-800 object-cover"

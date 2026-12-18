@@ -198,7 +198,7 @@ async function ProductDetailContent({
             <img
               src={
                 product.imageUrl ||
-                `/images/products/${product.category.code.toLowerCase()}.svg`
+                `/images/products/${product.category.code.toLowerCase()}.jpg`
               }
               alt={product.name}
               className="aspect-[4/3] w-full rounded-xl object-cover"

@@ -40,7 +40,7 @@ export function ProductCard({ product }: { product: ProductCardItem }) {
         <Link href={`/products/${product.slug}`} className="relative block aspect-[4/3] overflow-hidden bg-slate-950">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
-            src={product.imageUrl || `/images/products/${product.categoryCode.toLowerCase()}.svg`}
+            src={product.imageUrl || `/images/products/${product.categoryCode.toLowerCase()}.jpg`}
             alt={product.name}
             className="h-full w-full object-cover transition duration-300 group-hover:scale-105"
           />

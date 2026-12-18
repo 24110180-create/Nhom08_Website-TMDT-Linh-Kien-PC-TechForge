@@ -71,7 +71,7 @@ async function HomeCatalogContent() {
             >
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
-                src={`/images/products/${cat.code.toLowerCase()}.svg`}
+                src={`/images/products/${cat.code.toLowerCase()}.jpg`}
                 alt={cat.name}
                 className="h-14 w-20 rounded-lg object-cover transition group-hover:scale-105"
               />
