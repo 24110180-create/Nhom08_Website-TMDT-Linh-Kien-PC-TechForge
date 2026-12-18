@@ -1,4 +1,4 @@
-# Nhóm08_Website-TMDT-Linh-Kien-PC-TechForge
+# Giới thiệu
 
 Đồ án cuối kỳ môn Thương mại Điện tử — **Đề tài A-3: TechForge PC** (*Website TMĐT Linh kiện PC & Thiết bị Công nghệ tích hợp công cụ Build PC tự động*).  
 Ứng dụng Full-stack **Next.js 16 (App Router, TypeScript)** kết nối **PostgreSQL (Supabase / Prisma ORM 7)** tích hợp kiểm tra tương thích phần cứng thời gian thực, **AI Advisor**, xuất báo giá **PDF Tiếng Việt ký số RSA-2048 / SHA-256 + mã QR**, **Checkout bản đồ Leaflet/OSM + VNPay Sandbox + Trả góp**, **Email Resend**, và **Admin BI Dashboard (Apache ECharts)**.
