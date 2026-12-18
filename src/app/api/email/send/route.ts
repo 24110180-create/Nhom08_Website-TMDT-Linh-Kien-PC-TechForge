@@ -44,7 +44,7 @@ export async function POST(request: Request) {
     let htmlPreview = "";
 
     if (payload.type === "order_confirm") {
-      subject = `[TechForge PC] Xác nhận đơn hàng ${payload.orderCode}`;
+      subject = `[Nhóm08_Website-TMDT-Linh-Kien-PC-TechForge] Xác nhận đơn hàng ${payload.orderCode}`;
       htmlPreview = await render(
         OrderConfirmEmail({
           customerName: cleanName,
@@ -54,7 +54,7 @@ export async function POST(request: Request) {
         }),
       );
     } else {
-      subject = `[TechForge PC] Ưu đãi dành riêng cho cấu hình ${payload.targetSegment}`;
+      subject = `[Nhóm08_Website-TMDT-Linh-Kien-PC-TechForge] Ưu đãi dành riêng cho cấu hình ${payload.targetSegment}`;
       htmlPreview = await render(
         RemarketingEmail({
           customerName: cleanName,

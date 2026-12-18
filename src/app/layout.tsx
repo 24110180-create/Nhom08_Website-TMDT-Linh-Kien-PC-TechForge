@@ -21,11 +21,11 @@ const geistMono = Geist_Mono({
 
 export const metadata: Metadata = {
   title: {
-    default: "TechForge PC — Linh kiện PC & Build PC tự động",
-    template: "%s | TechForge PC",
+    default: "Nhóm08_Website-TMDT-Linh-Kien-PC-TechForge — TechForge PC",
+    template: "%s | Nhóm08_Website-TMDT-Linh-Kien-PC-TechForge",
   },
   description:
-    "Website TMĐT Linh kiện PC & Thiết bị công nghệ tích hợp công cụ Build PC tự động, kiểm tra tương thích phần cứng, AI Advisor và báo giá PDF ký số RSA/SHA-256.",
+    "Nhóm08_Website-TMDT-Linh-Kien-PC-TechForge (TechForge PC): Website TMĐT Linh kiện PC tích hợp Build PC tự động, AI Advisor và báo giá PDF ký số RSA/SHA-256.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

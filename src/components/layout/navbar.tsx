@@ -125,8 +125,8 @@ export function Navbar() {
                 <span className="text-base font-bold tracking-tight text-slate-50">
                   Tech<span className="text-cyan-400">Forge</span> PC
                 </span>
-                <p className="hidden text-[10px] font-mono uppercase tracking-wider text-slate-400 sm:block">
-                  Hardware &amp; Studio
+                <p className="hidden text-[10px] font-mono tracking-wider text-slate-400 sm:block">
+                  Nhóm08 • TMĐT Linh Kiện PC
                 </p>
               </div>
             </Link>
@@ -245,8 +245,8 @@ export function Navbar() {
               </SheetTrigger>
               <SheetContent side="right" className="border-slate-800 bg-slate-950 text-slate-100">
                 <SheetHeader>
-                  <SheetTitle className="text-left text-cyan-400">
-                    TechForge PC Menu
+                  <SheetTitle className="text-left text-sm text-cyan-400">
+                    Nhóm08 • TechForge PC
                   </SheetTitle>
                 </SheetHeader>
                 <div className="mt-6 flex flex-col gap-3">
@@ -319,8 +319,8 @@ export function Navbar() {
       <Dialog open={authModalOpen} onOpenChange={setAuthModalOpen}>
         <DialogContent className="border-slate-800 bg-slate-950 text-slate-100 sm:max-w-md">
           <DialogHeader>
-            <DialogTitle className="text-xl text-cyan-400">
-              Tài khoản TechForge PC
+            <DialogTitle className="text-lg text-cyan-400">
+              Nhóm08_Website-TMDT-Linh-Kien-PC-TechForge
             </DialogTitle>
             <DialogDescription className="text-slate-400">
               Đăng nhập để lưu cấu hình, xuất báo giá ký số và theo dõi đơn hàng.

@@ -61,8 +61,8 @@ function LoginFormInner() {
         <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl border border-cyan-500/40 bg-cyan-500/10 text-cyan-400">
           <ShieldCheck className="h-6 w-6" />
         </div>
-        <CardTitle className="text-2xl font-bold text-slate-50">
-          Đăng nhập TechForge PC
+        <CardTitle className="text-lg font-bold text-slate-50">
+          Nhóm08_Website-TMDT-Linh-Kien-PC-TechForge
         </CardTitle>
         <p className="text-xs text-slate-400">
           Bảo vệ bằng Bcrypt, JWT HttpOnly Cookie &amp; Rate Limiter (tối đa 5 lần sai / 5 phút)

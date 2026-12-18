@@ -49,8 +49,8 @@ export function RemarketingEmail({
       <Body style={{ backgroundColor: "#0f172a", fontFamily: "Arial, sans-serif", padding: "24px 12px" }}>
         <Container style={{ backgroundColor: "#ffffff", borderRadius: "12px", maxWidth: "560px", margin: "0 auto", overflow: "hidden" }}>
           <Section style={{ backgroundColor: "#020617", padding: "24px 28px" }}>
-            <Heading style={{ color: "#34d399", fontSize: "20px", margin: "0 0 4px 0" }}>
-              TECHFORGE PC • {targetSegment}
+            <Heading style={{ color: "#34d399", fontSize: "16px", margin: "0 0 4px 0" }}>
+              Nhóm08_Website-TMDT-Linh-Kien-PC-TechForge • {targetSegment}
             </Heading>
             <Text style={{ color: "#cbd5e1", fontSize: "13px", margin: 0 }}>
               Gợi ý cá nhân hóa dành riêng cho bạn
@@ -85,7 +85,7 @@ export function RemarketingEmail({
 
             <Hr style={{ borderColor: "#e2e8f0", margin: "20px 0" }} />
             <Text style={{ color: "#64748b", fontSize: "12px", margin: 0 }}>
-              TechForge PC • Remarketing Automation
+              Nhóm08_Website-TMDT-Linh-Kien-PC-TechForge • Remarketing Automation
             </Text>
           </Section>
         </Container>

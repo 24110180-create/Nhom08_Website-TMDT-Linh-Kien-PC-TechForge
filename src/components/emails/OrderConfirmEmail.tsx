@@ -33,9 +33,11 @@ export function OrderConfirmEmail({
       <Body style={bodyStyle}>
         <Container style={containerStyle}>
           <Section style={headerStyle}>
-            <Heading style={logoStyle}>TECHFORGE PC</Heading>
+            <Heading style={logoStyle}>
+              Nhóm08_Website-TMDT-Linh-Kien-PC-TechForge
+            </Heading>
             <Text style={subtitleStyle}>
-              Xác nhận đơn hàng &amp; Lắp ráp kiểm định
+              TechForge PC • Xác nhận đơn hàng &amp; Lắp ráp kiểm định
             </Text>
           </Section>
 
@@ -62,7 +64,7 @@ export function OrderConfirmEmail({
 
             <Hr style={hrStyle} />
             <Text style={footerStyle}>
-              TechForge PC • 01 Võ Văn Ngân, TP. Thủ Đức, TP.HCM • Hotline: 1900 6868
+              Nhóm08_Website-TMDT-Linh-Kien-PC-TechForge (TechForge PC) • 01 Võ Văn Ngân, TP. Thủ Đức, TP.HCM
             </Text>
           </Section>
         </Container>

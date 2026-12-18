@@ -52,8 +52,8 @@ export default function RegisterPage() {
           <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl border border-emerald-500/40 bg-emerald-500/10 text-emerald-400">
             <UserPlus className="h-6 w-6" />
           </div>
-          <CardTitle className="text-2xl font-bold text-slate-50">
-            Đăng ký tài khoản
+          <CardTitle className="text-lg font-bold text-slate-50">
+            Đăng ký — Nhóm08_Website-TMDT-Linh-Kien-PC-TechForge
           </CardTitle>
           <p className="text-xs text-slate-400">
             Lưu trữ cấu hình Build PC, nhận báo giá PDF ký số và theo dõi đơn hàng

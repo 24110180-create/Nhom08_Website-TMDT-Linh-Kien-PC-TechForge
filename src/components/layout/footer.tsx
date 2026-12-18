@@ -8,7 +8,9 @@ export function Footer() {
         <div className="space-y-3">
           <div className="flex items-center gap-2 text-slate-100">
             <Cpu className="h-5 w-5 text-cyan-400" />
-            <span className="font-bold">TechForge PC</span>
+            <span className="text-sm font-bold">
+              Nhóm08_Website-TMDT-Linh-Kien-PC-TechForge
+            </span>
           </div>
           <p className="text-sm leading-relaxed text-slate-400">
             Hệ thống TMĐT Linh kiện PC &amp; Thiết bị công nghệ tích hợp công cụ Build PC
@@ -46,7 +48,7 @@ export function Footer() {
             Hotline: 1900 6868 • support@techforge.vn
           </p>
           <p className="text-xs text-slate-500">
-            Đồ án TMĐT Đề tài A-3 • TechForge PC
+            Đồ án TMĐT Đề tài A-3 • Nhóm08_Website-TMDT-Linh-Kien-PC-TechForge
           </p>
         </div>
       </div>

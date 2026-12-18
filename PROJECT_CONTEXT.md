@@ -1,7 +1,7 @@
-# TechForge PC — Project Context & Architecture Guide (Đề tài A-3)
+# Nhóm08_Website-TMDT-Linh-Kien-PC-TechForge — Project Context & Architecture Guide
 
 ## 1. Tổng quan đề tài
-**TechForge PC** — *Website TMĐT Linh kiện PC & Thiết bị công nghệ tích hợp công cụ Build PC tự động* (Đề tài A-3).
+**Nhóm08_Website-TMDT-Linh-Kien-PC-TechForge** (**TechForge PC**, Đề tài A-3) — *Website TMĐT Linh kiện PC & Thiết bị công nghệ tích hợp công cụ Build PC tự động*.
 Hệ thống cung cấp cửa hàng linh kiện PC, công cụ lắp ráp cấu hình tự động kiểm tra tương thích phần cứng thời gian thực, tư vấn cấu hình AI (Gemini API), xuất báo giá PDF Tiếng Việt ký số RSA/SHA-256 kèm mã QR xác thực, thanh toán VNPay Sandbox, bản đồ chi nhánh/giao hàng Leaflet/OSM, email thông báo Resend, và bảng điều khiển phân tích kinh doanh Apache ECharts.
 
 ---

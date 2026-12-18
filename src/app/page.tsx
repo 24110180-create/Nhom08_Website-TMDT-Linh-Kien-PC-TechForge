@@ -236,7 +236,7 @@ export default function HomePage() {
           <div className="space-y-6 lg:col-span-7">
             <Badge className="gap-1.5 border border-cyan-500/40 bg-cyan-500/10 px-3 py-1 text-xs font-medium text-cyan-300">
               <Sparkles className="h-3.5 w-3.5" />
-              TechForge PC • Build PC Tự Động &amp; AI Hardware Advisor
+              Nhóm08_Website-TMDT-Linh-Kien-PC-TechForge • Đề tài A-3
             </Badge>
 
             <h1 className="text-3xl font-extrabold tracking-tight text-slate-50 sm:text-5xl lg:leading-[1.12]">

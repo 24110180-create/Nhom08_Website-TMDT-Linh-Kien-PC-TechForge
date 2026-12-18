@@ -70,10 +70,10 @@ export async function generateQuotationPdfBytes(
     color: slateDark,
   });
 
-  page.drawText("TECHFORGE PC", {
+  page.drawText("TECHFORGE PC — Nhóm08_Website-TMDT-Linh-Kien-PC-TechForge", {
     x: 40,
-    y: height - 44,
-    size: 20,
+    y: height - 42,
+    size: 14,
     font: boldFont,
     color: cyanAccent,
   });

@@ -1,6 +1,6 @@
-# TechForge PC — Website TMĐT Linh kiện PC & Build PC Tự động (Đề tài A-3)
+# Nhóm08_Website-TMDT-Linh-Kien-PC-TechForge
 
-Hệ thống Thương mại Điện tử chuyên doanh linh kiện PC & thiết bị công nghệ tích hợp **Build PC Studio** kiểm tra tương thích phần cứng thời gian thực, **Trợ lý AI Advisor**, **Báo giá PDF Tiếng Việt ký số RSA/SHA-256 + QR**, **Checkout bản đồ Leaflet/OSM + VNPay Sandbox + Trả góp**, **Email Resend**, và **Admin BI Dashboard (Apache ECharts)**.
+Đồ án Thương mại Điện tử (Đề tài A-3) — **TechForge PC**: Hệ thống TMĐT chuyên doanh linh kiện PC & thiết bị công nghệ tích hợp **Build PC Studio** kiểm tra tương thích phần cứng thời gian thực, **Trợ lý AI Advisor**, **Báo giá PDF Tiếng Việt ký số RSA/SHA-256 + QR**, **Checkout bản đồ Leaflet/OSM + VNPay Sandbox + Trả góp**, **Email Resend**, và **Admin BI Dashboard (Apache ECharts)**.
 
 ---
 
@@ -123,7 +123,7 @@ npm run dev
    node -e "const c=require('crypto');const{publicKey,privateKey}=c.generateKeyPairSync('rsa',{modulusLength:2048,publicKeyEncoding:{type:'spki',format:'pem'},privateKeyEncoding:{type:'pkcs8',format:'pem'}});console.log('QUOTE_RSA_PRIVATE_KEY=\"'+privateKey.replace(/\n/g,'\\n')+'\"');console.log('QUOTE_RSA_PUBLIC_KEY=\"'+publicKey.replace(/\n/g,'\\n')+'\"');"
    ```
 3. **Cấu hình Project trên Vercel:**
-   - Import repository `techforge-pc` từ GitHub vào Vercel.
+   - Import repository `Nhom08_Website-TMDT-Linh-Kien-PC-TechForge` từ GitHub vào Vercel.
    - **Build Command:** `npx prisma generate && npm run build`
    - Khai báo đầy đủ các biến môi trường trong **Project Settings → Environment Variables** (`DATABASE_URL`, `NEXT_PUBLIC_APP_URL`, `JWT_SECRET`, `QUOTE_RSA_PRIVATE_KEY`, `QUOTE_RSA_PUBLIC_KEY`, và tùy chọn `UPSTASH_*`, `VNPAY_*`, `GEMINI_API_KEY`, `RESEND_API_KEY`).
    - Deploy và kiểm tra endpoint `/api/health`.
