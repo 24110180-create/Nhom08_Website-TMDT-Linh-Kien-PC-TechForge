@@ -4,7 +4,7 @@ generator client {
 }
 
 datasource db {
-  provider = "postgresql"
+  provider = "mysql"
 }
 
 enum Role {
@@ -85,7 +85,7 @@ model Category {
   code        CategoryCode @unique
   name        String
   slug        String       @unique
-  description String?
+  description String?      @db.Text
   sortOrder   Int          @default(0)
   createdAt   DateTime     @default(now())
   updatedAt   DateTime     @updatedAt
@@ -99,8 +99,8 @@ model Product {
   name        String
   slug        String        @unique
   brand       String
-  description String?
-  imageUrl    String?
+  description String?       @db.Text
+  imageUrl    String?       @db.VarChar(500)
   costPrice   Decimal       @db.Decimal(14, 2)
   salePrice   Decimal       @db.Decimal(14, 2)
   stockQty    Int           @default(0)
@@ -188,7 +188,7 @@ model Quotation {
   customerEmail    String?
   totalAmount      Decimal  @db.Decimal(14, 2)
   docHashSha256    String
-  digitalSignature String
+  digitalSignature String   @db.Text
   publicKeyId      String?
   expiresAt        DateTime
   isRevoked        Boolean  @default(false)
@@ -209,14 +209,14 @@ model Order {
   customerName      String
   customerPhone     String
   customerEmail     String?
-  shippingAddress   String
+  shippingAddress   String        @db.Text
   status            OrderStatus   @default(PENDING)
   paymentMethod     PaymentMethod @default(VNPAY)
   installmentMonths Int?
   totalAmount       Decimal       @db.Decimal(14, 2)
   utmSource         String?
   utmCampaign       String?
-  note              String?
+  note              String?       @db.Text
   createdAt         DateTime      @default(now())
   updatedAt         DateTime      @updatedAt
 
@@ -272,7 +272,7 @@ model EventLog {
   sessionId   String
   userId      String?
   eventName   String
-  pagePath    String?
+  pagePath    String?  @db.VarChar(500)
   productId   String?
   utmSource   String?
   utmCampaign String?
@@ -293,7 +293,7 @@ model SecurityLog {
   eventType String
   severity  SecuritySeverity @default(INFO)
   ipAddress String?
-  userAgent String?
+  userAgent String?          @db.Text
   details   Json?
   createdAt DateTime         @default(now())
 

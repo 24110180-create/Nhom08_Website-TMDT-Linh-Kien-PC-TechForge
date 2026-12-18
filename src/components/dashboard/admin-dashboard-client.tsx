@@ -723,7 +723,7 @@ export function AdminDashboardClient() {
               ADMIN BI DASHBOARD
             </Badge>
             <Badge variant="outline" className="border-slate-700 font-mono text-[11px] text-slate-400">
-              100% PostgreSQL Real-time
+              100% MySQL Real-time
             </Badge>
           </div>
           <h1 className="mt-1.5 text-2xl font-bold text-slate-50 sm:text-3xl">

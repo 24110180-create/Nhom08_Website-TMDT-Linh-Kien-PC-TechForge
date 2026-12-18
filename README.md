@@ -1,7 +1,7 @@
 # Nhóm08_Website-TMDT-Linh-Kien-PC-TechForge
 
 Đồ án cuối kỳ môn Thương mại Điện tử — **Đề tài A-3: TechForge PC** (*Website TMĐT Linh kiện PC & Thiết bị Công nghệ tích hợp công cụ Build PC tự động*).  
-Ứng dụng Full-stack **Next.js 16 (App Router, TypeScript)** kết nối **PostgreSQL (Supabase / Prisma ORM 7)** tích hợp kiểm tra tương thích phần cứng thời gian thực, **AI Advisor**, xuất báo giá **PDF Tiếng Việt ký số RSA-2048 / SHA-256 + mã QR**, **Checkout bản đồ Leaflet/OSM + VNPay Sandbox + Trả góp**, **Email Resend**, và **Admin BI Dashboard (Apache ECharts)**.
+Ứng dụng Full-stack **Next.js 16 (App Router, TypeScript)** kết nối **MySQL 8.0 (Prisma ORM 7 + `@prisma/adapter-mariadb`)** tích hợp kiểm tra tương thích phần cứng thời gian thực, **AI Advisor**, xuất báo giá **PDF Tiếng Việt ký số RSA-2048 / SHA-256 + mã QR**, **Checkout bản đồ Leaflet/OSM + VNPay Sandbox + Trả góp**, **Email Resend**, và **Admin BI Dashboard (Apache ECharts)**.
 
 > **Ghi chú nhánh phát triển:** Mã nguồn hoàn chỉnh đang được phát triển tại nhánh [`develop`](../../tree/develop).
 
@@ -16,7 +16,7 @@
 ## 🛠 Công nghệ sử dụng
 
 - **Frontend & Backend:** Next.js 16 (App Router, Turbopack, TypeScript), Tailwind CSS v4, `shadcn/ui`, Framer Motion, Zod.
-- **Cơ sở dữ liệu & ORM:** PostgreSQL / Supabase + Prisma ORM 7 (`@prisma/adapter-pg`, 12 bảng chuẩn hóa).
+- **Cơ sở dữ liệu & ORM:** MySQL 8.0 + Prisma ORM 7 (`@prisma/adapter-mariadb`, 12 bảng chuẩn hóa, có sẵn file SQL dump trong `database/`).
 - **Bảo mật & Chống lạm dụng:** `bcryptjs`, `jsonwebtoken`, Upstash Redis Rate Limiter (fallback in-memory), RBAC (`CUSTOMER` / `STAFF` / `ADMIN`), `SecurityLog`.
 - **Tính năng chuyên biệt:** Apache ECharts (`echarts`), `pdf-lib` + `@pdf-lib/fontkit` + `qrcode` (RSA-2048 / SHA-256), VNPay Sandbox (`HMAC-SHA512`), Leaflet + OpenStreetMap (Haversine), Resend + React Email, Gemini API.
 
@@ -25,11 +25,14 @@
 ## 📁 Cấu trúc thư mục chính
 
 ```text
+├── database/
+│   ├── schema.sql           # Script DDL tạo 12 bảng MySQL 8.0
+│   └── techforge_pc.sql     # File SQL đầy đủ cấu trúc + dữ liệu mẫu (import để truy vấn trực tiếp)
 ├── docs/
 │   ├── PROJECT_CONTEXT.md   # Tài liệu kiến trúc & quy ước API chuẩn hóa
 │   └── GUIDE.md             # Hướng dẫn kịch bản demo đầu-cuối & deploy Vercel
 ├── prisma/
-│   ├── schema.prisma        # Định nghĩa 12 bảng PostgreSQL chuẩn hóa
+│   ├── schema.prisma        # Định nghĩa 12 bảng MySQL chuẩn hóa
 │   └── seed/seed.ts         # Dữ liệu mẫu (43 users, 64 SP, 400 đơn, 5.020 events, 90 security logs)
 ├── public/
 │   ├── fonts/               # Font Unicode Roboto hỗ trợ Tiếng Việt cho PDF
@@ -75,9 +78,11 @@ npm install
    ```powershell
    Copy-Item .env.example .env
    ```
-2. Cập nhật `DATABASE_URL` trỏ tới **Supabase PostgreSQL** (hoặc chạy Postgres cục bộ bằng `npx prisma dev`). Các khóa tùy chọn như `GEMINI_API_KEY`, `VNPAY_TMN_CODE`, `RESEND_API_KEY`, `UPSTASH_REDIS_*` đều có chế độ **Demo/Fallback** an toàn nếu chưa cấu hình.
+2. Cập nhật `DATABASE_URL` trỏ tới **MySQL 8.0** của bạn (`mysql://root:matkhau@localhost:3306/techforge_pc`). Các khóa tùy chọn như `GEMINI_API_KEY`, `VNPAY_TMN_CODE`, `RESEND_API_KEY`, `UPSTASH_REDIS_*` đều có chế độ **Demo/Fallback** an toàn nếu chưa cấu hình.
 
 ### Bước 3: Đồng bộ Cơ sở dữ liệu & Nạp dữ liệu mẫu
+- **Cách 1 (Khuyên dùng — Import 1 lần trong MySQL Workbench / phpMyAdmin / DBeaver):** mở và chạy trực tiếp file [database/techforge_pc.sql](database/techforge_pc.sql) để tạo sẵn database `techforge_pc` cùng toàn bộ 12 bảng và dữ liệu mẫu.
+- **Cách 2 (Dùng Prisma CLI sau khi đã tạo database `techforge_pc`):**
 ```powershell
 npx prisma db push
 npx prisma generate

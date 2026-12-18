@@ -32,14 +32,14 @@ export async function GET(request: Request) {
       where.category = { code: category as CategoryCode };
     }
     if (brand && brand !== "ALL") {
-      where.brand = { equals: brand, mode: "insensitive" };
+      where.brand = { equals: brand };
     }
     if (q) {
       where.OR = [
-        { name: { contains: q, mode: "insensitive" } },
-        { brand: { contains: q, mode: "insensitive" } },
-        { sku: { contains: q, mode: "insensitive" } },
-        { description: { contains: q, mode: "insensitive" } },
+        { name: { contains: q } },
+        { brand: { contains: q } },
+        { sku: { contains: q } },
+        { description: { contains: q } },
       ];
     }
 
@@ -58,13 +58,13 @@ export async function GET(request: Request) {
     if (socket && socket !== "ALL") {
       where.spec = {
         ...(where.spec as Prisma.ProductSpecWhereInput),
-        socket: { equals: socket, mode: "insensitive" },
+        socket: { equals: socket },
       };
     }
     if (ramType && ramType !== "ALL") {
       where.spec = {
         ...(where.spec as Prisma.ProductSpecWhereInput),
-        ramType: { equals: ramType, mode: "insensitive" },
+        ramType: { equals: ramType },
       };
     }
 

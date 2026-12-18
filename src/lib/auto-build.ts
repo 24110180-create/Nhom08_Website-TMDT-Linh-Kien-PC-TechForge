@@ -276,7 +276,7 @@ function tryBuildCombo(params: {
 }
 
 /**
- * Automatically builds a 100% compatible PC configuration from real PostgreSQL products
+ * Automatically builds a 100% compatible PC configuration from real MySQL products
  * tailored to a target budget, segment (GAMING/WORKSTATION/OFFICE), and user priorities.
  */
 export async function autoBuildByBudget(

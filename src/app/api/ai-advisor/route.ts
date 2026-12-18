@@ -84,7 +84,7 @@ function parseVietnamesePromptLocally(prompt: string): ParsedAdvisorIntent {
   }
 
   const budgetTr = (budget / 1_000_000).toFixed(1).replace(/\.0$/, "");
-  const reasoning = `Phân tích nhu cầu cục bộ: ngân sách khoảng ${budgetTr} triệu VNĐ, phân khúc ${segment}${priorities.length > 0 ? `, ưu tiên ${priorities.join(", ")}` : ""}. Hệ thống đã đối chiếu kho PostgreSQL và chọn cấu hình tương thích 100%.`;
+  const reasoning = `Phân tích nhu cầu cục bộ: ngân sách khoảng ${budgetTr} triệu VNĐ, phân khúc ${segment}${priorities.length > 0 ? `, ưu tiên ${priorities.join(", ")}` : ""}. Hệ thống đã đối chiếu kho MySQL và chọn cấu hình tương thích 100%.`;
 
   return { budget, segment, priorities, reasoning };
 }
@@ -191,7 +191,7 @@ export async function POST(request: Request) {
       intent = parseVietnamesePromptLocally(parsed.data.prompt);
     }
 
-    // Always resolve real PostgreSQL hardware via autoBuildByBudget + checkPcCompatibility
+    // Always resolve real MySQL hardware via autoBuildByBudget + checkPcCompatibility
     const buildResult = await autoBuildByBudget({
       budget: intent.budget,
       segment: intent.segment,

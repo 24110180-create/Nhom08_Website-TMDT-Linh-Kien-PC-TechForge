@@ -1219,7 +1219,7 @@ export function BuildPcStudio({
               Trợ lý AI Build PC
             </SheetTitle>
             <SheetDescription className="text-slate-400">
-              Mô tả ngân sách và nhu cầu bằng tiếng Việt tự nhiên. AI chỉ đề xuất linh kiện thật có trong PostgreSQL và đã qua kiểm tra tương thích.
+              Mô tả ngân sách và nhu cầu bằng tiếng Việt tự nhiên. AI chỉ đề xuất linh kiện thật có trong MySQL và đã qua kiểm tra tương thích.
             </SheetDescription>
           </SheetHeader>
 

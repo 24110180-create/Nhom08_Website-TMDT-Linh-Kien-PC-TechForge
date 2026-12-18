@@ -1,6 +1,6 @@
 import "dotenv/config";
 import crypto from "node:crypto";
-import { PrismaPg } from "@prisma/adapter-pg";
+import { PrismaMariaDb } from "@prisma/adapter-mariadb";
 import bcrypt from "bcryptjs";
 import {
   CategoryCode,
@@ -20,7 +20,7 @@ if (!connectionString) {
   throw new Error("DATABASE_URL is not set in environment.");
 }
 
-const adapter = new PrismaPg({ connectionString });
+const adapter = new PrismaMariaDb(connectionString);
 const prisma = new PrismaClient({ adapter });
 
 // Deterministic PRNG so seeded datasets remain reproducible for Chapter 3 reports

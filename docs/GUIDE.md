@@ -7,7 +7,7 @@
 ## 1. Kiến trúc & Công nghệ chính
 - **Framework:** Next.js 16 (App Router, Turbopack, TypeScript, `src/`)
 - **Giao diện:** Tailwind CSS v4, `shadcn/ui`, Framer Motion, Lucide React (Dark Tech / Gaming theme)
-- **Database & ORM:** PostgreSQL / Supabase + Prisma ORM 7 (`@prisma/adapter-pg`, 12 bảng chuẩn hóa)
+- **Database & ORM:** MySQL 8.0 + Prisma ORM 7 (`@prisma/adapter-mariadb`, 12 bảng chuẩn hóa, có sẵn file SQL dump trong `database/`)
 - **Bảo mật & Rate Limiting:** `bcryptjs`, `jsonwebtoken` (JWT `HttpOnly`, `SameSite=Strict`), RBAC (`CUSTOMER`/`STAFF`/`ADMIN`), Upstash Redis (`@upstash/ratelimit`, fallback in-memory), CSRF Origin check & XSS sanitization
 - **Build PC & AI:** `checkPcCompatibility`, `autoBuildByBudget`, Gemini API Advisor (fallback phân tích tiếng Việt cục bộ)
 - **Báo giá ký số:** `pdf-lib` + `@pdf-lib/fontkit` (font `Roboto` Unicode Tiếng Việt), `SHA-256`, `RSA-2048`, `qrcode`
@@ -32,7 +32,7 @@ cp .env.example .env
 
 | Biến môi trường | Bắt buộc | Mô tả |
 |---|---|---|
-| `DATABASE_URL` | Có | Chuỗi kết nối PostgreSQL / Supabase (hoặc local `npx prisma dev`) |
+| `DATABASE_URL` | Có | Chuỗi kết nối MySQL 8.0 (`mysql://root:password@localhost:3306/techforge_pc`) |
 | `NEXT_PUBLIC_APP_URL` | Có | URL gốc ứng dụng (`http://localhost:3000` hoặc domain Vercel) |
 | `JWT_SECRET` | Có (Prod) | Khóa bí mật ký JWT (tối thiểu 32–64 ký tự ngẫu nhiên) |
 | `JWT_EXPIRES_IN` | Không | Thời hạn token (mặc định `7d`) |
@@ -49,16 +49,16 @@ cp .env.example .env
 | `RESEND_API_KEY` | Không | API key Resend; nếu bỏ trống trả về Email HTML Preview trên UI |
 | `RESEND_FROM_EMAIL` | Không | Địa chỉ gửi email (VD: `TechForge PC <noreply@techforge.vn>`) |
 
-### Bước 3: Đồng bộ Database, Seed dữ liệu mẫu & Kiểm thử
+### Bước 3: Đồng bộ Database MySQL, Seed dữ liệu mẫu & Kiểm thử
 ```bash
-# Nếu dùng Postgres cục bộ của Prisma (tùy chọn khi chưa có Supabase):
-npx prisma dev
+# Cách A (khuyên dùng khi mở bằng MySQL Workbench / phpMyAdmin / DBeaver):
+# Import file database/techforge_pc.sql để tạo ngay CSDL techforge_pc + toàn bộ dữ liệu mẫu để truy vấn
 
-# Đẩy schema 12 bảng & sinh Prisma Client
+# Hoặc Cách B (dùng Prisma CLI khi database trống `techforge_pc` đã tạo trong MySQL):
 npx prisma db push
 npx prisma generate
 
-# Nạp dữ liệu mẫu (43 users, 64 sản phẩm, 400 đơn hàng, 5.020 event logs, 90 security logs)
+# Nạp dữ liệu mẫu (43 users, 64 sản phẩm, 400 đơn hàng, EventLog & SecurityLog)
 npx tsx prisma/seed/seed.ts
 
 # Chạy bộ kiểm thử tự động & in bảng thống kê Chương 7
@@ -91,7 +91,7 @@ npm run dev
    - Nhấn **"Chia sẻ cấu hình"** để tạo link `/build-pc/[shareCode]?utm_source=user_share...`, kiểm tra nút **Clone** & **Mua cả bộ**.
 3. **AI Advisor:**
    - Mở nút nổi **"AI Tư vấn PC"**, nhập: *"Tầm 22 triệu làm đồ họa và chơi Valorant, ưu tiên nguồn dư tải"*.
-   - Hệ thống trả về lý do phân tích + 8 linh kiện thật trong PostgreSQL đã qua `checkPcCompatibility`, bấm **"Áp dụng cấu hình này"**.
+   - Hệ thống trả về lý do phân tích + 8 linh kiện thật trong MySQL đã qua `checkPcCompatibility`, bấm **"Áp dụng cấu hình này"**.
 4. **Xuất Báo giá PDF Ký số & Xác thực QR (`/verify-quote`):**
    - Bấm **"Xuất PDF ký số"** trong Studio → tải file `TechForge-BaoGia-TFQ-....pdf` (hiển thị chuẩn Tiếng Việt bằng font `Roboto`).
    - Mở link `/verify-quote?code=TFQ-...` (hoặc quét QR trên PDF) để xác minh chữ ký số **RSA-2048 & SHA-256** trên server.
@@ -109,11 +109,11 @@ npm run dev
 
 ---
 
-## 5. Hướng dẫn Deploy lên Vercel & Supabase
+## 5. Hướng dẫn Deploy lên Vercel & Managed MySQL
 
-1. **Chuẩn bị Database trên Supabase:**
-   - Tạo project trên [Supabase](https://supabase.com), lấy **Transaction Pooler** hoặc **Direct Connection** URI (`postgresql://...`) gán vào `DATABASE_URL`.
-   - Chạy từ máy local một lần:
+1. **Chuẩn bị Database MySQL (Aiven / TiDB Cloud / Railway / PlanetScale hoặc VPS MySQL 8.0):**
+   - Tạo database `techforge_pc` và lấy URI `mysql://...` gán vào `DATABASE_URL`.
+   - Import trực tiếp file `database/techforge_pc.sql` hoặc chạy từ máy local một lần:
      ```bash
      npx prisma db push
      npx tsx prisma/seed/seed.ts

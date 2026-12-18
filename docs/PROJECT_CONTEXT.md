@@ -13,7 +13,7 @@ Hệ thống cung cấp cửa hàng linh kiện PC, công cụ lắp ráp cấu 
 | **Full-stack Framework** | **Next.js (App Router)** + TypeScript | Route Groups `(store)` & `admin`, Route Handlers dưới `src/app/api/*` |
 | **UI & Motion** | **Tailwind CSS v4**, **shadcn/ui**, **Framer Motion**, `lucide-react` | Component chuẩn hóa trong `src/components/ui/*`, toast qua `sonner` |
 | **Validation** | **Zod** (`zod`) | Xác thực payload API & form đầu vào |
-| **Database & ORM** | **Supabase PostgreSQL** + **Prisma ORM** (`@prisma/client`, `@prisma/adapter-pg`) | 12 bảng chuẩn hóa, Prisma Client sinh tại `src/generated/prisma` |
+| **Database & ORM** | **MySQL 8.0** + **Prisma ORM** (`@prisma/client`, `@prisma/adapter-mariadb`, `mariadb`) | 12 bảng chuẩn hóa, Prisma Client sinh tại `src/generated/prisma`, kèm dump SQL tại `database/techforge_pc.sql` |
 | **Auth & Rate Limit** | **`bcryptjs`**, **`jsonwebtoken`**, **Upstash Redis (`@upstash/redis`, `@upstash/ratelimit`)** | RBAC 3 vai trò (`CUSTOMER`, `STAFF`, `ADMIN`); fallback in-memory khi chưa cấu hình Redis |
 | **AI Advisor** | **Gemini API** | Tư vấn cấu hình PC theo ngân sách & nhu cầu tại `/api/ai-advisor` |
 | **Payment** | **VNPay Sandbox** | Tạo URL thanh toán, kiểm tra chữ ký HMAC-SHA512 (`checksumValid`) & IPN |
@@ -71,9 +71,12 @@ src/
     ├── quotation-crypto.ts          # SHA-256 hash, RSA signature & QR generator
     ├── format.ts                    # Định dạng VND & sinh mã TF*
     └── utils.ts                     # cn() helper (shadcn/ui)
+database/
+├── schema.sql                       # DDL tạo 12 bảng MySQL 8.0
+└── techforge_pc.sql                 # Dump MySQL đầy đủ cấu trúc + dữ liệu mẫu (import trực tiếp để truy vấn)
 prisma/
-├── schema.prisma                    # 12 bảng PostgreSQL chuẩn hóa
-└── seed/index.ts                    # Dữ liệu mẫu users, categories, products & specs
+├── schema.prisma                    # 12 bảng MySQL chuẩn hóa
+└── seed/seed.ts                     # Dữ liệu mẫu users, categories, products, specs, orders, events & security logs
 public/
 ├── fonts/                           # Font Unicode Tiếng Việt cho @pdf-lib/fontkit
 └── images/products/                 # Ảnh linh kiện PC
