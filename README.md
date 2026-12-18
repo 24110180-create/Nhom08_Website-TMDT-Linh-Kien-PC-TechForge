@@ -9,11 +9,7 @@
 
 ## 👥 Thành viên nhóm & Phân công công việc
 
-| STT | Họ và tên | MSSV | Vai trò | Module & Nghiệp vụ phụ trách |
-| :---: | :--- | :---: | :---: | :--- |
-| 1 | **Lê Anh Duy** | `24110180` | Trưởng nhóm (SV1) | Kiến trúc hệ thống & CSDL (12 bảng PostgreSQL), Auth/RBAC (JWT `HttpOnly`, Rate Limit, CSRF/XSS), Storefront (`/`, `/products`, `/cart`), Checkout bản đồ Leaflet/OSM & Email Resend |
-| 2 | **[Thành viên 2 — Điền họ tên]** | `[MSSV]` | Thành viên (SV2) | Build PC Studio (`/build-pc`, `/build-pc/[shareCode]`), thuật toán kiểm tra tương thích & `autoBuildByBudget`, AI Advisor (`/api/ai-advisor`), Báo giá PDF ký số RSA/SHA-256 + QR (`/verify-quote`), Thanh toán VNPay Sandbox |
-| 3 | **[Thành viên 3 — Điền họ tên]** | `[MSSV]` | Thành viên (SV3) | Event Tracking phễu chuyển đổi (`EventLog`), Remarketing theo phân khúc, Admin BI Dashboard (`/admin/dashboard` với 5 biểu đồ Apache ECharts, Cross-filtering, Drill-down SKU) & Giám sát An toàn Vận hành (`SecurityLog`) |
+
 
 ---
 
