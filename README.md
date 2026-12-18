@@ -29,6 +29,8 @@
 ## 📁 Cấu trúc thư mục chính
 
 ```text
+├── docs/
+│   └── PROJECT_CONTEXT.md   # Tài liệu kiến trúc & quy ước API chuẩn hóa
 ├── prisma/
 │   ├── schema.prisma        # Định nghĩa 12 bảng PostgreSQL chuẩn hóa
 │   └── seed/seed.ts         # Dữ liệu mẫu (43 users, 64 SP, 400 đơn, 5.020 events, 90 security logs)
