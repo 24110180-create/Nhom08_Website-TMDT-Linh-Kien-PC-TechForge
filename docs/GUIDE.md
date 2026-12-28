@@ -122,71 +122,110 @@ npm.cmd run dev
 > **Nguyên tắc chung:** Giữ nguyên chuẩn JSON trong `src/lib/api-response.ts` (`apiSuccess` / `apiError`) và hằng số trong `src/lib/contracts.ts` (`EVENT_NAMES`, `UTM_SOURCES`, `SECURITY_EVENT_TYPES`).
 
 ### 3.1. SV1 — Backend, Services & Security
-**Khu vực code chính:** `src/app/api/(auth|products|orders|build-pc|ai-advisor|payment|email)/`, `src/lib/`, `src/proxy.ts` (hoặc middleware bảo vệ route).
+**Khu vực code chính:** `src/app/api/(auth|products|orders|build-pc|ai-advisor|payment|email)/`, `src/lib/`, `src/proxy.ts` (hoặc helper guard RBAC trong từng route).
 
-1. **Tầng CSDL & Tiện ích lõi:**
-   - Rà soát kết nối `src/lib/prisma.ts`, chuẩn hóa định dạng tiền/mã (`TFO-...`, `TFB-...`, `TFQ-...`).
-   - Hoàn thiện helper auth (`src/lib/auth.ts`), rate limit (`src/lib/rate-limit.ts`), sanitize XSS (`src/lib/security.ts`), và ghi log bảo mật (`src/lib/security-log.ts`).
-2. **Nhóm API Nghiệp vụ lõi:**
-   - `POST /api/auth/register`, `login`, `logout`, `GET /api/auth/me`: băm mật khẩu `bcryptjs`, ký JWT vào cookie `HttpOnly; SameSite=Strict`, chặn brute-force (`429`) khi đăng nhập sai liên tiếp và ghi `LOGIN_FAILED` / `RATE_LIMIT_EXCEEDED`.
-   - `GET/POST/PATCH/DELETE /api/products` & `GET /api/products/[slug]`: lọc đa tiêu chí (category, brand, giá, socket, ramType, search), trả gợi ý linh kiện hay mua kèm từ `OrderItem`; thao tác ghi yêu cầu role `STAFF` / `ADMIN`.
-   - `GET/POST /api/build-pc` & `POST /api/build-pc/auto`: kiểm tra tương thích bằng `checkPcCompatibility()` trong `src/lib/compatibility.ts`, lưu cấu hình `PcBuild` + `PcBuildItem`, sinh `shareCode` duy nhất.
-   - `POST /api/ai-advisor`: gợi ý 8 linh kiện thật trong MySQL theo ngân sách/nhu cầu (gọi Gemini API nếu có key, hoặc thuật toán fallback cục bộ) và chạy qua `checkPcCompatibility()`.
-   - `GET/POST/PATCH /api/orders`: validate bằng `zod`, trừ tồn kho trong `prisma.$transaction`, lưu `utmSource`/`utmCampaign`, phân quyền: `CUSTOMER` chỉ xem đơn của mình, `STAFF`/`ADMIN` cập nhật trạng thái đơn.
-3. **Nhóm Dịch vụ TMĐT bắt buộc:**
-   - **Báo giá PDF ký số RSA & mã QR:** `POST /api/build-pc/quotation` dùng `pdf-lib` + `@pdf-lib/fontkit` (font trong `public/fonts/Roboto-*.ttf`) tạo PDF Tiếng Việt, băm `SHA-256`, ký `RSA-2048`, nhúng QR trỏ `/verify-quote?code=TFQ-...`; `GET /api/build-pc/quotation/verify` kiểm tra tính toàn vẹn.
-   - **VNPay Sandbox & Trả góp:** `POST /api/payment/vnpay/create`, `GET /api/payment/vnpay-return`, `POST /api/payment/vnpay-ipn` kiểm tra `vnp_SecureHash` (HMAC-SHA512). Nếu sai chữ ký phải từ chối cập nhật đơn và ghi `INVALID_PAYMENT_CHECKSUM` (`CRITICAL`) vào `SecurityLog`. Hỗ trợ chế độ Demo Checkout khi chưa có key sandbox.
-   - **Email dịch vụ:** `POST /api/email/send` gửi qua Resend (hoặc trả HTML preview khi dev).
-4. **Bảo mật & Kiểm chứng:**
-   - Bảo vệ chặt `/admin/*` và `/api/analytics/*`: chưa đăng nhập trả `401`, sai role (`CUSTOMER`) trả `403` và ghi `UNAUTHORIZED_RBAC_ACCESS` vào `SecurityLog`.
+1. **Xây dựng tầng Tiện ích Lõi (`src/lib/`) — Làm trước tiên:**
+   - **`src/lib/prisma.ts`:** Giữ nguyên singleton `PrismaMariaDb`, đảm bảo mọi thao tác ghi đơn/tồn kho đều chạy trong `prisma.$transaction(async (tx) => ...)`.
+   - **`src/lib/auth.ts`:** Ký/giải mã JWT (`jsonwebtoken`) lưu cookie `techforge_token` với cờ `HttpOnly; SameSite=Lax; Path=/` (`Secure` ở production). Viết sẵn 2 helper dùng chung cho mọi API: `getCurrentUser(req)` và `requireRole(req, ["ADMIN", "STAFF"])` (nếu thiếu token trả `apiUnauthorized()`, sai quyền trả `apiForbidden()` **kèm ghi `UNAUTHORIZED_RBAC_ACCESS` vào `SecurityLog`**).
+   - **`src/lib/rate-limit.ts`:** Tích hợp `@upstash/ratelimit` (khi có biến `UPSTASH_REDIS_*` trong `.env`) và **fallback Map in-memory sliding-window** theo IP (khi dev local chưa cấu hình Redis). Áp cho `/api/auth/login` (VD: tối đa 5 lần/phút) và `/api/events` (chống spam click ảo).
+   - **`src/lib/security.ts` & `src/lib/security-log.ts`:** Hàm sanitize input text chống XSS, kiểm tra `Origin`/`Referer` cho các mutation request, chuẩn hóa format mã (`TFO-YYYYMMDD-XXXX`, `TFB-...`, `TFQ-...`), và helper `recordSecurityEvent({ type, severity, ipAddress, userAgent, path, detail })` bắt try/catch an toàn để không làm sập API chính.
+2. **Nhóm API Nghiệp vụ Lõi (chuẩn hóa JSON qua `src/lib/api-response.ts`):**
+   - **Auth (`/api/auth/register`, `login`, `logout`, `me`):** Validate bằng `zod` (`apiValidationError()` khi sai), hash mật khẩu `bcryptjs` (salt rounds `10`), kiểm tra rate limit trước khi verify mật khẩu; sai mật khẩu ghi `LOGIN_FAILED` (`MEDIUM`), vượt ngưỡng ghi `RATE_LIMIT_EXCEEDED` (`HIGH`, status `429`).
+   - **Products (`/api/products` & `/api/products/[slug]`):** Hỗ trợ lọc đa tiêu chí (`category`, `brand`, `minPrice`, `maxPrice`, `socket`, `ramType`, `search`, `sort`, `page`, `limit`), join `ProductSpec`. Với `GET /api/products/[slug]`, truy vấn thêm top linh kiện hay mua kèm từ `OrderItem` để SV2 hiển thị gợi ý chéo. Các method `POST`/`PATCH`/`DELETE` bắt buộc `STAFF` hoặc `ADMIN`.
+   - **Build PC (`/api/build-pc`, `/api/build-pc/[shareCode]`, `/api/build-pc/auto`):** Nhận danh sách linh kiện, query thông số `ProductSpec` thật từ MySQL rồi gọi **`checkPcCompatibility()`** trong `src/lib/compatibility.ts` (không viết lại logic tương thích chỗ khác). Lưu cấu hình vào `PcBuild` + `PcBuildItem`, sinh `shareCode` ngắn gọn (nanoid/crypto) để chia sẻ link.
+   - **AI Advisor (`/api/ai-advisor`):** Nhận `{ budgetVnd, purpose, preference }`. Nếu có `GEMINI_API_KEY`, gửi prompt kèm danh sách linh kiện rút gọn từ MySQL để Gemini chọn mã SKU thật (tránh AI bịa tên sản phẩm không có trong kho); nếu không có key hoặc lỗi mạng, chạy **thuật toán fallback cục bộ** phân bổ ngân sách theo tỷ lệ (`VGA ~35-40%`, `CPU ~20%`, `Mainboard ~12%`, `RAM/SSD/PSU/Case/Cooler`), sau đó chạy qua `checkPcCompatibility()` trước khi trả về.
+   - **Orders (`/api/orders`, `/api/orders/[id]`):** Validate payload bằng `zod`; bên trong `prisma.$transaction`, kiểm tra và **trừ tồn kho nguyên tử** (`updateMany` với điều kiện `stockQty >= item.quantity`, nếu cập nhật 0 dòng thì throw `CONFLICT` rollback toàn bộ giao dịch để không bao giờ âm kho!). Lưu kèm `utmSource`, `utmCampaign`, `shippingFee`, `installmentMonths`. Phân quyền: `CUSTOMER` chỉ xem/tạo đơn của mình; `STAFF`/`ADMIN` được cập nhật trạng thái (`PENDING` → `CONFIRMED` → `SHIPPED` → `DELIVERED` / `CANCELLED`).
+3. **Nhóm Dịch vụ TMĐT Nâng cao (Điểm cộng lớn khi bảo vệ):**
+   - **Xuất báo giá PDF Tiếng Việt ký số RSA-2048 & mã QR (`POST /api/build-pc/quotation` & `GET /api/build-pc/quotation/verify`):**
+     - Dùng `pdf-lib` + `@pdf-lib/fontkit` nạp font Unicode từ `public/fonts/Roboto-Regular.ttf` và `Roboto-Bold.ttf` để hiển thị tiếng Việt có dấu sắc nét (không lỗi font ô vuông).
+     - Chuẩn hóa JSON payload báo giá, băm `SHA-256` (`docHashSha256`) và ký bằng `RSA-2048` (`node:crypto`, dùng key từ env hoặc auto-generate keypair demo lưu ổn định khi dev).
+     - Dùng `qrcode` tạo ảnh PNG QR trỏ thẳng tới `${NEXT_PUBLIC_APP_URL}/verify-quote?code=TFQ-...` và nhúng lên góc phải PDF.
+     - API `/verify` đối chiếu `verifyCode`, tính lại hash & gọi `crypto.verify()` trả kết quả hợp lệ/bị chỉnh sửa.
+   - **VNPay Sandbox & Trả góp (`POST /api/payment/vnpay/create`, `GET /api/payment/vnpay-return`, `POST /api/payment/vnpay-ipn`):**
+     - Sắp xếp toàn bộ tham số `vnp_*` theo thứ tự chữ cái A–Z, ký `HMAC-SHA512` bằng `VNPAY_HASH_SECRET`.
+     - Khi nhận Return/IPN: kiểm tra `vnp_SecureHash` **và** kiểm tra số tiền (`Number(vnp_Amount) / 100 === order.totalAmount`) **và** tránh xử lý lặp đơn đã thanh toán. Nếu `vnp_SecureHash` không khớp: từ chối cập nhật `Order`/`Payment`, trả mã lỗi chuẩn và **ghi ngay `INVALID_PAYMENT_CHECKSUM` (`CRITICAL`) vào `SecurityLog`**.
+     - Khi chưa cấu hình key VNPay Sandbox thật, cung cấp chế độ mô phỏng thanh toán an toàn (`mode=demo`) để cả nhóm demo mượt mà offline.
+   - **Email & Khoảng cách giao hàng:** Hàm tính khoảng cách Haversine giữa tọa độ kho (`10.8506, 106.7719` — Thủ Đức/TP.HCM) và tọa độ khách chọn trên bản đồ để kiểm tra/tính lại `shippingFee` phía server (không tin số phí ship client gửi lên!). API `/api/email/send` gửi qua Resend khi có `RESEND_API_KEY`, hoặc trả HTML preview khi dev.
+4. **Checklist Tự kiểm thử Pro của SV1 trước khi tạo PR:**
+   - Gọi API `/api/analytics` không cookie → nhận `401`; đăng nhập bằng `customer@techforge.vn` rồi gọi → nhận `403` + kiểm tra thấy dòng `UNAUTHORIZED_RBAC_ACCESS` trong `SecurityLog`.
+   - Gửi sai `vnp_SecureHash` tới `/api/payment/vnpay-return` → nhận lỗi + thấy log `INVALID_PAYMENT_CHECKSUM` (`CRITICAL`).
+   - Đặt vượt quá `stockQty` → trả `409 CONFLICT`, tồn kho trong DB giữ nguyên.
+   - Xuất PDF mở thử bằng Chrome đọc chuẩn tiếng Việt, quét/mở link QR ra đúng trạng thái xác thực hợp lệ.
 
 ---
 
 ### 3.2. SV2 — Frontend & Digital Marketing
 **Khu vực code chính:** `src/app/page.tsx`, `src/app/(store)/*`, `src/app/(login|register)/`, `src/app/(robots.ts|sitemap.ts)`, `src/components/(layout|store|build-pc|checkout|map|emails|ui)/`, `src/lib/tracker.ts`.
 
-1. **Thay thế các trang khung chờ bằng UI Responsive hoàn chỉnh (giữ đồng bộ Light Precision Tech Lab `#F6F7FB` + `#FFFFFF` + `#2563EB`):**
-   - **Trang chủ (`/`):** Giữ tinh thần tối giản kiểu Apple/Linear, hiển thị linh kiện nổi bật theo 8 danh mục (`public/images/products/*.jpg` bằng `<Image />`), lối vào Build PC Studio.
-   - **Cửa hàng (`/products` & `/products/[slug]`):** Bộ lọc đa tiêu chí, chi tiết thông số kỹ thuật (`ProductSpec`), đánh giá sao, sản phẩm hay mua kèm.
-   - **Build PC Studio (`/build-pc` & `/build-pc/[shareCode]`):** Chọn 8 slot linh kiện, nút "Chỉ hiện tương thích", thanh công suất PSU (`≥ 1.25× TDP`), badge phân khúc (`GAMING`/`WORKSTATION`/`OFFICE`), popup AI Advisor, nút xuất PDF ký số, nút **Chia sẻ cấu hình** & **Clone / Mua cả bộ**.
+1. **Quy chuẩn giao diện & UX Pro (khi thay thế 13 trang khung chờ):**
+   - **Giữ đồng nhất hệ màu Light Precision Tech Lab:** Nền `#F6F7FB`, thẻ trắng `#FFFFFF`, khay phụ `#F8FAFC`/`#EEF1F7`, chữ `#0F172A`, nút chính `bg-slate-900 text-white hover:bg-blue-600`, điểm nhấn **Cobalt `#2563EB`** & **Cam Đồng `#EA580C`**.
+   - **Format dữ liệu chuẩn:** Mọi giá tiền dùng `new Intl.NumberFormat("vi-VN").format(price) + " ₫"` kèm class `tabular-nums` để cột giá thẳng hàng; luôn có **Loading Skeleton** (khớp hình dáng thẻ), **Empty State** đẹp có nút quay lại/đặt lại bộ lọc, và thông báo lỗi inline rõ ràng (tuyệt đối không dùng `alert()`).
+   - **Đảm bảo build Next.js 16 sạch:** Dùng `<Image />` của `next/image` (ảnh sản phẩm sẵn trong `public/images/products/*.jpg`), bọc mọi component có `useSearchParams()` / `usePathname()` trong `<Suspense>`, và import bản đồ Leaflet qua `dynamic(() => import(...), { ssr: false })` để không lỗi `window is not defined`.
+2. **Chi tiết từng màn hình cần hoàn thiện:**
+   - **Trang chủ (`src/app/page.tsx`):** Giữ layout Editorial tối giản, thay bảng lộ trình khung chờ bằng **Sản phẩm nổi bật / Flash Deal từ MySQL**, lối vào nhanh 8 danh mục, khu vực **"Cấu hình gợi ý theo nhu cầu"** (Gaming / Workstation / Office) dẫn sang `/build-pc`.
+   - **Cửa hàng (`/products` & `/products/[slug]`):** Thanh lọc đa tiêu chí (Danh mục, Hãng, Khoảng giá, Socket, Chuẩn RAM, Từ khóa có debounce `300ms`), sắp xếp (mới nhất, giá tăng/giảm), phân trang. Ở `/products/[slug]`: hiển thị ảnh lớn, thông số kỹ thuật từ `ProductSpec` dạng bảng sạch, nút Thêm giỏ hàng + **Nút "Dùng trong Build PC"**, và dải **"Linh kiện thường mua kèm"** gọi từ API của SV1.
+   - **Build PC Studio (`/build-pc` & `/build-pc/[shareCode]`):**
+     - Bố cục 2 cột (Desktop) / 1 cột (Mobile): Trái là **8 slot linh kiện (`CPU`..`COOLER`)** kèm modal/drawer chọn linh kiện có toggle **"Chỉ hiện linh kiện tương thích"**; Phải là **Bảng tổng kết cấu hình sticky** hiển thị tổng tiền, **thanh đo công suất PSU (`estimatedWatt` vs `psuWattage`, cảnh báo đỏ nếu < 1.25×)**, badge phân khúc (`GAMING`/`WORKSTATION`/`OFFICE`), cảnh báo lỗi tương thích chi tiết từ `checkPcCompatibility()`.
+     - Tích hợp **AI Advisor** (nhập ngân sách & nhu cầu → tự điền 8 slot), nút **Lưu & Chia sẻ cấu hình** (tạo URL `/build-pc/[shareCode]?utm_source=user_share` có nút Copy link), nút **Xuất báo giá PDF ký số** (tải trực tiếp file `.pdf`), và nút **Mua trọn bộ** (đẩy 8 món vào giỏ hàng). Ở `/build-pc/[shareCode]`: cho phép người xem **Clone về Build PC của tôi** hoặc **Mua ngay cả bộ**.
    - **Giỏ hàng & Checkout (`/cart`, `/checkout`, `/orders`, `/verify-quote`, `/login`, `/register`):**
-     - `/cart`: tăng/giảm số lượng, banner & voucher Remarketing theo phân khúc cấu hình, nút xem trước `RemarketingEmail`.
-     - `/checkout`: nhúng bản đồ **Leaflet/OpenStreetMap** chọn điểm giao hàng và tính phí ship theo khoảng cách Haversine, bảng tính **Trả góp 3/6/9/12 tháng**, chọn thanh toán VNPay Sandbox / COD, xem Email xác nhận đơn.
-     - `/orders`: trang khách hàng xem lại lịch sử đơn và trạng thái giao nhận.
-     - `/verify-quote`: đọc `?code=` từ QR hoặc nhập mã để kiểm chứng chữ ký số RSA.
-2. **Tối ưu Technical & On-page SEO (theo PDF):**
-   - Dùng `generateMetadata()` cho title, description, Open Graph trên từng trang sản phẩm.
-   - Hoàn thiện `src/app/sitemap.ts` (truy vấn thêm slug sản phẩm động từ MySQL) và `src/app/robots.ts`.
-   - Nhúng **Schema Markup JSON-LD** (`Product`, `AggregateRating`, `BreadcrumbList`) trong `/products/[slug]`.
-   - Đo và chụp ảnh kết quả **Google Lighthouse** (Performance, Accessibility, Best Practices, SEO) đưa vào Chương 5 báo cáo.
-3. **Hệ thống Tracking sự kiện, UTM & Tiếp thị số:**
-   - Tạo `RouteTracker` + `src/lib/tracker.ts`: tự đọc & lưu `utm_source`, `utm_campaign` vào `sessionStorage`/cookie, gửi sự kiện chuẩn `EVENT_NAMES` lên `POST /api/events` tại các điểm: `page_view`, `product_view`, `build_pc_start`, `build_pc_complete`, `add_to_cart`, `begin_checkout`, `purchase`.
-   - Gắn link chia sẻ `/build-pc/[shareCode]?utm_source=user_share` để đo lượt click, lượt clone và đơn hàng sinh ra từ người dùng.
-   - Thiết kế tối thiểu 2 mẫu React Email (`OrderConfirmEmail`, `RemarketingEmail`) trong `src/components/emails/`.
+     - `/cart`: cập nhật số lượng tức thì, xóa món, hiển thị **Banner & Mã giảm giá Remarketing** tự nhận diện theo phân khúc cấu hình khách vừa Build (VD: giảm riêng cho Gaming/Workstation) + nút xem trước mẫu `RemarketingEmail`.
+     - `/checkout`: form địa chỉ + nhúng **Bản đồ Leaflet/OSM** (click chọn ghim tọa độ tự tính khoảng cách & phí ship), chọn phương thức **COD / VNPay Sandbox / Trả góp (bảng tính minh bạch 3/6/9/12 tháng)**, hiển thị kết quả trả về từ VNPay Return và nút xem trước `OrderConfirmEmail`.
+     - `/orders`: lịch sử đơn hàng của khách đang đăng nhập, timeline trạng thái đơn, chi tiết thanh toán.
+     - `/verify-quote`: tự đọc `?code=TFQ-...` từ mã QR khi quét hoặc cho nhập mã thủ công, hiển thị thẻ chứng nhận xanh/đỏ về tính toàn vẹn `SHA-256` & chữ ký số `RSA`.
+3. **Technical SEO & Digital Marketing (Trọng tâm chấm điểm TMĐT):**
+   - **Technical SEO:**
+     - `generateMetadata()` động trên `/products`, `/products/[slug]`, `/build-pc/[shareCode]` (đủ `title`, `description`, `openGraph`, `alternates.canonical`).
+     - `src/app/sitemap.ts`: truy vấn Prisma lấy danh sách `slug` sản phẩm & `shareCode` cấu hình công khai xuất XML chuẩn; `src/app/robots.ts`: cho phép index cửa hàng & `/build-pc`, chặn `/admin/`, `/api/`, `/checkout`, `/cart`.
+     - **Schema Markup JSON-LD** (`<script type="application/ld+json">`) trong `/products/[slug]`: đủ `Product`, `Offer` (giá VND, `InStock`), `AggregateRating` (hiển thị sao trên Google), `BreadcrumbList`.
+   - **Event & UTM Tracking (`src/lib/tracker.ts` + `RouteTracker` gắn trong `layout.tsx`):**
+     - Khi user vào bất kỳ trang nào có `?utm_source=...&utm_campaign=...`, tự động lưu vào `sessionStorage`/cookie để không bị mất khi chuyển trang tới `/checkout`.
+     - Sinh `sessionId` ổn định và bắn `POST /api/events` (dùng `navigator.sendBeacon` hoặc `fetch` `keepalive: true`) cho đủ 7 sự kiện chuẩn `EVENT_NAMES`: `page_view`, `product_view`, `build_pc_start`, `build_pc_complete`, `add_to_cart`, `begin_checkout`, `purchase`.
+   - **Email HTML (`@react-email/components`):** Hoàn thiện `OrderConfirmEmail` và `RemarketingEmail` trong `src/components/emails/` với giao diện sáng chuyên nghiệp, có nút CTA quay lại giỏ hàng/cấu hình gắn `?utm_source=email_remarketing`.
+4. **Checklist Tự kiểm thử Pro của SV2 trước khi tạo PR:**
+   - Mở Chrome DevTools kiểm tra toàn bộ luồng trên cả **Mobile (`375px`)** và **Desktop (`1440px`)** không tràn ngang (`overflow-x`).
+   - Chạy **Google Lighthouse** trên `/` và `/products/[slug]` (đạt mục tiêu SEO & Accessibility ≥ 90) và chụp ảnh màn hình lưu lại cho Chương 5 báo cáo.
+   - Mở Network tab kiểm tra `POST /api/events` gửi đúng payload `EVENT_NAMES` & `utmSource` khi đi hết 5 chặng; mở `/products/[slug]` View Source thấy thẻ `application/ld+json`.
 
 ---
 
 ### 3.3. SV3 — Data & Interactive Dashboard
 **Khu vực code chính:** `prisma/seed/`, `src/app/api/events/`, `src/app/api/analytics/`, `src/app/admin/(dashboard|products|orders)/`, `src/components/dashboard/`.
 
-1. **Xây dựng bộ Dữ liệu mẫu chuẩn mực (`prisma/seed/seed.ts`) — BẮT BUỘC ĐẠT ĐỊNH MỨC PDF:**
-   - **Sản phẩm:** **50–100 sản phẩm** (khuyến nghị 64 SP chia đều 8 danh mục × 8 món, đầy đủ `ProductSpec` tương thích thật, `costPrice` và `salePrice` hợp lý).
-   - **Giao dịch:** **200–500 đơn hàng** (`Order`, `OrderItem`, `Payment`) phân bổ theo chuỗi thời gian **3–6 tháng** (đủ các trạng thái `DELIVERED`, `SHIPPED`, `CONFIRMED`, `CANCELLED`; đủ `VNPAY`, `COD`, `INSTALLMENT`; đủ 5 kênh `UTM_SOURCES`).
-   - **Hành vi & Bảo mật:** Dữ liệu `EventLog` mô phỏng đủ các bước phễu chuyển đổi (có tỷ lệ rơi tự nhiên giữa các bước, không phẳng 100%) và `SecurityLog` đủ 4 loại cảnh báo (`LOGIN_FAILED`, `RATE_LIMIT_EXCEEDED`, `INVALID_PAYMENT_CHECKSUM`, `UNAUTHORIZED_RBAC_ACCESS`, `VALIDATION_ERROR`).
-   - Chạy `database/workbench_queries.sql` để xuất số liệu thống kê mô tả đưa vào Chương 3 báo cáo.
-2. **Xây dựng Pipeline / API Tổng hợp (`POST /api/events`, `GET /api/analytics`, `GET /api/analytics/drilldown`):**
-   - `POST /api/events`: validate payload, lưu `EventLog` kèm `sessionId`, `utmSource`, `deviceType`.
-   - `GET /api/analytics`: hỗ trợ query `range` (`7d`/`30d`/`90d`/`180d`), `category`, `utmSource`, `severity`; tính KPI (kèm `% delta` so với kỳ trước), bảng `categoryPerformance`, cặp sản phẩm mua kèm `marketBasket` (nodes & edges), `funnel`, `timeSeries` theo UTM, và phát hiện **đơn hủy bất thường / click ảo**.
-   - `GET /api/analytics/drilldown`: trả chi tiết doanh số từng SKU thuộc danh mục đang chọn.
-3. **Hoàn thiện Interactive Dashboard (`/admin/dashboard` & `echarts-box.tsx`):**
-   - Thay thế phần khung wireframe trong `src/components/dashboard/dashboard-skeleton.tsx` bằng **Apache ECharts (`echarts`)** kết nối API thật, giữ nguyên giao diện **Light Linear Analytics** (nền thẻ trắng `#FFFFFF`, khay biểu đồ `#F8FAFC`, phối màu chính Cobalt `#2563EB` & Cam Đồng `#EA580C`, semantic Emerald/Amber/Rose cho `SecurityLog`) và bố cục Cockpit gồm **4 KPI Cards + 5 Biểu đồ bắt buộc**:
-     1. **Biểu đồ mạng (`Network` / `Sankey` / `Chord`)** các cặp linh kiện hay được mua kèm nhau.
-     2. **Biểu đồ kết hợp (`Bar + Line`)** doanh thu, giá vốn & biên lợi nhuận theo danh mục.
+1. **Thiết kế Bộ Dữ liệu Mẫu Chân Thực (`prisma/seed/seed.ts`) — BẮT BUỘC ĐẠT ĐỊNH MỨC PDF:**
+   - **Lưu ý độ chân thực (không tạo dữ liệu giả phẳng lì):** Dùng hàm tạo dữ liệu có phân phối tự nhiên (ví dụ tăng dần nhẹ qua 6 tháng, cuối tuần cao hơn ngày thường) để biểu đồ lên báo cáo trông như hệ thống vận hành thật:
+   - **Sản phẩm (64+ sản phẩm, đạt chuẩn 50–100 SP):** Chia đều 8 danh mục (`CPU`, `MAINBOARD`, `RAM`, `VGA`, `SSD`, `PSU`, `CASE`, `COOLER`), mỗi danh mục 8 sản phẩm thật trên thị trường (Socket `AM5` / `LGA1700` / `LGA1851`, RAM `DDR4` / `DDR5`, chiều dài VGA `240–340mm`, công suất PSU `550W–1000W`) để thuật toán `checkPcCompatibility()` lắp được nhiều cấu hình thật. Thiết lập `costPrice` và `salePrice` hợp lý theo đặc thù ngành (VGA/CPU biên mỏng ~10–15%; RAM/SSD ~18–22%; PSU/Case/Cooler biên cao ~24–32%).
+   - **Tài khoản Demo (tối thiểu 3 role + 15–20 khách hàng):** Đảm bảo có đủ 3 tài khoản test chuẩn (`admin@techforge.vn`, `staff@techforge.vn`, `customer@techforge.vn` — mật khẩu hash bằng `bcryptjs` `123456`) để cả nhóm demo phân quyền.
+   - **Giao dịch (300–400 đơn hàng trong 3–6 tháng, đạt chuẩn 200–500 bản ghi):**
+     - Tạo đủ `Order`, `OrderItem`, `Payment`, `PcBuild`, `Quotation`.
+     - **Cặp mua kèm có quy luật (cho Biểu đồ Network/Sankey):** Khi sinh đơn hàng dạng Build PC / nâng cấp, ghép đúng cặp linh kiện tương thích (VD: `Ryzen 7 + B650 + DDR5 + RTX 4070 + PSU 750W`, hoặc `Core i5 + B760 + DDR4 + RTX 4060`) để các cạnh liên kết trên biểu đồ Network thể hiện trọng số đậm/nhạt rõ rệt.
+     - Trạng thái đơn: ~70% `DELIVERED`, ~10% `SHIPPED`, ~8% `CONFIRMED`, ~12% `CANCELLED` (cài có chủ đích **1 đợt tăng đột biến `CANCELLED` bất thường** trong 1 tuần gần đây hoặc ở 1 kênh UTM để thuật toán Anomaly Detection phát hiện được!).
+     - Phân bổ đủ 5 kênh `UTM_SOURCES` (`seo_organic`, `user_share`, `social_ads`, `email_remarketing`, `direct`) và đủ phương thức (`VNPAY`, `COD`, `INSTALLMENT`).
+   - **Hành vi & Bảo mật (`EventLog` & `SecurityLog`):**
+     - Sinh 1.500–2.500 dòng `EventLog` trải 6 tháng sao cho phễu có tỷ lệ rơi tự nhiên (`build_pc_start` 100% → `build_pc_complete` ~74% → `add_to_cart` ~54% → `begin_checkout` ~38% → `purchase` ~26%), kèm 1 cụm spam click ảo từ cùng `sessionId`/`ip` để hệ thống cảnh báo.
+     - Sinh 25–40 dòng `SecurityLog` đủ 5 loại `SECURITY_EVENT_TYPES`: `INVALID_PAYMENT_CHECKSUM` (`CRITICAL`), `UNAUTHORIZED_RBAC_ACCESS` (`HIGH`), `RATE_LIMIT_EXCEEDED` (`HIGH`), `LOGIN_FAILED` (`MEDIUM`), `VALIDATION_ERROR` (`LOW`).
+2. **Xây dựng Pipeline / API Tổng hợp (`src/app/api/events/` & `src/app/api/analytics/`):**
+   - **`POST /api/events`:** Validate bằng `zod` (khớp `EVENT_NAMES` & `UTM_SOURCES`), chống spam đơn giản, lưu `EventLog` kèm `sessionId`, `utmSource`, `deviceType`, `metadata`.
+   - **`GET /api/analytics`:** **Bắt buộc gọi `requireRole(req, ["ADMIN"])` đầu hàm** (trả `401`/`403` + ghi `UNAUTHORIZED_RBAC_ACCESS` nếu không phải `ADMIN`). Nhận query `range` (`7d`/`30d`/`90d`/`180d`), `category`, `utmSource`, `severity`. Tính toán và trả về:
+     - `kpis`: `totalRevenue`, `netProfit`, `profitMarginPct`, `buildConversionPct`, `securityAlertCount`, kèm **`deltaPct` so sánh với kỳ trước liền kề**.
+     - `marketBasket`: `nodes` (sản phẩm/nhóm hàng) & `links` (cặp mua kèm từ `OrderItem` có `pairCount` và `supportPct`).
+     - `categoryPerformance`: mảng 8 danh mục gồm `revenue`, `cost`, `profit`, `marginPct`, `unitsSold`.
+     - `funnel`: số lượng & tỷ lệ chuyển đổi qua 5 bước (`build_pc_start` → `purchase`).
+     - `timeSeries`: chuỗi ngày/tháng tách từng kênh UTM.
+     - `securityOps`: phân bố theo `severity`, danh sách `SecurityLog` mới nhất, và bảng **Cảnh báo bất thường** (`abnormalCancellations` khi tỷ lệ hủy vượt ngưỡng, `clickFraudAlerts` khi 1 phiên/IP phát sinh event bất thường).
+   - **`GET /api/analytics/drilldown`:** Cũng bảo vệ bằng `ADMIN`, nhận `category` & `range`, trả chi tiết từng SKU bán ra (tên SP, SKU, số lượng, doanh thu, giá vốn, lợi nhuận gộp, biên `%`) khi người dùng click vào cột danh mục.
+3. **Hoàn thiện Interactive Dashboard & Trang Quản trị (`/admin/*`):**
+   - **Wrapper `src/components/dashboard/echarts-box.tsx`:** Khởi tạo `echarts.init(...)`, gắn **`ResizeObserver`** tự co giãn khi đổi cửa sổ, cleanup `chart.dispose()` trong `useEffect` để không leak memory, và hỗ trợ prop `onChartClick` để bắt tương tác click từ người dùng.
+   - **Kết nối `DashboardSkeleton` / `DashboardClient` tại `/admin/dashboard`:** Giữ nguyên ngôn ngữ thiết kế **Light Linear Analytics** hiện có trên `main` (thẻ trắng `#FFFFFF`, khay biểu đồ `#F8FAFC`, phối màu chính Cobalt `#2563EB` & Cam Đồng `#EA580C`, semantic Emerald/Amber/Rose cho `SecurityLog`) với **4 KPI Cards + 5 Biểu đồ bắt buộc**:
+     1. **Biểu đồ mạng (`Network` / `Sankey` / `Chord`)** cho phép chuyển đổi mượt giữa 3 chế độ ngay trên header thẻ.
+     2. **Biểu đồ kết hợp (`Bar + Line`)** Doanh thu & Lợi nhuận (Bar) + Biên lợi nhuận `%` (Line) theo 8 danh mục.
      3. **Biểu đồ Phễu (`Funnel`)** tỷ lệ chuyển đổi từ Build PC Studio đến Mua hàng.
-     4. **Biểu đồ Chuỗi thời gian (`Time-series`)** doanh thu / đơn hàng theo 5 kênh UTM.
-     5. **Giám sát An toàn Vận hành (`Security Ops`)**: biểu đồ mức độ + bảng `SecurityLog` + cảnh báo đơn hủy bất thường / click ảo.
-   - Bắt buộc có **Bộ lọc động**, **Cross-filtering** (click vào cột danh mục hoặc kênh UTM để lọc các biểu đồ khác), **Drill-down** xem SKU chi tiết và **Tooltip đa chiều**.
-   - Hoàn thiện giao diện quản trị `/admin/products` và `/admin/orders` cho `STAFF`/`ADMIN`.
+     4. **Biểu đồ Chuỗi thời gian (`Multi-line Area`)** doanh thu / đơn hàng theo 5 kênh UTM.
+     5. **Giám sát An toàn Vận hành (`Security Ops`)**: biểu đồ phân bố mức độ + bảng `SecurityLog` + thẻ cảnh báo đơn hủy `CANCELLED` bất thường & click ảo.
+   - **Tương tác Pro bắt buộc:** Bộ lọc động (`range`, `category`, `utmSource`) cập nhật đồng bộ KPI + cả 5 biểu đồ; **Cross-filtering** (click vào node/cột danh mục hoặc legend kênh UTM tự động lọc lại toàn dashboard); **Drill-down** (click cột danh mục mở bảng/drawer chi tiết từng SKU); và **Tooltip đa chiều** format tiền VNĐ + `%`.
+   - **Hoàn thiện `/admin/products` & `/admin/orders`:** Cho phép `STAFF`/`ADMIN` thêm/sửa sản phẩm, chỉnh tồn kho/giá vốn, và duyệt cập nhật trạng thái đơn hàng.
+4. **Checklist Tự kiểm thử Pro của SV3 trước khi tạo PR:**
+   - Chạy `npx.cmd tsx prisma/seed/seed.ts` (hoặc `npm.cmd run db:seed`) → mở `database/workbench_queries.sql` chạy kiểm tra thấy đủ 12 bảng, 64+ SP, 200–500 đơn trải 3–6 tháng.
+   - Đăng nhập `admin@techforge.vn` vào `/admin/dashboard`: đổi bộ lọc `7d` / `30d` / `180d`, click cột `VGA` thấy toàn dashboard cross-filter và hiện bảng drill-down các mã VGA thật; không có lỗi console hay biểu đồ bị tràn khung trên mobile/desktop.
 
 ---
 
