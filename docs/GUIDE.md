@@ -245,9 +245,3 @@ npm.cmd run typecheck
 npm.cmd run lint
 npm.cmd run build
 ```
-
-### 4.2. Phân công viết Báo cáo (8 Chương ≥ 40 trang, chuẩn IEEE) & Chuẩn bị Demo
-- **SV1:** Chương 3 (Mô hình TMĐT, Kiến trúc, ERD 12 bảng, Thuật toán tương thích/RSA/VNPay), Chương 4 (Backend, Dịch vụ & Bảo mật), Chương 7 (Kiểm thử bảo mật, độ trễ API).
-- **SV2:** Chương 1 & 2 (Giới thiệu đề tài, Chuỗi giá trị, Lý thuyết), Chương 4 (Giao diện UI/UX Responsive), Chương 5 (Technical SEO, Schema Markup, ảnh Google Lighthouse, UTM/Remarketing/Email).
-- **SV3:** Chương 3 (Nguồn dữ liệu & Thống kê mô tả), Chương 6 (Pipeline phân tích & Interactive Dashboard 5 biểu đồ), Chương 7 (Nhận xét ý nghĩa kinh doanh từ Dashboard, ghép kịch bản Demo đầu–cuối & quay **1 Video Demo HD dự phòng**).
-- **Cả nhóm:** Chương 8 (Tài liệu tham khảo chuẩn **IEEE**) và rà soát chống đạo văn theo Quy định nhà trường (`QĐ 1047/QĐ-ĐHCNKT`).
