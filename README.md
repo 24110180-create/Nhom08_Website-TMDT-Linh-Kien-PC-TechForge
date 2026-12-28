@@ -29,6 +29,9 @@
 ## 📁 Cấu trúc thư mục chính
 
 ```text
+├── database/
+│   ├── schema.sql           # DDL 12 bảng MySQL 8.0 + 4 SQL Views cho MySQL Workbench
+│   └── workbench_queries.sql# Các câu truy vấn SELECT mẫu chạy nhanh trong Workbench
 ├── docs/
 │   └── PROJECT_CONTEXT.md   # Tài liệu kiến trúc & quy ước API chuẩn hóa
 ├── prisma/
@@ -41,9 +44,9 @@
     ├── app/
     │   ├── (store)/         # Giao diện cửa hàng, Build PC Studio, Cart, Checkout, Verify Quote
     │   ├── admin/           # Khu vực quản trị & Admin BI Dashboard
-    │   └── api/             # REST API chuẩn hóa { success, data, error }
+    │   └── api/             # REST API chuẩn hóa { success, data, error } + /api/health
     ├── components/          # UI components (store, build-pc, checkout, map, emails, dashboard)
-    └── lib/                 # Prisma singleton (MySQL) & thuật toán compatibility
+    └── lib/                 # Prisma singleton (MySQL), compatibility, api-response & contracts
 ```
 
 ---
@@ -77,14 +80,29 @@ npm install
    ```
 2. Cập nhật `DATABASE_URL` trỏ tới **MySQL 8.0** của bạn (`mysql://root:matkhau@localhost:3306/techforge_pc`). Các khóa tùy chọn như `GEMINI_API_KEY`, `VNPAY_TMN_CODE`, `RESEND_API_KEY`, `UPSTASH_REDIS_*` đều có chế độ **Demo/Fallback** nếu chưa cấu hình.
 
-### Bước 3: Đồng bộ Cơ sở dữ liệu & sinh Prisma Client
+### Bước 3: Khởi tạo Cơ sở dữ liệu (chọn 1 trong 2 cách) & sinh Prisma Client
+- **Cách 1 (Dùng MySQL Workbench):** mở file `database/schema.sql` trong MySQL Workbench → nhấn **Execute** (biểu tượng tia sét) để tạo database `techforge_pc`, 12 bảng và 4 SQL Views (`v_products`, `v_orders`, `v_category_revenue`, `v_funnel_summary`). Khi cần xem nhanh dữ liệu, mở `database/workbench_queries.sql`.
+- **Cách 2 (Dùng Prisma CLI sau khi đã tạo DB trống `techforge_pc`):**
 ```powershell
 npm run db:push
+```
+Sau đó sinh Prisma Client:
+```powershell
 npm run db:generate
 ```
 
-### Bước 4: Khởi chạy ứng dụng
+### Bước 4: Khởi chạy ứng dụng & kiểm tra kết nối
 ```powershell
 npm run dev
 ```
+Mở `http://localhost:3000/api/health` để xác nhận Next.js kết nối MySQL thành công.
+
+---
+
+## 🔀 Quy trình làm việc nhóm & lắp ráp code về `main`
+- **Nhóm trưởng (khuyến nghị SV1):** chịu trách nhiệm review Pull Request và merge các nhánh về `main` (hoặc `integration`).
+- **Thứ tự ghép nhánh chuẩn (tránh xung đột):**
+  1. **SV1** merge trước (CSDL, API, Auth, Payment, PDF/QR, Security).
+  2. **SV2** pull `main` mới nhất về nhánh mình, ghép giao diện vào API của SV1 & gắn tracking `EVENT_NAMES`/`UTM_SOURCES`, rồi merge lên `main`.
+  3. **SV3** pull `main` mới nhất, chạy seed dữ liệu chuẩn (50–100 SP, 200–500 giao dịch), hoàn thiện `/api/analytics` và `/admin/dashboard`, rồi merge lên `main`.
 *(Nếu dùng PowerShell trên Windows bị chặn chạy script `.ps1`, hãy dùng Command Prompt `cmd`, Git Bash, hoặc chạy `npm.cmd` / `npx.cmd`.)*

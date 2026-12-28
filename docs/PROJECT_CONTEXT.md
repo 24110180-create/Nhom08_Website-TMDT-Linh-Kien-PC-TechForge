@@ -60,7 +60,12 @@ src/
 │   └── prisma/              # Prisma Client được generate từ prisma/schema.prisma
 └── lib/
     ├── prisma.ts            # Singleton PrismaClient + PrismaMariaDb adapter
-    └── compatibility.ts     # Thuật toán checkPcCompatibility & phân loại targetSegment
+    ├── compatibility.ts     # Thuật toán checkPcCompatibility & phân loại targetSegment
+    ├── api-response.ts      # Helper chuẩn hóa ApiResponse { success, data, error }
+    └── contracts.ts         # Hằng số dùng chung: EVENT_NAMES, UTM_SOURCES, SECURITY_EVENT_TYPES
+database/
+├── schema.sql               # DDL 12 bảng MySQL 8.0 + 4 SQL Views cho MySQL Workbench
+└── workbench_queries.sql    # Các câu SELECT kiểm tra nhanh trên MySQL Workbench
 prisma/
 ├── schema.prisma            # Định nghĩa 12 bảng MySQL 8.0
 └── seed/                    # Dữ liệu mẫu linh kiện, tài khoản, đơn hàng & event logs
