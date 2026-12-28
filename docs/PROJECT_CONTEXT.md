@@ -11,12 +11,12 @@
 |---|---|---|
 | **Full-stack Framework** | **Next.js (App Router)** + TypeScript | Route Groups `(store)` & `admin`, API Route Handlers dưới `src/app/api/*` |
 | **Styling & UI** | **Tailwind CSS** + `lucide-react` | Responsive Storefront, PC Builder & Admin Dashboard |
-| **Database** | **PostgreSQL / Supabase** | Lưu trữ quan hệ chuẩn hóa 12 bảng + `specJson` (`Json`) |
-| **ORM** | **Prisma ORM** (`prisma`, `@prisma/client`, `@prisma/adapter-pg`) | Singleton `PrismaClient` tại `src/lib/prisma.ts`, Client sinh tại `src/generated/prisma` |
+| **Database** | **MySQL 8.0** | Lưu trữ quan hệ chuẩn hóa 12 bảng + `specJson` (`Json`) |
+| **ORM** | **Prisma ORM** (`prisma`, `@prisma/client`, `@prisma/adapter-mariadb`, `mariadb`) | Singleton `PrismaClient` (`PrismaMariaDb`) tại `src/lib/prisma.ts`, Client sinh tại `src/generated/prisma` |
 | **Charts & BI** | **Apache ECharts** (`echarts`) | Doanh thu, lợi nhuận gộp (`salePrice - costPrice`), funnel EventLog, phân khúc Build PC |
 | **Payment** | **VNPay Sandbox** | Tạo URL thanh toán, xác minh chữ ký `vnp_SecureHash` (`checksumValid`) & IPN callback |
-| **PDF & Ký số** | **`pdf-lib`**, **`qrcode`**, **`node:crypto` (RSA / SHA-256)** | Sinh file PDF báo giá có mã QR tra cứu (`/verify-quote`), băm `SHA-256` & ký số `RSA` |
-| **Auth & Security** | **`bcryptjs`**, **`jsonwebtoken`**, `SecurityLog` | RBAC 3 vai trò: `CUSTOMER`, `STAFF`, `ADMIN`; ghi nhận sự kiện bảo mật |
+| **PDF & Ký số** | **`pdf-lib`**, **`@pdf-lib/fontkit`**, **`qrcode`**, **`node:crypto` (RSA / SHA-256)** | Sinh file PDF báo giá hỗ trợ font Tiếng Việt (`public/fonts/`), mã QR tra cứu (`/verify-quote`), băm `SHA-256` & ký số `RSA` |
+| **Auth & Security** | **`bcryptjs`**, **`jsonwebtoken`**, **`zod`**, **`@upstash/ratelimit`**, `SecurityLog` | RBAC 3 vai trò: `CUSTOMER`, `STAFF`, `ADMIN`; validate payload & ghi nhận sự kiện bảo mật |
 
 ---
 
@@ -28,30 +28,45 @@ src/
 │   ├── (store)/
 │   │   ├── products/        # Danh mục & chi tiết linh kiện PC
 │   │   ├── build-pc/        # Công cụ Build PC & kiểm tra tương thích
-│   │   ├── checkout/        # Giỏ hàng, trả góp & thanh toán VNPay
+│   │   ├── cart/            # Giỏ hàng & voucher Remarketing
+│   │   ├── checkout/        # Thanh toán, trả góp, bản đồ & VNPay
 │   │   └── verify-quote/    # Trang xác thực chữ ký số báo giá PDF
+│   ├── login/               # Đăng nhập
+│   ├── register/            # Đăng ký tài khoản
 │   ├── admin/
-│   │   └── dashboard/       # Dashboard thống kê ECharts & quản trị
+│   │   ├── dashboard/       # Dashboard thống kê ECharts & giám sát an toàn
+│   │   ├── products/        # Quản trị sản phẩm & tồn kho
+│   │   └── orders/          # Quản trị đơn hàng
 │   └── api/
 │       ├── auth/            # Đăng ký, đăng nhập, phiên JWT
 │       ├── products/        # CRUD & lọc sản phẩm theo thông số
 │       ├── build-pc/        # Kiểm tra tương thích, lưu/chia sẻ cấu hình & xuất báo giá PDF
+│       ├── ai-advisor/      # Tư vấn cấu hình PC (Gemini API / local fallback)
 │       ├── orders/          # Tạo đơn hàng & quản lý trạng thái
 │       ├── payment/         # Tạo link VNPay Sandbox & xử lý Return/IPN
+│       ├── email/           # Gửi email xác nhận / remarketing (Resend + React Email)
 │       ├── events/          # Thu thập EventLog (view, add_to_build, checkout...)
 │       └── analytics/       # Dữ liệu tổng hợp cho Apache ECharts
 ├── components/
+│   ├── ui/                  # UI primitives (shadcn/ui)
+│   ├── store/               # UI cửa hàng, ProductCard, bộ lọc, banner remarketing
 │   ├── build-pc/            # UI chọn linh kiện, thanh tương thích, công suất PSU
+│   ├── checkout/            # UI thanh toán & tính trả góp
+│   ├── map/                 # Bản đồ Leaflet/OSM tính khoảng cách & phí ship
+│   ├── emails/              # Mẫu React Email
 │   ├── dashboard/           # Wrapper component Apache ECharts & KPI cards
-│   └── layout/              # Header, Footer, Navbar, Sidebar
+│   └── layout/              # Header, Footer, Navbar, RouteTracker
 ├── generated/
 │   └── prisma/              # Prisma Client được generate từ prisma/schema.prisma
 └── lib/
-    ├── prisma.ts            # Singleton PrismaClient + PrismaPg adapter
+    ├── prisma.ts            # Singleton PrismaClient + PrismaMariaDb adapter
     └── compatibility.ts     # Thuật toán checkPcCompatibility & phân loại targetSegment
 prisma/
-├── schema.prisma            # Định nghĩa 12 bảng PostgreSQL
+├── schema.prisma            # Định nghĩa 12 bảng MySQL 8.0
 └── seed/                    # Dữ liệu mẫu linh kiện, tài khoản, đơn hàng & event logs
+public/
+├── fonts/                   # Font Roboto Unicode Tiếng Việt cho PDF
+└── images/products/         # Ảnh minh họa 8 danh mục linh kiện PC
 ```
 
 ---
