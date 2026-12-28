@@ -1,5 +1,7 @@
+import { Suspense } from "react";
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
+import { Navbar } from "@/components/layout/navbar";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -27,7 +29,12 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       lang="vi"
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col">{children}</body>
+      <body className="bg-tech-grid min-h-full flex flex-col bg-slate-950 text-slate-100">
+        <Suspense fallback={<div className="h-16 border-b border-slate-800/80 bg-slate-950/90" />}>
+          <Navbar />
+        </Suspense>
+        <div className="flex-1">{children}</div>
+      </body>
     </html>
   );
 }
