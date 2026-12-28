@@ -33,6 +33,7 @@
 │   ├── schema.sql           # DDL 12 bảng MySQL 8.0 + 4 SQL Views cho MySQL Workbench
 │   └── workbench_queries.sql# Các câu truy vấn SELECT mẫu chạy nhanh trong Workbench
 ├── docs/
+│   ├── GUIDE.md             # Hướng dẫn chi tiết cho từng thành viên (SV1/SV2/SV3), cài đặt & ghép nhánh
 │   └── PROJECT_CONTEXT.md   # Tài liệu kiến trúc & quy ước API chuẩn hóa
 ├── prisma/
 │   ├── schema.prisma        # Định nghĩa 12 bảng MySQL 8.0 chuẩn hóa
@@ -96,6 +97,8 @@ npm run db:generate
 npm run dev
 ```
 Mở `http://localhost:3000/api/health` để xác nhận Next.js kết nối MySQL thành công.
+
+> 📖 **Hướng dẫn chi tiết cho từng thành viên (SV1, SV2, SV3), cài đặt MySQL Workbench, quy trình ghép nhánh và phân công 8 chương báo cáo:** xem tại [docs/GUIDE.md](docs/GUIDE.md).
 
 ---
 
