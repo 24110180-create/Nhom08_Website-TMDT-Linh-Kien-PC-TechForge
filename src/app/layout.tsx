@@ -1,12 +1,13 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Geist_Mono, Plus_Jakarta_Sans } from "next/font/google";
 import { Navbar } from "@/components/layout/navbar";
 import "./globals.css";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
+const plusJakarta = Plus_Jakarta_Sans({
+  variable: "--font-jakarta",
+  subsets: ["latin", "vietnamese"],
+  weight: ["400", "500", "600", "700", "800"],
 });
 
 const geistMono = Geist_Mono({
@@ -27,13 +28,26 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="vi"
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
+      className={`${plusJakarta.variable} ${geistMono.variable} h-full antialiased`}
     >
-      <body className="bg-tech-grid min-h-full flex flex-col bg-slate-950 text-slate-100">
-        <Suspense fallback={<div className="h-16 border-b border-slate-800/80 bg-slate-950/90" />}>
+      <body className="bg-tech-ambient min-h-full flex flex-col text-slate-100 selection:bg-sky-400/25 selection:text-sky-200">
+        <a
+          href="#main-content"
+          className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-50 focus:rounded-lg focus:bg-sky-400 focus:px-3 focus:py-1.5 focus:text-xs focus:font-semibold focus:text-slate-950"
+        >
+          Chuyển đến nội dung chính
+        </a>
+        <div className="noise-overlay" aria-hidden="true" />
+        <Suspense
+          fallback={
+            <div className="mx-auto mt-3 h-14 w-full max-w-7xl rounded-2xl border border-white/10 bg-[#0c0e15]/80 px-4" />
+          }
+        >
           <Navbar />
         </Suspense>
-        <div className="flex-1">{children}</div>
+        <div id="main-content" className="relative z-10 flex-1">
+          {children}
+        </div>
       </body>
     </html>
   );

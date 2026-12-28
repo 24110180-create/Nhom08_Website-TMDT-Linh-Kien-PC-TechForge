@@ -58,25 +58,25 @@ export function SystemStatusBar() {
 
   return (
     <div
-      className={`flex flex-wrap items-center justify-between gap-3 rounded-xl border px-4 py-2.5 text-xs ${
+      className={`flex flex-wrap items-center justify-between gap-3 rounded-xl border px-3.5 py-2.5 text-xs shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] transition-colors ${
         state.loading
-          ? "border-slate-800 bg-slate-900/70 text-slate-300"
+          ? "border-white/10 bg-white/[0.03] text-slate-300"
           : state.ok
-            ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-300"
-            : "border-amber-500/30 bg-amber-500/10 text-amber-300"
+            ? "border-emerald-400/25 bg-emerald-400/[0.07] text-emerald-200"
+            : "border-amber-400/25 bg-amber-400/[0.07] text-amber-200"
       }`}
     >
       <div className="flex items-center gap-2">
         {state.loading ? (
-          <Activity className="h-4 w-4 animate-pulse text-cyan-400" />
+          <Activity className="h-3.5 w-3.5 animate-pulse text-sky-400" strokeWidth={1.8} />
         ) : state.ok ? (
-          <CheckCircle2 className="h-4 w-4 text-emerald-400" />
+          <CheckCircle2 className="h-3.5 w-3.5 text-emerald-400" strokeWidth={1.8} />
         ) : (
-          <AlertTriangle className="h-4 w-4 text-amber-400" />
+          <AlertTriangle className="h-3.5 w-3.5 text-amber-400" strokeWidth={1.8} />
         )}
         <span className="font-medium">{state.message}</span>
       </div>
-      <span className="font-mono text-[11px] opacity-80">GET /api/health</span>
+      <span className="font-mono text-[11px] opacity-75">GET /api/health</span>
     </div>
   );
 }
