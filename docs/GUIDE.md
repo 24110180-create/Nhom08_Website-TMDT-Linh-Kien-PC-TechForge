@@ -32,10 +32,15 @@
 [5. Phân tích & Bảo mật]    Admin BI Dashboard (/admin/dashboard): 5 biểu đồ ECharts tương tác + Giám sát SecurityLog
 ```
 
-### 1.3. Chiến lược nhánh Git của nhóm
-- **`main`:** Khung xương chuẩn (CSDL MySQL 8.0, 12 bảng Prisma, hợp đồng API/Tracking, tài nguyên font/ảnh và đầy đủ các trang khung chờ). **Không code trực tiếp lên `main`.**
+### 1.3. Chiến lược nhánh Git & Giao diện chuẩn trên `main`
+- **`main`:** Khung xương chuẩn (CSDL MySQL 8.0, 12 bảng Prisma, hợp đồng API/Tracking, tài nguyên font/ảnh và đầy đủ các trang khung chờ theo phong cách sáng **Light Precision Tech Lab — Apple/Linear**). **Không code trực tiếp lên `main`.**
 - **`feat/sv1-...`, `feat/sv2-...`, `feat/sv3-...`:** Nhánh riêng của từng thành viên tách ra từ `main`.
-- **`develop`:** Nhánh thử nghiệm tham khảo; nhóm tự triển khai phần việc của mình trên nhánh tách từ `main` để nắm vững toàn bộ mã nguồn khi bảo vệ.
+- **`develop`:** Nhánh tham khảo giao diện tối cũ; nhóm tự triển khai phần việc của mình trên nhánh tách từ `main` để nắm vững toàn bộ mã nguồn khi bảo vệ.
+
+### 1.4. Quy chuẩn Thiết kế & Kỹ thuật chung (Next.js 16)
+- **Hệ màu & UI/UX thống nhất (`src/app/globals.css`):** Nền Porcelain `#F6F7FB` (`.bg-tech-ambient`), bề mặt thẻ trắng `#FFFFFF`, khay phụ `#F8FAFC`/`#EEF1F7`, chữ chính `#0F172A`, màu nhấn chính **Electric Cobalt `#2563EB`** và điểm nhấn phụ **Cam Đồng `#EA580C`**. Dùng font `Plus Jakarta Sans` + `Geist Mono` + class `.tabular-nums` cho mọi con số/giá tiền.
+- **Tối ưu ảnh (`next/image`):** Luôn dùng `<Image />` của `next/image` (không dùng thẻ `<img>` thô để tránh lỗi/cảnh báo `eslint` khi ghép code).
+- **Quy tắc Next.js 16 (`cacheComponents: true`):** Bất kỳ Client Component nào sử dụng `usePathname()` hoặc `useSearchParams()` (như `Navbar`, `AdminSidebar`, trang `/products`, `/verify-quote`) đều **phải bọc trong `<Suspense>`** để `npm.cmd run build` prerender không bị lỗi.
 
 ---
 
@@ -78,7 +83,7 @@ JWT_SECRET="thay-bang-chuoi-bi-mat-dai-64-ky-tu"
 #### Bước 4: Bật MySQL 8.0 & Tạo Database bằng MySQL Workbench
 1. Đảm bảo service **`MYSQL80`** đang chạy (nếu chưa, mở PowerShell quyền **Administrator** chạy `net start MYSQL80`, hoặc bật trong `services.msc`).
 2. Mở **MySQL Workbench** → kết nối tới `127.0.0.1:3306` (`user: root`).
-3. Bấm **`File` → `Open SQL Script...`** (`Ctrl + Shift + O`) → chọn `database/schema.sql` → bấm biểu tượng **tia sét đầu tiên ⚡** để tạo database `techforge_pc`, 12 bảng và 4 SQL Views (`v_products`, `v_orders`, `v_category_revenue`, `v_funnel_summary`).
+3. Bấm **`File` → `Open SQL Script...`** (`Ctrl + Shift + O`) → chọn **`database/schema.sql`** → bấm biểu tượng **tia sét đầu tiên ⚡** để tạo database `techforge_pc`, 12 bảng và 4 SQL Views (`v_products`, `v_orders`, `v_category_revenue`, `v_funnel_summary`). *(Lưu ý: chỉ chạy `database/schema.sql` trên `main` để tạo khung CSDL sạch cho nhóm tự code/seed; không chạy nhầm `database/techforge_pc.sql` trừ khi chỉ muốn test dữ liệu có sẵn).*
 4. Quay lại terminal chạy lệnh sinh Prisma Client:
    ```powershell
    npm.cmd run db:generate
@@ -88,7 +93,8 @@ JWT_SECRET="thay-bang-chuoi-bi-mat-dai-64-ky-tu"
 ```powershell
 npm.cmd run dev
 ```
-- Mở **`http://localhost:3000`**: thấy giao diện khung điều phối và thanh trạng thái trên cùng báo xanh **`MySQL 8.0 đã sẵn sàng`** (`GET /api/health`) là môi trường của bạn đã hoàn chỉnh.
+- Mở **`http://localhost:3000`**: thấy giao diện sáng Light Tech Lab và thanh trạng thái báo xanh **`MySQL 8.0 đã sẵn sàng`** (`GET /api/health`) là môi trường đã hoàn chỉnh.
+- Mỗi khi kéo (`git pull`) thay đổi mới từ `main` hoặc chạy xong `next build`, nhớ bấm `Ctrl + C` tắt server cũ rồi chạy lại `npm.cmd run dev` (và `Ctrl + Shift + R` trên trình duyệt) để không dính cache cũ.
 - Khi cần kiểm tra nhanh dữ liệu trong Workbench, mở tab `database/workbench_queries.sql`, đặt con trỏ vào từng câu `SELECT` và bấm **⚡I** (`Ctrl + Enter`).
 
 ---
@@ -121,8 +127,8 @@ npm.cmd run dev
 ### 3.2. SV2 — Frontend & Digital Marketing
 **Khu vực code chính:** `src/app/page.tsx`, `src/app/(store)/*`, `src/app/(login|register)/`, `src/app/(robots.ts|sitemap.ts)`, `src/components/(layout|store|build-pc|checkout|map|emails|ui)/`, `src/lib/tracker.ts`.
 
-1. **Thay thế các trang khung chờ bằng UI Responsive hoàn chỉnh:**
-   - **Trang chủ (`/`):** Hero, linh kiện nổi bật theo 8 danh mục (`public/images/products/*.jpg`), lối vào Build PC Studio.
+1. **Thay thế các trang khung chờ bằng UI Responsive hoàn chỉnh (giữ đồng bộ Light Precision Tech Lab `#F6F7FB` + `#FFFFFF` + `#2563EB`):**
+   - **Trang chủ (`/`):** Giữ tinh thần tối giản kiểu Apple/Linear, hiển thị linh kiện nổi bật theo 8 danh mục (`public/images/products/*.jpg` bằng `<Image />`), lối vào Build PC Studio.
    - **Cửa hàng (`/products` & `/products/[slug]`):** Bộ lọc đa tiêu chí, chi tiết thông số kỹ thuật (`ProductSpec`), đánh giá sao, sản phẩm hay mua kèm.
    - **Build PC Studio (`/build-pc` & `/build-pc/[shareCode]`):** Chọn 8 slot linh kiện, nút "Chỉ hiện tương thích", thanh công suất PSU (`≥ 1.25× TDP`), badge phân khúc (`GAMING`/`WORKSTATION`/`OFFICE`), popup AI Advisor, nút xuất PDF ký số, nút **Chia sẻ cấu hình** & **Clone / Mua cả bộ**.
    - **Giỏ hàng & Checkout (`/cart`, `/checkout`, `/orders`, `/verify-quote`, `/login`, `/register`):**
@@ -155,7 +161,7 @@ npm.cmd run dev
    - `GET /api/analytics`: hỗ trợ query `range` (`7d`/`30d`/`90d`/`180d`), `category`, `utmSource`, `severity`; tính KPI (kèm `% delta` so với kỳ trước), bảng `categoryPerformance`, cặp sản phẩm mua kèm `marketBasket` (nodes & edges), `funnel`, `timeSeries` theo UTM, và phát hiện **đơn hủy bất thường / click ảo**.
    - `GET /api/analytics/drilldown`: trả chi tiết doanh số từng SKU thuộc danh mục đang chọn.
 3. **Hoàn thiện Interactive Dashboard (`/admin/dashboard` & `echarts-box.tsx`):**
-   - Thay thế phần khung wireframe trong `src/components/dashboard/dashboard-skeleton.tsx` bằng **Apache ECharts (`echarts`)** kết nối API thật, giữ bố cục Cockpit chuyên nghiệp gồm **4 KPI Cards + 5 Biểu đồ bắt buộc**:
+   - Thay thế phần khung wireframe trong `src/components/dashboard/dashboard-skeleton.tsx` bằng **Apache ECharts (`echarts`)** kết nối API thật, giữ nguyên giao diện **Light Linear Analytics** (nền thẻ trắng `#FFFFFF`, khay biểu đồ `#F8FAFC`, phối màu chính Cobalt `#2563EB` & Cam Đồng `#EA580C`, semantic Emerald/Amber/Rose cho `SecurityLog`) và bố cục Cockpit gồm **4 KPI Cards + 5 Biểu đồ bắt buộc**:
      1. **Biểu đồ mạng (`Network` / `Sankey` / `Chord`)** các cặp linh kiện hay được mua kèm nhau.
      2. **Biểu đồ kết hợp (`Bar + Line`)** doanh thu, giá vốn & biên lợi nhuận theo danh mục.
      3. **Biểu đồ Phễu (`Funnel`)** tỷ lệ chuyển đổi từ Build PC Studio đến Mua hàng.
@@ -177,6 +183,7 @@ Mỗi lần merge vào `main`, người lắp ráp bắt buộc chạy kiểm tr
 ```powershell
 npm.cmd install
 npm.cmd run db:generate
+npx.cmd next typegen
 npm.cmd run typecheck
 npm.cmd run lint
 npm.cmd run build
