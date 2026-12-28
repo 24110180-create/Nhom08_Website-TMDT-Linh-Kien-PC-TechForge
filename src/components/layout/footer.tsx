@@ -26,6 +26,9 @@ export function Footer() {
           <Link href="/verify-quote" className="hover:text-cyan-400">
             Xác thực báo giá
           </Link>
+          <Link href="/orders" className="hover:text-cyan-400">
+            Đơn hàng của tôi
+          </Link>
         </div>
       </div>
     </footer>

@@ -74,6 +74,7 @@ const ROUTE_MAP = [
   { route: "/build-pc/[shareCode]", owner: "SV2", status: "Khung chờ", note: "Link chia sẻ cấu hình (User-generated traffic)" },
   { route: "/cart", owner: "SV2", status: "Khung chờ", note: "Giỏ hàng + Voucher Remarketing theo phân khúc" },
   { route: "/checkout", owner: "SV1 / SV2", status: "Khung chờ", note: "Bản đồ ship + Trả góp + VNPay Sandbox + Email" },
+  { route: "/orders", owner: "SV2 / SV1", status: "Khung chờ", note: "Đơn hàng của tôi & theo dõi trạng thái (CUSTOMER)" },
   { route: "/verify-quote", owner: "SV1 / SV2", status: "Khung chờ", note: "Xác thực chữ ký số RSA/SHA-256 từ mã QR" },
   { route: "/login & /register", owner: "SV1 / SV2", status: "Khung chờ", note: "Auth JWT HttpOnly + Rate limit chống brute-force" },
   { route: "/admin/dashboard", owner: "SV3", status: "Khung chờ", note: "BI Dashboard 5 biểu đồ ECharts + Cross-filter + SecurityLog" },

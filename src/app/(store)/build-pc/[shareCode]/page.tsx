@@ -21,6 +21,7 @@ export default function SharedBuildPage() {
         "Hiển thị tên cấu hình, mã shareCode (TFB-...), phân khúc, tổng công suất, trạng thái tương thích và bảng 8 linh kiện.",
         "Nút 'Clone cấu hình' chuyển sang /build-pc kèm toàn bộ linh kiện đã chọn.",
         "Nút 'Mua cả bộ' đưa đủ 8 linh kiện vào giỏ hàng và giữ nguyên utmSource=user_share đến bước thanh toán.",
+        "Ghi nhận pagePath + utmSource=user_share vào EventLog để Dashboard đếm chính xác lượt click, lượt clone và tỷ lệ chuyển đổi ra đơn từ link chia sẻ.",
       ]}
       apis={[
         {

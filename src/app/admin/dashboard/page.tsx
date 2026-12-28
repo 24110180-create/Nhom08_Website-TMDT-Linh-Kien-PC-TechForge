@@ -24,7 +24,7 @@ export default function AdminDashboardPage() {
         "Biểu đồ 2 (Bắt buộc Đề tài 3): Phân tích doanh thu, giá vốn & biên lợi nhuận theo danh mục.",
         "Biểu đồ 3 (Bắt buộc Đề tài 3): Phễu chuyển đổi từ công cụ Build PC (build_pc_start → purchase) từ EventLog.",
         "Biểu đồ 4: Chuỗi thời gian doanh thu / traffic theo kênh UTM (seo_organic, user_share, social_ads, email_remarketing, direct).",
-        "Biểu đồ 5 & Bảng: Giám sát an toàn vận hành (SecurityLog theo mức độ LOW→CRITICAL, lỗi checksum VNPay, login sai).",
+        "Biểu đồ 5 & Bảng: Giám sát an toàn vận hành (SecurityLog theo mức độ LOW→CRITICAL, lỗi checksum VNPay, login sai, tỷ lệ đơn hủy CANCELLED bất thường & cảnh báo click ảo từ EventLog).",
         "Tương tác bắt buộc: Click phần tử trên biểu đồ để Cross-filter các biểu đồ khác & Drill-down xem chi tiết SKU.",
       ]}
       apis={[
