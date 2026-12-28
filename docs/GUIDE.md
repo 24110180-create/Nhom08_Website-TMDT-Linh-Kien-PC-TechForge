@@ -53,14 +53,26 @@
 
 ### 2.2. Các bước cài đặt từ nhánh `main`
 
-#### Bước 1: Tải mã nguồn & tách nhánh làm việc riêng
+#### Bước 1: Tải mã nguồn & tách nhánh làm việc riêng cho từng SV
+Mỗi thành viên clone repo về máy, đứng ở nhánh `main` mới nhất rồi chạy **đúng 1 dòng tách nhánh** theo vai trò của mình (tuyệt đối không code trực tiếp trên `main` hay `develop`):
+
 ```powershell
 git clone https://github.com/24110180-create/Nhom08_Website-TMDT-Linh-Kien-PC-TechForge.git
 cd Nhom08_Website-TMDT-Linh-Kien-PC-TechForge
 git checkout main
 git pull origin main
-git checkout -b feat/sv1-backend   # Đổi tên nhánh theo vai trò của bạn (sv1 / sv2 / sv3)
+
+# Chọn ĐÚNG 1 lệnh theo vai trò của bạn:
+git checkout -b feat/sv1-backend              # Dành cho SV1 (Backend, Services & Security)
+git checkout -b feat/sv2-frontend-marketing   # Dành cho SV2 (Frontend & Digital Marketing)
+git checkout -b feat/sv3-data-dashboard       # Dành cho SV3 (Data Seed & Interactive Dashboard)
 ```
+
+Sau khi tạo nhánh xong, đẩy nhánh trống lên GitHub để lưu mốc làm việc và kiểm tra chắc chắn bạn đang đứng đúng nhánh (`git branch`):
+```powershell
+git push -u origin HEAD
+```
+*(Khi làm việc hàng ngày, bạn chỉ `git add .`, `git commit -m "..."` rồi `git push` lên đúng nhánh `feat/sv*` của mình; không push thẳng lên `main`.)*
 
 #### Bước 2: Cài đặt thư viện
 ```powershell
