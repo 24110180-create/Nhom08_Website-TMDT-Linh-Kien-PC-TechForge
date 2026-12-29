@@ -222,8 +222,8 @@ export function ProductsCatalog({
                 : "text-[#475569] hover:bg-slate-100 hover:text-[#0F172A]"
                 }`}
             >
-              <span>{CATEGORY_META[c.code].shortLabel}</span>
-              <span className="font-mono text-[10px]">{c.productCount}</span>
+              <span className="truncate pr-2">{CATEGORY_META[c.code].label}</span>
+              <span className="shrink-0 font-mono text-[10px]">{c.productCount}</span>
             </button>
           ))}
           <p className="px-2 pt-2 text-[10px] font-bold uppercase text-slate-400">3 Ngoại vi</p>
@@ -237,8 +237,8 @@ export function ProductsCatalog({
                 : "text-[#475569] hover:bg-slate-100 hover:text-[#0F172A]"
                 }`}
             >
-              <span>{CATEGORY_META[c.code].shortLabel}</span>
-              <span className="font-mono text-[10px]">{c.productCount}</span>
+              <span className="truncate pr-2">{CATEGORY_META[c.code].label}</span>
+              <span className="shrink-0 font-mono text-[10px]">{c.productCount}</span>
             </button>
           ))}
         </div>
