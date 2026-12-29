@@ -1,111 +1,81 @@
-# Giới thiệu
+# TechForge PC — Website TMĐT Linh kiện PC tích hợp Build PC Tự động
 
-Đồ án cuối kỳ môn Thương mại Điện tử — **Đề tài A-3: TechForge PC** (*Website TMĐT Linh kiện PC & Thiết bị Công nghệ tích hợp công cụ Build PC tự động*).  
-Ứng dụng Full-stack **Next.js 16 (App Router, TypeScript)** kết nối **MySQL 8.0 (Prisma ORM 7 + `@prisma/adapter-mariadb`)** tích hợp kiểm tra tương thích phần cứng thời gian thực, **AI Advisor**, xuất báo giá **PDF Tiếng Việt ký số RSA-2048 / SHA-256 + mã QR**, **Checkout bản đồ Leaflet/OSM + VNPay Sandbox + Trả góp**, **Email Resend**, và **Admin BI Dashboard (Apache ECharts)**.
+Đồ án cuối kỳ môn Thương mại Điện tử (**ECOM430984**) — **Đề tài A-3: TechForge PC** (*Website TMĐT Linh kiện PC & Thiết bị Công nghệ tích hợp công cụ Build PC tự động*).
 
-> **Ghi chú nhánh:** Nhánh `main` chứa khung xương dự án chuẩn hóa (MySQL 8.0 + Prisma 7 + cấu trúc thư mục + assets) để các thành viên tách nhánh phát triển; nhánh [`develop`](../../tree/develop) dùng để thử nghiệm.
-
----
-
-## 👥 Thành viên nhóm & Phân công công việc
-
-| Vai trò | Nhiệm vụ chính (theo khung đề tài) | Phần phụ trách cụ thể cần hoàn thiện từ khung `main` | File / Thư mục liên quan trên `main` |
-| :---: | :--- | :--- | :--- |
-| **SV1**<br>*(Backend, Services & Security)* | • Thiết kế CSDL<br>• API hệ thống<br>• Cổng thanh toán & dịch vụ TMĐT (QR, bản đồ, chữ ký số)<br>• Bảo mật & phân quyền | • Vận hành CSDL MySQL 8.0 (12 bảng) & kết nối Prisma; trả JSON chuẩn qua `api-response.ts`<br>• API lõi: đăng ký/đăng nhập (`auth`), tìm kiếm & lọc SP (`products`), đặt hàng (`orders`), lưu/tải Build PC (`build-pc`), thuật toán tương thích (`CPU–Mainboard–RAM–PSU`) & gợi ý cấu hình (`ai-advisor`)<br>• Dịch vụ TMĐT: **VNPay Sandbox** (HMAC-SHA512) + API **trả góp**, **xuất báo giá PDF ký số RSA + mã QR** + xác thực `/api/build-pc/quotation/verify`, **bản đồ Leaflet/OSM** tính khoảng cách & phí ship, gửi email (`email`)<br>• Bảo mật: mã hóa `bcryptjs`, JWT `HttpOnly`, phân quyền RBAC (`CUSTOMER`/`STAFF`/`ADMIN`), Rate Limiting, chống SQLi/XSS/CSRF & ghi `SecurityLog` | • `database/schema.sql`, `prisma/schema.prisma`, `prisma7.config.ts`<br>• `src/lib/prisma.ts`, `src/lib/compatibility.ts`, `src/lib/api-response.ts`, `src/lib/contracts.ts`<br>• `src/app/api/auth/`, `products/`, `orders/`, `build-pc/`, `ai-advisor/`, `payment/`, `email/`, `health/`<br>• `public/fonts/` *(font PDF)* |
-| **SV2**<br>*(Frontend & Digital Marketing)* | • Giao diện UI/UX<br>• Tối ưu SEO kỹ thuật<br>• Tracking sự kiện & UTM<br>• Công cụ khuyến mãi / Email / Affiliate | • Thay thế các trang khung chờ bằng UI thật (Responsive): Trang chủ, Danh mục & Chi tiết SP, **Build PC Studio**, Cấu hình chia sẻ, Giỏ hàng, Checkout (bản đồ + trả góp + VNPay), Xác thực báo giá, Đăng nhập/Đăng ký<br>• **Technical & On-page SEO**: Meta Title/Description, Open Graph, `robots.ts`, `sitemap.ts` (bổ sung slug động), **Schema Markup JSON-LD** (`Product`, `AggregateRating`, `BreadcrumbList`) & đo **Google Lighthouse**<br>• **Tracking sự kiện**: ghi nhận `EVENT_NAMES` (`page_view`, `product_view`, `build_pc_start/complete`, `add_to_cart`, `begin_checkout`, `purchase`) + lưu `UTM_SOURCES` xuyên phiên<br>• **Tiếp thị số**: **link chia sẻ cấu hình PC (`User-generated traffic`)** gắn UTM, **banner/voucher Remarketing** theo phân khúc & **Email HTML** chăm sóc khách hàng | • `src/app/page.tsx`, `src/app/robots.ts`, `src/app/sitemap.ts`<br>• `src/app/(store)/products/`, `build-pc/`, `cart/`, `checkout/`, `verify-quote/`<br>• `src/app/login/`, `src/app/register/`<br>• `src/components/store/`, `build-pc/`, `checkout/`, `map/`, `emails/`, `ui/`<br>• `src/app/api/events/` *(phía gửi log)*<br>• `public/images/products/` |
-| **SV3**<br>*(Data & Interactive Dashboard)* | • Pipeline tổng hợp dữ liệu (ETL/truy vấn phân tích)<br>• Interactive Analytics Dashboard<br>• Phân tích phễu chuyển đổi<br>• Giám sát an toàn hệ thống | • Tạo dữ liệu mẫu chuẩn mực (`prisma/seed/`): **50–100 sản phẩm** và **200–500 giao dịch** trải dài **3–6 tháng**, kèm `EventLog` & `SecurityLog` (và kiểm tra qua `database/workbench_queries.sql`)<br>• API tổng hợp dữ liệu (`/api/analytics`, `/api/analytics/drilldown`): doanh thu, giá vốn, lợi nhuận gộp, cặp linh kiện mua kèm & chuỗi thời gian UTM<br>• **Interactive BI Dashboard** (`/admin/dashboard`) bằng Apache ECharts với 4–5 biểu đồ: **Biểu đồ mạng (`Network`/`Sankey`/`Chord`) cặp linh kiện hay mua kèm**, **Biên lợi nhuận danh mục**, **Phễu chuyển đổi Build PC**, **Chuỗi thời gian UTM**; hỗ trợ bộ lọc động, **Cross-filtering & Drill-down**<br>• Khu vực **giám sát an toàn vận hành** (`SecurityLog`) & giao diện quản trị `/admin/products`, `/admin/orders` | • `prisma/seed/`, `database/workbench_queries.sql`<br>• `src/app/api/events/` *(phía lưu/tổng hợp)*, `src/app/api/analytics/`<br>• `src/app/admin/dashboard/`, `products/`, `orders/`<br>• `src/components/dashboard/` |
+> [!IMPORTANT]
+> **Phân công mới (chuẩn 100% theo bản hoàn chỉnh trên nhánh `AnhDuy` commit `22c1ea1`):**  
+> Toàn bộ tài liệu phân công và hướng dẫn từng bước dưới đây được cập nhật lại để 3 thành viên phát triển trên nhánh `main` đạt **đầy đủ 100% tính năng, 17 nhóm / 19 bảng CSDL, 56 route, 75/75 ảnh sản phẩm riêng biệt, giao diện Glassmorphism Auth + HACOM flyout menu + GearVN `Mua ngay` + BI Dashboard (ECharts + Leaflet)** giống hệt nhánh `AnhDuy`.  
+> **Hướng dẫn chi tiết từ A–Z cho từng SV:** xem [docs/GUIDE.md](docs/GUIDE.md).
 
 ---
 
-## 🛠 Công nghệ sử dụng
+## 👥 Bảng Phân công 3 Thành viên (Khớp 100% nhánh `AnhDuy`)
 
-- **Frontend & Backend:** Next.js 16 (App Router, Turbopack, TypeScript), Tailwind CSS v4, Framer Motion, Zod.
-- **Cơ sở dữ liệu & ORM:** MySQL 8.0 + Prisma ORM 7 (`@prisma/adapter-mariadb`, 12 bảng chuẩn hóa).
-- **Bảo mật & Chống lạm dụng:** `bcryptjs`, `jsonwebtoken`, Upstash Redis Rate Limiter, RBAC (`CUSTOMER` / `STAFF` / `ADMIN`), `SecurityLog`.
-- **Tính năng chuyên biệt:** Apache ECharts (`echarts`), `pdf-lib` + `@pdf-lib/fontkit` + `qrcode` (RSA-2048 / SHA-256), VNPay Sandbox (`HMAC-SHA512`), Leaflet + OpenStreetMap, Resend + React Email.
-
----
-
-## 📁 Cấu trúc thư mục chính
-
-```text
-├── database/
-│   ├── schema.sql           # DDL 12 bảng MySQL 8.0 + 4 SQL Views cho MySQL Workbench
-│   └── workbench_queries.sql# Các câu truy vấn SELECT mẫu chạy nhanh trong Workbench
-├── docs/
-│   ├── GUIDE.md             # Hướng dẫn chi tiết cho từng thành viên (SV1/SV2/SV3), cài đặt & ghép nhánh
-│   └── PROJECT_CONTEXT.md   # Tài liệu kiến trúc & quy ước API chuẩn hóa
-├── prisma/
-│   ├── schema.prisma        # Định nghĩa 12 bảng MySQL 8.0 chuẩn hóa
-│   └── seed/                # Dữ liệu mẫu (50–100 SP, 200–500 giao dịch, EventLog & SecurityLog)
-├── public/
-│   ├── fonts/               # Font Unicode Roboto hỗ trợ Tiếng Việt cho PDF
-│   └── images/products/     # Ảnh chụp studio phần cứng cho 8 danh mục
-└── src/
-    ├── app/
-    │   ├── (store)/         # Giao diện cửa hàng, Build PC Studio, Cart, Checkout, Verify Quote
-    │   ├── admin/           # Khu vực quản trị & Admin BI Dashboard
-    │   └── api/             # REST API chuẩn hóa { success, data, error } + /api/health
-    ├── components/          # UI components (store, build-pc, checkout, map, emails, dashboard)
-    └── lib/                 # Prisma singleton (MySQL), compatibility, api-response & contracts
-```
+| Thành viên | Nhánh Git đề xuất | Trách nhiệm chính | Mục tiêu bàn giao cụ thể | File / Thư mục sở hữu (tránh xung đột) |
+| :---: | :---: | :--- | :--- | :--- |
+| **SV1**<br>*(Database, Backend API, Bảo mật & 3 Dịch vụ TMĐT)* | `feat/sv1-backend` | • Thiết kế & migrate CSDL MySQL 8.0 (**17 nhóm logic / 19 bảng InnoDB**)<br>• Auth JWT `HttpOnly` + RBAC 3 Role + Audit Log<br>• Toàn bộ API lõi, Build PC 4 luật, Checkout transaction<br>• **3 dịch vụ TMĐT**: VNPay/VietQR/Trả góp, PDF + QR ký số HMAC-SHA256, Email Cron Abandoned Cart | • `prisma/schema.prisma`, `prisma/schema_workbench.sql`, migration init<br>• Đăng ký/đăng nhập chống brute-force (`failed_login_attempts`, `locked_until`), khóa quyền `401`/`403` bằng `src/proxy.ts`<br>• Thuật toán Build PC 4 quy tắc + 4 preset (`office`, `gaming1080`, `creator2k`, `hiend4k`)<br>• **VNPay Sandbox** (`HMAC-SHA512` + Simulator) + **VietQR động** + **Trả góp 3/6/9/12 tháng**<br>• **PDF tiếng Việt** (`pdf-lib` + `Roboto` + `qrcode`) ký **SHA-256 + HMAC-SHA256** + API verify<br>• API quản trị `/api/admin/operations/*`, `/api/admin/{users,campaigns,vouchers,flash-sales,audit-logs}`, `/api/cron/abandoned-cart` | • `prisma/schema.prisma`, `prisma/schema_workbench.sql`, `prisma/migrations/`, `prisma7.config.ts`<br>• `src/proxy.ts`, `src/lib/{prisma,auth,security,audit,rate-limit,signature,compatibility,presets,vnpay,pdf-document,email,api-response,catalog,format,utils,specs-display}.ts`<br>• `src/app/api/auth/`, `categories/`, `products/`, `build-pc/`, `cart/`, `vouchers/`, `flash-sales/`, `campaigns/`, `orders/`, `payments/`, `documents/`, `tracking/`, `cron/`, `health/`<br>• `src/app/api/admin/operations/`, `src/app/api/admin/{users,campaigns,vouchers,flash-sales,audit-logs}/`<br>• `public/fonts/` (`Roboto-Regular.ttf`, `Roboto-Bold.ttf`) |
+| **SV2**<br>*(Frontend UI/UX, Auth Glassmorphism, Build PC, Checkout, Marketing & SEO)* | `feat/sv2-frontend` | • Design System **`Inter` + `max-w-[1600px]`** tràn màn hình<br>• Bộ ảnh **75/75 SP riêng biệt + 6 banner** tối ưu nhẹ<br>• Toàn bộ giao diện khách hàng (Home, Catalog, Detail, Build PC, Cart, Checkout, Account, Campaign, Verify, Login/Register)<br>• Live Tracking, SEO kỹ thuật & JSON-LD | • **`layout.tsx` (`Inter`, `latin` + `vietnamese`)** + `globals.css` (`--font-mono` ánh xạ về `Inter` + `tabular-nums`, `@keyframes flyoutIn`)<br>• **Navbar + Mobile Drawer** (tách khỏi `<header backdrop-blur>` để không bị kẹp, `allowedDevOrigins` LAN)<br>• **Hero Bento Grid** khóa cao **`lg:h-[476px] xl:h-[488px]`** + **Sidebar trắng tối giản kiểu HACOM/Hoàng Hà PC có Mega-Flyout xổ ngang** (lấy 4 SP thật từ `/api/products`) + Banner **Full bộ PC** (`100 KB`)<br>• **11 hàng trượt ngang (`CategoryProductRow`)** hiển thị trọn bộ 75 SP + nút **`Mua ngay`** thanh toán thẳng kiểu GearVN + Stepper 3 bước<br>• **`/build-pc` Studio** (thanh đo PSU đa màu, 4 preset, Slide-over Drawer ưu tiên món tương thích, `localStorage` draft, link `/build-pc/[shareCode]`)<br>• **`/checkout`** tích hợp **Leaflet + OSM** tính phí ship theo km, VNPay/VietQR/Trả góp/COD<br>• **`/login` & `/register` Glassmorphism** kính mờ `backdrop-blur-2xl` (nền PC Gaming / bàn phím cơ RGB + 3 nút Demo kính mờ)<br>• **`/account`** 4 tab, **`/campaign/[slug]`**, **`/verify-document`** (alias `/verify-quote`), **`TrackingProvider`**, **`robots.ts`**, **`sitemap.ts`**, JSON-LD (`Product`, `AggregateRating`, `BreadcrumbList`)<br>• `scripts/fetch-real-images.ts` + nén ảnh > 300 KB + `public/images/MANIFEST.json` (75/75 MD5 duy nhất) | • `src/app/layout.tsx`, `src/app/globals.css`, `src/app/page.tsx`, `src/app/robots.ts`, `src/app/sitemap.ts`<br>• `src/app/login/page.tsx`, `src/app/register/page.tsx`, `src/app/account/page.tsx`<br>• `src/app/(store)/{products,build-pc,cart,checkout,campaign,verify-document,verify-quote}/`<br>• `src/components/layout/`, `home/`, `store/`, `build-pc/`, `checkout/`, `map/`, `account/`, `documents/`, `emails/`, `providers/`, `shared/`, `ui/`<br>• `public/images/` (`products/`, `banners/`, `MANIFEST.json`)<br>• `scripts/fetch-real-images.ts` |
+| **SV3**<br>*(Seed Data, Staff Ops Console, Admin BI Dashboard & Tài liệu Báo cáo)* | `feat/sv3-data-bi` | • Seed dữ liệu chuẩn mực idempotent<br>• **7 API BI Analytics** (chỉ `ADMIN`, chặn `STAFF`/`CUSTOMER` `403`)<br>• **Cổng vận hành Staff** (`/admin/operations`) & **Executive BI Dashboard Admin** (`/admin/dashboard`)<br>• Tài liệu kiến trúc & Báo cáo 8 chương + kịch bản Demo | • **`prisma/seed.ts` idempotent**: 15 users (3 Demo), 11 danh mục, **75 SP** (75 ảnh riêng, `cost_price` = 75–88% giá bán), 24 builds, **380 đơn hàng** (~5.5 tháng), 2,129 order items, 130 reviews, 3 campaigns, 5 vouchers, 1 flash sale (8 SP), 20 chứng từ ký số, 22 email logs, 1,883 event logs, 25 audit logs (có mẫu click-fraud `>20 page_view/phút` & user bị khóa)<br>• **`/api/admin/bi/`**: `overview`, `network` (cặp mua kèm), `profit` (biên lợi nhuận), `funnel` (phễu UTM), `timeseries-geo`, `security`, `data-summary` (19 bảng)<br>• **`/admin/operations`** (`STAFF` + `ADMIN`, ẩn `costPrice` với `STAFF`, ẩn BI/Users/Settings)<br>• **`/admin/dashboard`** (`ADMIN` only): Global Filter Bar, 4 KPI, **5 biểu đồ ECharts** (`ssr: false`), **Bản đồ đơn hàng VN (`Leaflet`, `ssr: false`)**, Security Ops, tab User/Role, tab Marketing (UTM Builder, Voucher, nút chạy Abandoned Cart Cron ngay), tab Data Summary 19 bảng<br>• Viết `docs/ARCHITECTURE_STEP1.md`, `docs/TECHNICAL_REPORT_NOTES.md`, điều phối báo cáo ≥ 40 trang IEEE + Video demo HD | • `prisma/seed.ts`<br>• `src/app/api/admin/bi/{overview,network,profit,funnel,timeseries-geo,security,data-summary}/route.ts`<br>• `src/app/admin/operations/page.tsx`, `src/app/admin/dashboard/page.tsx`<br>• `src/components/admin/{operations-console,bi-dashboard-client,echarts-box,vietnam-geo-map}.tsx`<br>• `docs/ARCHITECTURE_STEP1.md`, `docs/TECHNICAL_REPORT_NOTES.md` |
 
 ---
 
-## 🔑 Tài khoản đăng nhập Demo (App Login Demo)
+## 🛠 Stack Công nghệ Chuẩn (Khớp `AnhDuy`)
 
-Khi chạy ứng dụng, sử dụng các tài khoản dưới đây tại màn hình **Đăng nhập (`/login`)** để kiểm thử phân quyền theo từng vai trò:
-
-| Email đăng nhập | Mật khẩu | Họ và tên | Vai trò (Role) | Chức năng được phép sử dụng |
-| :---: | :---: | :--- | :---: | :--- |
-| `admin@techforge.vn` | `123456` | Lê Anh Duy (Admin) | **ADMIN** | Toàn quyền hệ thống: Storefront, Build PC, truy cập **Admin BI Dashboard (`/admin/dashboard`)**, `/api/analytics/*` & Giám sát `SecurityLog` |
-| `staff@techforge.vn` | `123456` | Nguyễn Minh Tuấn | **STAFF** | Duyệt sản phẩm, Build PC, báo giá PDF và xử lý khu vực quản lý sản phẩm/đơn hàng (`/admin/products`, `/admin/orders`) |
-| `customer@techforge.vn` | `123456` | Trần Quốc Bảo | **CUSTOMER** | Mua hàng, Build PC Studio, AI Advisor, chia sẻ cấu hình, xuất & xác thực báo giá PDF, Checkout bản đồ & VNPay |
+- **Core:** Next.js `16.5.3` (App Router, Turbopack, Cache Components), React `19.3.1`, TypeScript `5`, Tailwind CSS `4.3.3` (`@tailwindcss/turbopack`), Font **`Inter`** (Vietnamese + `tabular-nums`), `lucide-react`, `sonner`, `zod` `4.6.7`.
+- **Database & ORM:** MySQL `8.0` (`InnoDB`, `utf8mb4_unicode_ci`) + Prisma ORM `7.10.1` + `@prisma/adapter-mariadb` + `mariadb` (`17` nhóm logic / **`19` bảng vật lý**).
+- **Bảo mật:** `bcryptjs`, `jsonwebtoken` (Cookie `HttpOnly`, `SameSite=Lax`, tự nhận diện HTTPS/HTTP), `@upstash/ratelimit` (có fallback in-memory), RBAC qua `src/proxy.ts` + API guard.
+- **Biểu đồ, Bản đồ, PDF & Email:** `echarts` `6.1.0` (`next/dynamic` `ssr: false`), `leaflet` `1.9.4` + `react-leaflet` `5.0.0` (`ssr: false`), `pdf-lib` + `@pdf-lib/fontkit` + `qrcode` (SHA-256 + HMAC-SHA256), `resend` + `@react-email/components` (fallback `MOCKED` ghi `email_logs`).
+- *(Không cài các gói thừa như `framer-motion`, `shadcn` CLI, `tw-animate-css` để `node_modules` gọn nhẹ.)*
 
 ---
 
-## 🚀 Cách cài đặt và chạy chương trình
+## 🔑 Tài khoản Demo (mật khẩu chung: `123456`)
 
-### Bước 1: Tải mã nguồn, tách nhánh & cài đặt thư viện
+| Email | Mật khẩu | Vai trò | Trang điều hướng sau đăng nhập |
+| :---: | :---: | :---: | :--- |
+| `admin@pcstore.vn` | `123456` | **ADMIN** | `/admin/dashboard` (toàn quyền + BI Dashboard + Marketing + User/Role) |
+| `staff@pcstore.vn` | `123456` | **STAFF** | `/admin/operations` (kho, đơn hàng, sửa thông số SP — **bị chặn `403`** ở BI/Users) |
+| `customer@pcstore.vn` | `123456` | **CUSTOMER** | `/account` (hồ sơ, đơn hàng, cấu hình đã lưu, kho voucher, đánh giá đã mua) |
+
+---
+
+## 🚀 Cài đặt & Chạy Dự án (Windows PowerShell 5.1)
+
 ```powershell
+# 1. Clone từ nhánh main và tách nhánh riêng cho từng SV
 git clone https://github.com/24110180-create/Nhom08_Website-TMDT-Linh-Kien-PC-TechForge.git
 cd Nhom08_Website-TMDT-Linh-Kien-PC-TechForge
-git checkout -b feat/ten-nhiem-vu   # Mỗi thành viên tách nhánh riêng từ main
-npm install
+git checkout -b feat/sv1-backend   # (hoặc feat/sv2-frontend / feat/sv3-data-bi)
+
+# 2. Cài thư viện (dùng npm.cmd nếu PowerShell chặn .ps1)
+npm.cmd install
+
+# 3. Tạo file .env (lưu ý: ký tự @ trong mật khẩu MySQL phải mã hóa thành %40)
+Copy-Item .env.example .env
+# Sửa DATABASE_URL="mysql://root:<mat-khau-url-encoded>@localhost:3306/techforge_pc"
+
+# 4. Sinh Prisma Client, đẩy schema (hoặc chạy prisma/schema_workbench.sql trong MySQL Workbench) & seed
+npm.cmd run db:generate
+npm.cmd run db:migrate     # hoặc db:push
+npm.cmd run db:seed
+
+# 5. Chạy dev server (thêm -H 0.0.0.0 nếu muốn mở từ điện thoại cùng Wi-Fi)
+npm.cmd run dev
 ```
 
-### Bước 2: Cấu hình biến môi trường (`.env`)
-1. Sao chép file mẫu `.env.example` thành `.env`:
-   ```powershell
-   Copy-Item .env.example .env
-   ```
-2. Cập nhật `DATABASE_URL` trỏ tới **MySQL 8.0** của bạn (`mysql://root:matkhau@localhost:3306/techforge_pc`). Các khóa tùy chọn như `GEMINI_API_KEY`, `VNPAY_TMN_CODE`, `RESEND_API_KEY`, `UPSTASH_REDIS_*` đều có chế độ **Demo/Fallback** nếu chưa cấu hình.
-
-### Bước 3: Khởi tạo Cơ sở dữ liệu (chọn 1 trong 2 cách) & sinh Prisma Client
-- **Cách 1 (Dùng MySQL Workbench):** mở file `database/schema.sql` trong MySQL Workbench → nhấn **Execute** (biểu tượng tia sét) để tạo database `techforge_pc`, 12 bảng và 4 SQL Views (`v_products`, `v_orders`, `v_category_revenue`, `v_funnel_summary`). Khi cần xem nhanh dữ liệu, mở `database/workbench_queries.sql`.
-- **Cách 2 (Dùng Prisma CLI sau khi đã tạo DB trống `techforge_pc`):**
-```powershell
-npm run db:push
-```
-Sau đó sinh Prisma Client:
-```powershell
-npm run db:generate
-```
-
-### Bước 4: Khởi chạy ứng dụng & kiểm tra kết nối
-```powershell
-npm run dev
-```
-Mở `http://localhost:3000/api/health` để xác nhận Next.js kết nối MySQL thành công.
-
-> 📖 **Hướng dẫn chi tiết cho từng thành viên (SV1, SV2, SV3), cài đặt MySQL Workbench, quy trình ghép nhánh và phân công 8 chương báo cáo:** xem tại [docs/GUIDE.md](docs/GUIDE.md).
+Mở `http://localhost:3000` (hoặc kiểm tra DB qua `http://localhost:3000/api/health`).
 
 ---
 
-## 🔀 Quy trình làm việc nhóm & lắp ráp code về `main`
-- **Nhóm trưởng (khuyến nghị SV1):** chịu trách nhiệm review Pull Request và merge các nhánh về `main` (hoặc `integration`).
-- **Thứ tự ghép nhánh chuẩn (tránh xung đột):**
-  1. **SV1** merge trước (CSDL, API, Auth, Payment, PDF/QR, Security).
-  2. **SV2** pull `main` mới nhất về nhánh mình, ghép giao diện vào API của SV1 & gắn tracking `EVENT_NAMES`/`UTM_SOURCES`, rồi merge lên `main`.
-  3. **SV3** pull `main` mới nhất, chạy seed dữ liệu chuẩn (50–100 SP, 200–500 giao dịch), hoàn thiện `/api/analytics` và `/admin/dashboard`, rồi merge lên `main`.
-*(Nếu dùng PowerShell trên Windows bị chặn chạy script `.ps1`, hãy dùng Command Prompt `cmd`, Git Bash, hoặc chạy `npm.cmd` / `npx.cmd`.)*
+## 🔀 Thứ tự Merge về `main` (3 Đợt — Không xung đột)
+
+1. **Đợt 1 — SV1 merge trước:** CSDL 19 bảng + Auth/RBAC + `src/lib/*` + toàn bộ API lõi & 3 dịch vụ TMĐT.
+2. **Đợt 2 — SV2 pull `main`, hoàn thiện & merge:** Toàn bộ giao diện, `Inter`, `max-w-[1600px]`, Mega-Flyout, 75/75 ảnh riêng, Glassmorphism Auth, Build PC, Checkout Leaflet, SEO & Tracking.
+3. **Đợt 3 — SV3 pull `main`, hoàn thiện & merge:** `prisma/seed.ts`, 7 API BI, `/admin/operations`, `/admin/dashboard`, `docs/ARCHITECTURE_STEP1.md` & `docs/TECHNICAL_REPORT_NOTES.md`.
+
+**Kiểm tra bắt buộc trước khi mở PR:**
+```powershell
+npm.cmd run typecheck; if ($LASTEXITCODE -eq 0) { npm.cmd run lint }; if ($LASTEXITCODE -eq 0) { npm.cmd run build }
+```
+
+> 📖 **Đọc hướng dẫn kỹ thuật chi tiết từng file, từng API, từng quy tắc UI/UX và checklist nghiệm thu 100% khớp nhánh `AnhDuy`:** [docs/GUIDE.md](docs/GUIDE.md).
