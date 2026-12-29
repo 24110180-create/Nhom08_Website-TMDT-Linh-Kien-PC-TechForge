@@ -156,22 +156,22 @@ export default function HomePage() {
         <div className="relative h-[300px] min-h-0 overflow-hidden rounded-xl border border-[#E2E8F0] bg-[#080B12] sm:h-[360px] lg:h-full">
           <ProductImage
             src="/images/banners/banner-hero.jpg"
-            alt="Dàn PC Gaming RGB cấu hình cao TechForge PC"
+            alt="Trọn bộ PC Gaming full setup gồm thùng case kính RGB, màn hình, bàn phím cơ và chuột không dây TechForge PC"
             priority
-            className="absolute inset-0 h-full w-full object-cover object-[78%_center] opacity-95"
+            className="absolute inset-0 h-full w-full object-cover object-[68%_center] opacity-95"
           />
-          <div className="absolute inset-0 bg-gradient-to-r from-slate-950/92 via-slate-950/48 to-transparent" />
-          <div className="absolute inset-0 bg-gradient-to-t from-slate-950/70 via-transparent to-transparent" />
-          <div className="relative z-10 flex h-full flex-col justify-end p-5 sm:p-8 lg:p-9">
+          <div className="absolute inset-0 bg-gradient-to-r from-slate-950/90 via-slate-950/35 to-transparent" />
+          <div className="absolute inset-0 bg-gradient-to-t from-slate-950/75 via-transparent to-transparent" />
+          <div className="relative z-10 flex h-full flex-col justify-end p-5 sm:p-7 lg:p-8">
             <span className="inline-flex w-fit items-center gap-1.5 rounded-full bg-[#E11D48] px-3 py-1 text-[10.5px] font-semibold uppercase tracking-wider text-white shadow-sm">
               <Wrench className="h-3 w-3" />
               Kiểm tra tương thích thời gian thực
             </span>
-            <h1 className="mt-3 max-w-xl text-2xl font-extrabold leading-tight tracking-tight text-white sm:text-4xl lg:text-[38px]">
+            <h1 className="mt-2.5 max-w-md text-2xl font-extrabold leading-tight tracking-tight text-white sm:text-3xl lg:text-[34px]">
               Linh kiện PC chính hãng &amp;{" "}
               <span className="text-rose-400">Build PC Tự động</span>
             </h1>
-            <p className="mt-2 max-w-lg text-xs leading-relaxed text-slate-200 sm:text-sm">
+            <p className="mt-2 max-w-md text-xs leading-relaxed text-slate-200 sm:text-[13.5px]">
               Tự lắp ráp 8 linh kiện cốt lõi chuẩn Socket, RAM, Form Factor &amp; công suất nguồn PSU,
               xuất báo giá PDF có QR chữ ký số ngay lập tức.
             </p>
