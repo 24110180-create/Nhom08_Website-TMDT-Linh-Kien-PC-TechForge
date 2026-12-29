@@ -7,6 +7,10 @@ datasource db {
   provider = "mysql"
 }
 
+// =============================================================================
+// ENUMS (MySQL 8.0 InnoDB, utf8mb4_unicode_ci)
+// =============================================================================
+
 enum Role {
   CUSTOMER
   STAFF
@@ -22,283 +26,512 @@ enum CategoryCode {
   PSU
   CASE
   COOLER
+  MONITOR
+  KEYBOARD
+  MOUSE
 }
 
-enum TargetSegment {
+enum CategoryGroupType {
+  CORE_PC
+  PERIPHERAL
+}
+
+enum BuildSegment {
+  OFFICE
   GAMING
   WORKSTATION
-  OFFICE
 }
 
 enum OrderStatus {
   PENDING
   CONFIRMED
-  PROCESSING
-  SHIPPED
-  DELIVERED
+  SHIPPING
+  COMPLETED
   CANCELLED
 }
 
 enum PaymentMethod {
   VNPAY
-  COD
+  VIETQR
   INSTALLMENT
+  COD
 }
 
 enum PaymentStatus {
   PENDING
-  SUCCESS
+  PAID
   FAILED
-  REFUNDED
 }
 
-enum SecuritySeverity {
-  INFO
-  LOW
-  MEDIUM
-  HIGH
-  CRITICAL
+enum DigitalDocType {
+  BUILD_QUOTE
+  ORDER_INVOICE
 }
 
+enum DiscountType {
+  PERCENT
+  FIXED
+}
+
+enum EmailType {
+  ORDER_CONFIRM
+  ABANDONED_CART
+}
+
+enum EmailStatus {
+  SENT
+  FAILED
+  MOCKED
+}
+
+enum EventType {
+  page_view
+  product_view
+  build_pc_start
+  add_to_cart
+  begin_checkout
+  purchase
+}
+
+enum DeviceType {
+  Desktop
+  Mobile
+}
+
+enum AuditStatus {
+  SUCCESS
+  FAILURE
+  WARNING
+}
+
+// =============================================================================
+// 1. users — Tài khoản người dùng & phân quyền 3 role
+// =============================================================================
 model User {
-  id           String        @id @default(cuid())
-  email        String        @unique
-  passwordHash String
-  fullName     String
-  phone        String?
-  role         Role          @default(CUSTOMER)
-  isActive     Boolean       @default(true)
-  createdAt    DateTime      @default(now())
-  updatedAt    DateTime      @updatedAt
+  id                  String    @id @default(cuid())
+  email               String    @unique
+  passwordHash        String    @map("password_hash")
+  fullName            String    @map("full_name")
+  phone               String?
+  role                Role      @default(CUSTOMER)
+  failedLoginAttempts Int       @default(0) @map("failed_login_attempts")
+  lockedUntil         DateTime? @map("locked_until")
+  createdAt           DateTime  @default(now()) @map("created_at")
+  updatedAt           DateTime  @updatedAt @map("updated_at")
 
-  builds       PcBuild[]
-  quotations   Quotation[]
-  orders       Order[]
-  eventLogs    EventLog[]
-  securityLogs SecurityLog[]
+  pcBuilds         PcBuild[]
+  cart             Cart?
+  orders           Order[]
+  digitalDocuments DigitalDocument[]
+  reviews          Review[]
+  emailLogs        EmailLog[]
+  eventLogs        EventLog[]
+  auditLogs        AuditLog[]
 
   @@index([role])
+  @@index([lockedUntil])
+  @@map("users")
 }
 
+// =============================================================================
+// 2. categories — 11 danh mục (8 CORE_PC + 3 PERIPHERAL)
+// =============================================================================
 model Category {
-  id          String       @id @default(cuid())
-  code        CategoryCode @unique
-  name        String
-  slug        String       @unique
-  description String?      @db.Text
-  sortOrder   Int          @default(0)
-  createdAt   DateTime     @default(now())
-  updatedAt   DateTime     @updatedAt
+  id           String            @id @default(cuid())
+  name         String
+  slug         String            @unique
+  code         CategoryCode      @unique
+  groupType    CategoryGroupType @default(CORE_PC) @map("group_type")
+  displayOrder Int               @default(0) @map("display_order")
 
-  products    Product[]
+  products Product[]
+  vouchers Voucher[]
+
+  @@index([groupType, displayOrder])
+  @@map("categories")
 }
 
+// =============================================================================
+// 3. products — Linh kiện PC & Thiết bị ngoại vi (JSON specs chuẩn hóa)
+// =============================================================================
 model Product {
-  id          String        @id @default(cuid())
-  sku         String        @unique
-  name        String
-  slug        String        @unique
-  brand       String
-  description String?       @db.Text
-  imageUrl    String?       @db.VarChar(500)
-  costPrice   Decimal       @db.Decimal(14, 2)
-  salePrice   Decimal       @db.Decimal(14, 2)
-  stockQty    Int           @default(0)
-  ratingAvg   Float         @default(0)
-  reviewCount Int           @default(0)
-  isActive    Boolean       @default(true)
-  categoryId  String
-  createdAt   DateTime      @default(now())
-  updatedAt   DateTime      @updatedAt
-
-  category    Category      @relation(fields: [categoryId], references: [id])
-  spec        ProductSpec?
-  buildItems  PcBuildItem[]
-  orderItems  OrderItem[]
-
-  @@index([categoryId])
-  @@index([isActive, salePrice])
-}
-
-model ProductSpec {
   id            String   @id @default(cuid())
-  productId     String   @unique
-  socket        String?
-  ramType       String?
-  ramSlots      Int?
-  maxRamGb      Int?
-  ramCapacityGb Int?
-  tdpWatt       Int?
-  psuWattage    Int?
-  formFactor    String?
-  vgaLengthMm   Int?
-  caseMaxVgaMm  Int?
-  specJson      Json?
-  createdAt     DateTime @default(now())
-  updatedAt     DateTime @updatedAt
+  categoryId    String   @map("category_id")
+  sku           String   @unique
+  name          String
+  slug          String   @unique
+  brand         String
+  costPrice     Decimal  @map("cost_price") @db.Decimal(15, 2)
+  price         Decimal  @db.Decimal(15, 2)
+  originalPrice Decimal  @map("original_price") @db.Decimal(15, 2)
+  stock         Int      @default(0)
+  imageUrl      String   @map("image_url") @db.VarChar(500)
+  description   String   @db.Text
+  specs         Json     @db.Json
+  ratingAvg     Decimal  @default(0) @map("rating_avg") @db.Decimal(3, 2)
+  reviewCount   Int      @default(0) @map("review_count")
+  isActive      Boolean  @default(true) @map("is_active")
+  createdAt     DateTime @default(now()) @map("created_at")
 
-  product       Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  category       Category        @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  buildItems     PcBuildItem[]
+  cartItems      CartItem[]
+  orderItems     OrderItem[]
+  reviews        Review[]
+  flashSaleItems FlashSaleItem[]
+  eventLogs      EventLog[]
 
-  @@index([socket])
-  @@index([ramType])
+  @@index([categoryId, isActive])
+  @@index([brand])
+  @@index([price])
+  @@map("products")
 }
 
+// =============================================================================
+// 4. pc_builds — Cấu hình Build PC & mã chia sẻ link
+// =============================================================================
 model PcBuild {
-  id            String        @id @default(cuid())
-  buildName     String
-  shareCode     String        @unique
-  targetSegment TargetSegment @default(OFFICE)
-  totalPrice    Decimal       @default(0) @db.Decimal(14, 2)
-  totalWattage  Int           @default(0)
-  isCompatible  Boolean       @default(true)
-  userId        String?
-  createdAt     DateTime      @default(now())
-  updatedAt     DateTime      @updatedAt
+  id           String       @id @default(cuid())
+  userId       String?      @map("user_id")
+  shareCode    String       @unique @map("share_code")
+  name         String
+  segment      BuildSegment @default(OFFICE)
+  totalPrice   Decimal      @default(0) @map("total_price") @db.Decimal(15, 2)
+  totalTdp     Int          @default(0) @map("total_tdp")
+  isCompatible Boolean      @default(true) @map("is_compatible")
+  utmSource    String?      @map("utm_source")
+  utmCampaign  String?      @map("utm_campaign")
+  createdAt    DateTime     @default(now()) @map("created_at")
+  updatedAt    DateTime     @updatedAt @map("updated_at")
 
-  user          User?         @relation(fields: [userId], references: [id], onDelete: SetNull)
-  items         PcBuildItem[]
-  quotations    Quotation[]
-  orders        Order[]
+  user   User?         @relation(fields: [userId], references: [id], onDelete: SetNull)
+  items  PcBuildItem[]
+  orders Order[]
 
   @@index([userId])
-  @@index([targetSegment])
+  @@index([segment])
+  @@index([utmSource])
+  @@map("pc_builds")
 }
 
+// =============================================================================
+// 5. pc_build_items — Chi tiết từng linh kiện trong cấu hình Build PC
+// =============================================================================
 model PcBuildItem {
   id        String       @id @default(cuid())
-  buildId   String
-  productId String
-  slotRole  CategoryCode
+  pcBuildId String       @map("pc_build_id")
+  productId String       @map("product_id")
+  slotCode  CategoryCode @map("slot_code")
   quantity  Int          @default(1)
-  createdAt DateTime     @default(now())
 
-  build     PcBuild      @relation(fields: [buildId], references: [id], onDelete: Cascade)
-  product   Product      @relation(fields: [productId], references: [id])
+  pcBuild PcBuild @relation(fields: [pcBuildId], references: [id], onDelete: Cascade)
+  product Product @relation(fields: [productId], references: [id], onDelete: Restrict)
 
-  @@unique([buildId, productId])
-  @@index([buildId])
+  @@unique([pcBuildId, productId])
+  @@index([pcBuildId])
+  @@index([productId])
+  @@map("pc_build_items")
 }
 
-model Quotation {
-  id               String   @id @default(cuid())
-  verifyCode       String   @unique
-  buildId          String
-  userId           String?
-  customerName     String?
-  customerEmail    String?
-  totalAmount      Decimal  @db.Decimal(14, 2)
-  docHashSha256    String
-  digitalSignature String   @db.Text
-  publicKeyId      String?
-  expiresAt        DateTime
-  isRevoked        Boolean  @default(false)
-  createdAt        DateTime @default(now())
+// =============================================================================
+// 6. carts & cart_items — Giỏ hàng lưu DB phục vụ Abandoned Cart Remarketing
+// =============================================================================
+model Cart {
+  id                   String    @id @default(cuid())
+  userId               String    @unique @map("user_id")
+  updatedAt            DateTime  @updatedAt @map("updated_at")
+  abandonedEmailSentAt DateTime? @map("abandoned_email_sent_at")
 
-  build            PcBuild  @relation(fields: [buildId], references: [id])
-  user             User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  user  User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  items CartItem[]
 
-  @@index([buildId])
-  @@index([userId])
+  @@index([updatedAt, abandonedEmailSentAt])
+  @@map("carts")
 }
 
+model CartItem {
+  id        String @id @default(cuid())
+  cartId    String @map("cart_id")
+  productId String @map("product_id")
+  quantity  Int    @default(1)
+
+  cart    Cart    @relation(fields: [cartId], references: [id], onDelete: Cascade)
+  product Product @relation(fields: [productId], references: [id], onDelete: Restrict)
+
+  @@unique([cartId, productId])
+  @@index([cartId])
+  @@index([productId])
+  @@map("cart_items")
+}
+
+// =============================================================================
+// 7. orders — Đơn hàng, địa lý Leaflet Map & UTM Attribution
+// =============================================================================
 model Order {
-  id                String        @id @default(cuid())
-  orderCode         String        @unique
-  userId            String?
-  buildId           String?
-  customerName      String
-  customerPhone     String
-  customerEmail     String?
-  shippingAddress   String        @db.Text
-  status            OrderStatus   @default(PENDING)
-  paymentMethod     PaymentMethod @default(VNPAY)
-  installmentMonths Int?
-  totalAmount       Decimal       @db.Decimal(14, 2)
-  utmSource         String?
-  utmCampaign       String?
-  note              String?       @db.Text
-  createdAt         DateTime      @default(now())
-  updatedAt         DateTime      @updatedAt
+  id              String      @id @default(cuid())
+  orderCode       String      @unique @map("order_code")
+  userId          String      @map("user_id")
+  status          OrderStatus @default(PENDING)
+  subtotal        Decimal     @db.Decimal(15, 2)
+  discountAmount  Decimal     @default(0) @map("discount_amount") @db.Decimal(15, 2)
+  shippingFee     Decimal     @default(0) @map("shipping_fee") @db.Decimal(15, 2)
+  totalAmount     Decimal     @map("total_amount") @db.Decimal(15, 2)
+  voucherId       String?     @map("voucher_id")
+  pcBuildId       String?     @map("pc_build_id")
+  shippingAddress String      @map("shipping_address") @db.Text
+  province        String
+  lat             Float       @db.Double
+  lng             Float       @db.Double
+  distanceKm      Decimal     @default(0) @map("distance_km") @db.Decimal(8, 2)
+  utmSource       String?     @map("utm_source")
+  utmMedium       String?     @map("utm_medium")
+  utmCampaign     String?     @map("utm_campaign")
+  createdAt       DateTime    @default(now()) @map("created_at")
 
-  user              User?         @relation(fields: [userId], references: [id], onDelete: SetNull)
-  build             PcBuild?      @relation(fields: [buildId], references: [id], onDelete: SetNull)
-  items             OrderItem[]
-  payments          Payment[]
+  user     User        @relation(fields: [userId], references: [id], onDelete: Restrict)
+  voucher  Voucher?    @relation(fields: [voucherId], references: [id], onDelete: SetNull)
+  pcBuild  PcBuild?    @relation(fields: [pcBuildId], references: [id], onDelete: SetNull)
+  items    OrderItem[]
+  payments Payment[]
+  reviews  Review[]
 
-  @@index([userId])
-  @@index([status])
+  @@index([userId, createdAt])
+  @@index([status, createdAt])
+  @@index([province])
   @@index([utmSource])
-  @@index([createdAt])
+  @@index([voucherId])
+  @@index([pcBuildId])
+  @@map("orders")
 }
 
+// =============================================================================
+// 8. order_items — Chi tiết đơn hàng kèm snapshot giá vốn tính biên lợi nhuận
+// =============================================================================
 model OrderItem {
-  id        String  @id @default(cuid())
-  orderId   String
-  productId String
-  quantity  Int     @default(1)
-  unitPrice Decimal @db.Decimal(14, 2)
-  unitCost  Decimal @db.Decimal(14, 2)
+  id                String  @id @default(cuid())
+  orderId           String  @map("order_id")
+  productId         String  @map("product_id")
+  quantity          Int     @default(1)
+  unitPrice         Decimal @map("unit_price") @db.Decimal(15, 2)
+  costPriceSnapshot Decimal @map("cost_price_snapshot") @db.Decimal(15, 2)
 
-  order     Order   @relation(fields: [orderId], references: [id], onDelete: Cascade)
-  product   Product @relation(fields: [productId], references: [id])
+  order   Order   @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  product Product @relation(fields: [productId], references: [id], onDelete: Restrict)
 
   @@index([orderId])
   @@index([productId])
+  @@map("order_items")
 }
 
+// =============================================================================
+// 9. payments — Giao dịch VNPay / VietQR / Trả góp / COD
+// =============================================================================
 model Payment {
-  id               String        @id @default(cuid())
-  orderId          String
-  txnRef           String        @unique
-  vnpTransactionNo String?
-  amount           Decimal       @db.Decimal(14, 2)
-  bankCode         String?
-  responseCode     String?
-  status           PaymentStatus @default(PENDING)
-  checksumValid    Boolean       @default(false)
-  rawPayload       Json?
-  paidAt           DateTime?
-  createdAt        DateTime      @default(now())
-  updatedAt        DateTime      @updatedAt
+  id                String        @id @default(cuid())
+  orderId           String        @map("order_id")
+  paymentMethod     PaymentMethod @map("payment_method")
+  amount            Decimal       @db.Decimal(15, 2)
+  transactionRef    String?       @unique @map("transaction_ref")
+  vnpSecureHash     String?       @map("vnp_secure_hash") @db.VarChar(256)
+  installmentMonths Int?          @map("installment_months")
+  monthlyPayment    Decimal?      @map("monthly_payment") @db.Decimal(15, 2)
+  paymentStatus     PaymentStatus @default(PENDING) @map("payment_status")
+  paidAt            DateTime?     @map("paid_at")
+  createdAt         DateTime      @default(now()) @map("created_at")
 
-  order            Order         @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  order Order @relation(fields: [orderId], references: [id], onDelete: Cascade)
 
   @@index([orderId])
-  @@index([status])
+  @@index([paymentStatus, paymentMethod])
+  @@map("payments")
 }
 
+// =============================================================================
+// 10. digital_documents — Báo giá PDF & Hóa đơn ký số HMAC-SHA256 / SHA-256
+// =============================================================================
+model DigitalDocument {
+  id               String         @id @default(cuid())
+  docCode          String         @unique @map("doc_code")
+  docType          DigitalDocType @map("doc_type")
+  userId           String?        @map("user_id")
+  referenceId      String         @map("reference_id")
+  payloadJson      Json           @map("payload_json") @db.Json
+  payloadHash      String         @map("payload_hash") @db.VarChar(64)
+  digitalSignature String         @map("digital_signature") @db.Text
+  createdAt        DateTime       @default(now()) @map("created_at")
+
+  user User? @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([docType, referenceId])
+  @@index([userId])
+  @@map("digital_documents")
+}
+
+// =============================================================================
+// 11. reviews — Đánh giá Verified Purchase (chỉ từ đơn COMPLETED)
+// =============================================================================
+model Review {
+  id        String   @id @default(cuid())
+  userId    String   @map("user_id")
+  productId String   @map("product_id")
+  orderId   String   @map("order_id")
+  rating    Int
+  comment   String   @db.Text
+  createdAt DateTime @default(now()) @map("created_at")
+
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+  order   Order   @relation(fields: [orderId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, productId, orderId])
+  @@index([productId, createdAt])
+  @@index([orderId])
+  @@map("reviews")
+}
+
+// =============================================================================
+// 12. campaigns — Landing Page chiến dịch tiếp thị UTM
+// =============================================================================
+model Campaign {
+  id            String   @id @default(cuid())
+  slug          String   @unique
+  name          String
+  bannerUrl     String   @map("banner_url") @db.VarChar(500)
+  description   String   @db.Text
+  utmCampaign   String   @map("utm_campaign")
+  discountBadge String   @map("discount_badge")
+  startAt       DateTime @map("start_at")
+  endAt         DateTime @map("end_at")
+  isActive      Boolean  @default(true) @map("is_active")
+
+  @@index([utmCampaign])
+  @@index([isActive, startAt, endAt])
+  @@map("campaigns")
+}
+
+// =============================================================================
+// 13. vouchers — Mã giảm giá theo đơn / danh mục (giới hạn lượt dùng)
+// =============================================================================
+model Voucher {
+  id             String       @id @default(cuid())
+  code           String       @unique
+  discountType   DiscountType @map("discount_type")
+  discountValue  Decimal      @map("discount_value") @db.Decimal(15, 2)
+  minOrderAmount Decimal      @default(0) @map("min_order_amount") @db.Decimal(15, 2)
+  maxDiscount    Decimal?     @map("max_discount") @db.Decimal(15, 2)
+  categoryId     String?      @map("category_id")
+  usageLimit     Int          @default(100) @map("usage_limit")
+  usedCount      Int          @default(0) @map("used_count")
+  startAt        DateTime     @map("start_at")
+  endAt          DateTime     @map("end_at")
+  isActive       Boolean      @default(true) @map("is_active")
+
+  category Category? @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  orders   Order[]
+
+  @@index([isActive, startAt, endAt])
+  @@index([categoryId])
+  @@map("vouchers")
+}
+
+// =============================================================================
+// 14. flash_sales & flash_sale_items — Khung giờ vàng Flash Sale
+// =============================================================================
+model FlashSale {
+  id       String   @id @default(cuid())
+  name     String
+  startAt  DateTime @map("start_at")
+  endAt    DateTime @map("end_at")
+  isActive Boolean  @default(true) @map("is_active")
+
+  items FlashSaleItem[]
+
+  @@index([isActive, startAt, endAt])
+  @@map("flash_sales")
+}
+
+model FlashSaleItem {
+  id          String  @id @default(cuid())
+  flashSaleId String  @map("flash_sale_id")
+  productId   String  @map("product_id")
+  salePrice   Decimal @map("sale_price") @db.Decimal(15, 2)
+  stockLimit  Int     @map("stock_limit")
+  soldCount   Int     @default(0) @map("sold_count")
+
+  flashSale FlashSale @relation(fields: [flashSaleId], references: [id], onDelete: Cascade)
+  product   Product   @relation(fields: [productId], references: [id], onDelete: Restrict)
+
+  @@unique([flashSaleId, productId])
+  @@index([flashSaleId])
+  @@index([productId])
+  @@map("flash_sale_items")
+}
+
+// =============================================================================
+// 15. email_logs — Nhật ký Email Marketing & Xác nhận đơn hàng
+// =============================================================================
+model EmailLog {
+  id        String      @id @default(cuid())
+  userId    String?     @map("user_id")
+  toEmail   String      @map("to_email")
+  emailType EmailType   @map("email_type")
+  subject   String
+  status    EmailStatus @default(MOCKED)
+  sentAt    DateTime    @default(now()) @map("sent_at")
+
+  user User? @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([userId])
+  @@index([emailType, sentAt])
+  @@map("email_logs")
+}
+
+// =============================================================================
+// 16. event_logs — Live Event Tracking (phễu chuyển đổi & click ảo)
+// =============================================================================
 model EventLog {
-  id          String   @id @default(cuid())
-  sessionId   String
-  userId      String?
-  eventName   String
-  pagePath    String?  @db.VarChar(500)
-  productId   String?
-  utmSource   String?
-  utmCampaign String?
-  deviceType  String?
-  metadata    Json?
-  createdAt   DateTime @default(now())
+  id          String     @id @default(cuid())
+  sessionId   String     @map("session_id")
+  userId      String?    @map("user_id")
+  eventType   EventType  @map("event_type")
+  productId   String?    @map("product_id")
+  utmSource   String?    @map("utm_source")
+  utmMedium   String?    @map("utm_medium")
+  utmCampaign String?    @map("utm_campaign")
+  deviceType  DeviceType @default(Desktop) @map("device_type")
+  ipAddress   String     @map("ip_address") @db.VarChar(64)
+  createdAt   DateTime   @default(now()) @map("created_at")
 
-  user        User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
-
-  @@index([sessionId])
-  @@index([eventName, createdAt])
-  @@index([utmSource])
-}
-
-model SecurityLog {
-  id        String           @id @default(cuid())
-  userId    String?
-  eventType String
-  severity  SecuritySeverity @default(INFO)
-  ipAddress String?
-  userAgent String?          @db.Text
-  details   Json?
-  createdAt DateTime         @default(now())
-
-  user      User?            @relation(fields: [userId], references: [id], onDelete: SetNull)
+  user    User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  product Product? @relation(fields: [productId], references: [id], onDelete: SetNull)
 
   @@index([eventType, createdAt])
-  @@index([severity])
+  @@index([sessionId])
+  @@index([utmSource, createdAt])
+  @@index([ipAddress, eventType, createdAt])
+  @@index([userId])
+  @@index([productId])
+  @@map("event_logs")
+}
+
+// =============================================================================
+// 17. audit_logs — Giám sát an toàn vận hành & kiểm toán thao tác nhạy cảm
+// =============================================================================
+model AuditLog {
+  id             String      @id @default(cuid())
+  userId         String?     @map("user_id")
+  role           String?
+  action         String
+  targetResource String      @map("target_resource")
+  ipAddress      String?     @map("ip_address") @db.VarChar(64)
+  status         AuditStatus @default(SUCCESS)
+  details        String?     @db.Text
+  createdAt      DateTime    @default(now()) @map("created_at")
+
+  user User? @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([action, createdAt])
+  @@index([status, createdAt])
+  @@index([userId])
+  @@map("audit_logs")
 }
