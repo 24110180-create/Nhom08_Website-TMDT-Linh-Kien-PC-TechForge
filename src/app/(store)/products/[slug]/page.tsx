@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 import { ProductImage } from "@/components/shared/product-image";
 import { AddToCartButton } from "@/components/store/add-to-cart-button";
+import { BuyNowButton } from "@/components/store/buy-now-button";
 import { ProductCard } from "@/components/store/product-card";
 import { ProductReviews } from "@/components/store/product-reviews";
 import { getProductDetailBySlug } from "@/lib/catalog";
@@ -310,20 +311,26 @@ async function ProductDetailContent({ params }: { params: Promise<{ slug: string
 
           <p className="mt-4 text-sm leading-relaxed text-[#475569]">{product.description}</p>
 
-          {/* CTAs */}
-          <div className="mt-6 flex flex-wrap gap-3">
-            <Link
-              href={`/build-pc?add=${product.slug}`}
-              className="inline-flex flex-1 items-center justify-center gap-2 rounded-lg bg-[#E11D48] px-5 py-3 text-sm font-bold text-white shadow-sm transition-all hover:bg-[#BE123C] active:scale-95 sm:flex-none"
-            >
-              <Wrench className="h-4 w-4" />
-              Đưa vào Build PC
-            </Link>
-            <AddToCartButton
+          {/* CTAs — GearVN style: MUA NGAY rõ ràng + Thêm giỏ hàng + Build PC */}
+          <div className="mt-6 flex flex-wrap items-stretch gap-2.5">
+            <BuyNowButton
               productId={product.id}
               productName={product.name}
               disabled={product.stock <= 0}
             />
+            <AddToCartButton
+              productId={product.id}
+              productName={product.name}
+              disabled={product.stock <= 0}
+              className="inline-flex items-center justify-center gap-2 rounded-xl border-2 border-slate-900 bg-white px-4 py-3 text-xs font-bold text-slate-900 transition-all hover:bg-slate-900 hover:text-white disabled:opacity-45 active:scale-95"
+            />
+            <Link
+              href={`/build-pc?add=${product.slug}`}
+              className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs font-bold text-[#E11D48] transition-all hover:bg-rose-100 active:scale-95"
+            >
+              <Wrench className="h-4 w-4" />
+              Build PC
+            </Link>
           </div>
 
           {/* Guarantees */}

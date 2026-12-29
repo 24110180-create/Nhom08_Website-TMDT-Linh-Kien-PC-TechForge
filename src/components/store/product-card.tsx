@@ -1,6 +1,7 @@
 import Link from "next/link";
-import { Flame, Star, Wrench } from "lucide-react";
+import { Flame, Star, Truck } from "lucide-react";
 import { ProductImage } from "@/components/shared/product-image";
+import { ProductCardActions } from "@/components/store/product-card-actions";
 import type { PublicProductDTO } from "@/lib/catalog";
 import { extractSpecHighlights } from "@/lib/compatibility";
 import { formatVnd } from "@/lib/security";
@@ -44,62 +45,61 @@ export function ProductCard({
           className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
         />
 
-        {/* Badges top-left */}
-        <div className="absolute top-2.5 left-2.5 flex flex-wrap gap-1.5">
+        {/* Discount badge top-left (GearVN style) */}
+        <div className="absolute top-2 left-2 flex flex-wrap gap-1">
           {discountPct > 0 && (
-            <span className="rounded-md bg-[#E11D48] px-2 py-0.5 font-mono text-[11px] font-bold text-white shadow-xs">
-              -{discountPct}%
+            <span className="rounded-md bg-[#E11D48] px-2 py-0.5 font-mono text-[10px] font-bold text-white shadow-xs">
+              Giảm {discountPct}%
             </span>
           )}
           {product.flashSale && (
-            <span className="inline-flex items-center gap-0.5 rounded-md bg-amber-500 px-2 py-0.5 font-mono text-[10px] font-bold text-slate-950 shadow-xs">
-              <Flame className="h-3 w-3" />
+            <span className="inline-flex items-center gap-0.5 rounded-md bg-amber-400 px-1.5 py-0.5 font-mono text-[10px] font-bold text-slate-950 shadow-xs">
+              <Flame className="h-2.5 w-2.5" />
               FLASH
             </span>
           )}
         </div>
 
-        {/* Stock pill bottom-right */}
-        <span
-          className={`absolute right-2.5 bottom-2.5 rounded-full px-2 py-0.5 text-[10px] font-semibold backdrop-blur-sm ${!inStock
-            ? "bg-slate-900/80 text-slate-200"
-            : lowStock
-              ? "bg-amber-100/95 text-amber-900 ring-1 ring-amber-300/60"
-              : "bg-emerald-50/95 text-emerald-800 ring-1 ring-emerald-200/80"
-            }`}
-        >
-          {!inStock ? "Tạm hết hàng" : lowStock ? `Còn ${product.stock} SP` : "Còn hàng"}
-        </span>
+        {/* Express delivery / Stock pill bottom-left */}
+        {inStock ? (
+          <span className="absolute bottom-2 left-2 inline-flex items-center gap-1 rounded-full bg-rose-600/95 px-2 py-0.5 text-[9px] font-extrabold uppercase tracking-wide text-white shadow-xs">
+            <Truck className="h-2.5 w-2.5" />
+            {lowStock ? `Còn ${product.stock}` : "Sẵn hàng"}
+          </span>
+        ) : (
+          <span className="absolute bottom-2 left-2 rounded-full bg-slate-900/85 px-2 py-0.5 text-[9px] font-bold text-slate-100">
+            Tạm hết
+          </span>
+        )}
       </Link>
 
       {/* Body */}
-      <div className="flex flex-1 flex-col p-2.5 sm:p-3.5">
-        <div className="flex items-center justify-between gap-2 text-[11px] text-[#475569]">
-          <span className="truncate font-mono font-semibold uppercase tracking-wide text-slate-600">
+      <div className="flex flex-1 flex-col p-2.5 sm:p-3">
+        <div className="flex items-center justify-between gap-1 text-[10px] text-[#475569]">
+          <span className="truncate font-mono font-bold uppercase tracking-wide text-slate-600">
             {product.brand}
           </span>
           {product.reviewCount > 0 && (
-            <span className="inline-flex shrink-0 items-center gap-1 font-mono text-[11px] font-semibold text-amber-600">
+            <span className="inline-flex shrink-0 items-center gap-0.5 font-mono text-[10px] font-semibold text-amber-600">
               <Star className="h-3 w-3 fill-amber-400 text-amber-400" />
               {product.ratingAvg.toFixed(1)}
-              <span className="text-[#475569]">({product.reviewCount})</span>
             </span>
           )}
         </div>
 
-        <Link href={`/products/${product.slug}`} className="mt-1 block sm:mt-1.5">
-          <h3 className="line-clamp-2 min-h-[2.25rem] text-xs font-bold leading-snug text-[#0F172A] transition-colors group-hover:text-[#E11D48] sm:min-h-[2.5rem] sm:text-sm">
+        <Link href={`/products/${product.slug}`} className="mt-1 block">
+          <h3 className="line-clamp-2 min-h-[2.25rem] text-xs font-bold leading-snug text-[#0F172A] transition-colors group-hover:text-[#E11D48] sm:min-h-[2.5rem] sm:text-[13px]">
             {product.name}
           </h3>
         </Link>
 
-        {/* 3–4 Spec Highlights từ JSON specs */}
+        {/* 3–4 Spec Highlights (GearVN gray box) */}
         {specChips.length > 0 && (
-          <div className="mt-2.5 flex flex-wrap gap-1.5">
+          <div className="mt-2 flex flex-wrap gap-1 rounded-lg bg-[#F1F5F9] p-1.5">
             {specChips.map((chip) => (
               <span
                 key={chip}
-                className="rounded-md border border-slate-200/80 bg-[#F8FAFC] px-1.5 py-0.5 font-mono text-[10px] font-medium text-[#475569]"
+                className="rounded bg-white/80 px-1.5 py-0.5 font-mono text-[9px] font-medium text-[#334155] sm:text-[10px]"
               >
                 {chip}
               </span>
@@ -109,7 +109,7 @@ export function ProductCard({
 
         {/* Flash Sale Progress */}
         {showFlashProgress && (
-          <div className="mt-3 space-y-1">
+          <div className="mt-2 space-y-1">
             <div className="h-2 w-full overflow-hidden rounded-full bg-rose-100">
               <div
                 className="h-full rounded-full bg-gradient-to-r from-[#E11D48] to-amber-500 transition-all duration-500"
@@ -123,34 +123,30 @@ export function ProductCard({
           </div>
         )}
 
-        {/* Price + Actions */}
-        <div className="mt-auto pt-2.5 sm:pt-3">
-          <div className="flex flex-wrap items-baseline gap-x-1.5 gap-y-0.5">
-            <span className="font-mono text-sm font-extrabold tabular-nums text-[#E11D48] sm:text-base">
-              {formatVnd(effectivePrice)}
-            </span>
-            {product.originalPrice > effectivePrice && (
+        {/* Price + Direct Buy Now / Add / Build PC */}
+        <div className="mt-auto pt-2.5">
+          {product.originalPrice > effectivePrice && (
+            <div className="flex items-center gap-1.5">
               <span className="font-mono text-[10px] tabular-nums text-slate-400 line-through sm:text-[11px]">
                 {formatVnd(product.originalPrice)}
               </span>
-            )}
-          </div>
+              {discountPct > 0 && (
+                <span className="rounded border border-rose-200 bg-rose-50 px-1 font-mono text-[9px] font-bold text-[#E11D48]">
+                  -{discountPct}%
+                </span>
+              )}
+            </div>
+          )}
+          <p className="font-mono text-sm font-extrabold tabular-nums text-[#E11D48] sm:text-base">
+            {formatVnd(effectivePrice)}
+          </p>
 
-          <div className="mt-2.5 flex items-center gap-1.5 sm:mt-3 sm:gap-2">
-            <Link
-              href={`/products/${product.slug}`}
-              className="flex-1 rounded-lg bg-slate-900 px-2 py-1.5 text-center text-[11px] font-bold text-white transition-all hover:bg-[#E11D48] active:scale-95 sm:px-3 sm:py-2 sm:text-xs"
-            >
-              Chi tiết
-            </Link>
-            <Link
-              href={`/build-pc?add=${product.slug}`}
-              title="Đưa vào cấu hình Build PC"
-              className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] text-[#0F172A] transition-all hover:border-rose-500/60 hover:bg-rose-50 hover:text-[#E11D48] active:scale-95"
-            >
-              <Wrench className="h-3.5 w-3.5" />
-            </Link>
-          </div>
+          <ProductCardActions
+            productId={product.id}
+            productName={product.name}
+            productSlug={product.slug}
+            outOfStock={!inStock}
+          />
         </div>
       </div>
     </article>

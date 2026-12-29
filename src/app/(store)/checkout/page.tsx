@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
 import { CheckoutClient } from "@/components/checkout/checkout-client";
+import { CheckoutStepper } from "@/components/checkout/checkout-stepper";
 
 export const metadata: Metadata = {
   title: "Thanh toán — Leaflet Map, VNPay, VietQR & Trả góp",
@@ -29,6 +30,7 @@ export default function CheckoutPage({
 }) {
   return (
     <div className="mx-auto max-w-7xl space-y-5 px-4 py-6 sm:px-6">
+      <CheckoutStepper active={3} />
       <h1 className="text-2xl font-extrabold tracking-tight text-[#0F172A]">
         Thanh toán &amp; Vận chuyển
       </h1>

@@ -628,6 +628,14 @@ export function Navbar() {
                 Giỏ hàng
               </Link>
               <Link
+                href="/checkout"
+                onClick={() => setDrawerOpen(false)}
+                className="flex items-center gap-2 rounded-lg border border-rose-500/40 bg-rose-500/15 px-3 py-2 text-sm font-bold text-rose-200 hover:bg-rose-500/25"
+              >
+                <Zap className="h-4 w-4 text-rose-300" />
+                Thanh toán ngay
+              </Link>
+              <Link
                 href="/verify-document"
                 onClick={() => setDrawerOpen(false)}
                 className="flex items-center gap-2 rounded-lg px-3 py-2 text-sm text-slate-200 hover:bg-white/10"

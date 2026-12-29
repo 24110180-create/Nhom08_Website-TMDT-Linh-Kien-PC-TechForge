@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { CartClient } from "@/components/checkout/cart-client";
+import { CheckoutStepper } from "@/components/checkout/checkout-stepper";
 
 export const metadata: Metadata = {
   title: "Giỏ hàng & Mã giảm giá",
@@ -9,6 +10,7 @@ export const metadata: Metadata = {
 export default function CartPage() {
   return (
     <div className="mx-auto max-w-7xl space-y-5 px-4 py-6 sm:px-6">
+      <CheckoutStepper active={1} />
       <h1 className="text-2xl font-extrabold tracking-tight text-[#0F172A]">
         Giỏ hàng của bạn
       </h1>

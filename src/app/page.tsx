@@ -22,14 +22,15 @@ import {
   Zap,
 } from "lucide-react";
 import type { CategoryCode } from "@/generated/prisma/client";
+import { CategoryProductRow } from "@/components/home/category-product-row";
 import { FlashSaleSection } from "@/components/home/flash-sale-section";
 import { ProductImage } from "@/components/shared/product-image";
-import { ProductCard } from "@/components/store/product-card";
 import {
   getActiveCampaigns,
   getActiveFlashSale,
   getCategoriesWithCounts,
   queryProducts,
+  type PublicProductDTO,
 } from "@/lib/catalog";
 import { CATEGORY_META } from "@/lib/specs-display";
 
@@ -77,44 +78,46 @@ function CatIcon({ code }: { code: CategoryCode }) {
 
 async function HomeDynamicSections() {
   await connection();
-  const [categories, flashSale, coreResult, monitorResult, keyboardResult, mouseResult, campaigns] =
-    await Promise.all([
-      getCategoriesWithCounts(),
-      getActiveFlashSale(),
-      queryProducts({ sort: "rating", limit: 8 }),
-      queryProducts({ category: "MONITOR", sort: "rating", limit: 2 }),
-      queryProducts({ category: "KEYBOARD", sort: "rating", limit: 1 }),
-      queryProducts({ category: "MOUSE", sort: "rating", limit: 1 }),
-      getActiveCampaigns(),
-    ]);
+  const [categories, flashSale, page1, page2, campaigns] = await Promise.all([
+    getCategoriesWithCounts(),
+    getActiveFlashSale(),
+    queryProducts({ sort: "featured", limit: 48, page: 1 }),
+    queryProducts({ sort: "featured", limit: 48, page: 2 }),
+    getActiveCampaigns(),
+  ]);
 
-  const peripherals = [
-    ...monitorResult.items,
-    ...keyboardResult.items,
-    ...mouseResult.items,
-  ].slice(0, 4);
+  const allProducts: PublicProductDTO[] = [
+    ...page1.items,
+    ...(page1.pagination.totalPages > 1 ? page2.items : []),
+  ];
 
-  const coreFeatured = coreResult.items.filter((p) => p.category.groupType === "CORE_PC").slice(0, 8);
+  // Gom toàn bộ 75+ linh kiện vào đúng 11 danh mục trượt ngang (không ẩn sản phẩm nào!)
+  const groupedByCategory = new Map<CategoryCode, PublicProductDTO[]>();
+  for (const p of allProducts) {
+    const list = groupedByCategory.get(p.category.code) ?? [];
+    list.push(p);
+    groupedByCategory.set(p.category.code, list);
+  }
 
   return (
-    <div className="space-y-10">
-      {/* 11 Danh mục strip */}
-      <section aria-labelledby="categories-heading" className="space-y-4">
+    <div className="space-y-6 sm:space-y-8">
+      {/* 11 Danh mục strip — bấm cuộn thẳng tới đúng hàng trượt danh mục đó */}
+      <section aria-labelledby="categories-heading" className="space-y-3">
         <div className="flex items-center justify-between">
-          <h2 id="categories-heading" className="text-lg font-extrabold tracking-tight text-[#0F172A]">
-            Danh mục linh kiện &amp; thiết bị
+          <h2 id="categories-heading" className="text-base font-extrabold tracking-tight text-[#0F172A] sm:text-lg">
+            Danh mục linh kiện &amp; thiết bị ({allProducts.length} sản phẩm)
           </h2>
           <Link href="/products" className="inline-flex items-center gap-1 text-xs font-bold text-[#E11D48] hover:underline">
             Xem tất cả
             <ArrowRight className="h-3.5 w-3.5" />
           </Link>
         </div>
-        <div className="grid grid-cols-3 gap-3 sm:grid-cols-4 md:grid-cols-6 xl:grid-cols-11">
+        <div className="grid grid-cols-4 gap-2 sm:grid-cols-6 sm:gap-3 xl:grid-cols-11">
           {categories.map((cat) => (
-            <Link
+            <a
               key={cat.id}
-              href={`/products?category=${cat.code}`}
-              className="group overflow-hidden rounded-xl border border-[#E2E8F0] bg-white p-2 text-center transition-all hover:border-rose-500/60 hover:shadow-lg hover:shadow-rose-500/10"
+              href={`#cat-${cat.code.toLowerCase()}`}
+              className="group overflow-hidden rounded-xl border border-[#E2E8F0] bg-white p-1.5 text-center transition-all hover:border-rose-500/60 hover:shadow-lg hover:shadow-rose-500/10 sm:p-2"
             >
               <div className="aspect-square overflow-hidden rounded-lg bg-[#F8FAFC]">
                 <ProductImage
@@ -124,11 +127,11 @@ async function HomeDynamicSections() {
                   className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
                 />
               </div>
-              <p className="mt-2 truncate text-[11px] font-bold text-[#0F172A]">
+              <p className="mt-1.5 truncate text-[10px] font-bold text-[#0F172A] sm:text-[11px]">
                 {CATEGORY_META[cat.code].shortLabel}
               </p>
-              <p className="font-mono text-[10px] text-[#475569]">{cat.productCount} SP</p>
-            </Link>
+              <p className="font-mono text-[9px] text-[#475569] sm:text-[10px]">{cat.productCount} SP</p>
+            </a>
           ))}
         </div>
       </section>
@@ -136,41 +139,31 @@ async function HomeDynamicSections() {
       {/* Flash Sale Countdown */}
       {flashSale && <FlashSaleSection flashSale={flashSale} />}
 
-      {/* Linh kiện cốt lõi nổi bật */}
-      <section aria-labelledby="featured-core-heading" className="space-y-4">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <h2 id="featured-core-heading" className="text-lg font-extrabold tracking-tight text-[#0F172A] sm:text-xl">
-              Linh kiện PC cốt lõi bán chạy
-            </h2>
-            <p className="text-xs text-[#475569]">
-              Hỗ trợ lọc đa tiêu chí theo Socket, chuẩn RAM, Form Factor &amp; Công suất nguồn PSU
-            </p>
-          </div>
-          <Link
-            href="/products"
-            className="inline-flex items-center gap-1 rounded-lg border border-[#E2E8F0] bg-white px-3 py-1.5 text-xs font-bold text-[#0F172A] transition-all hover:border-rose-500/60 hover:text-[#E11D48]"
-          >
-            Xem kho 75+ linh kiện
-            <ArrowRight className="h-3.5 w-3.5" />
-          </Link>
-        </div>
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {coreFeatured.map((product) => (
-            <ProductCard key={product.id} product={product} />
-          ))}
-        </div>
-      </section>
+      {/* HIỂN THỊ TOÀN BỘ 11 DANH MỤC DẠNG HÀNG TRƯỢT NGANG (Hoàng Hà PC / GearVN style) */}
+      <div className="space-y-5 sm:space-y-6">
+        {categories.map((cat) => {
+          const catProducts = groupedByCategory.get(cat.code) ?? [];
+          return (
+            <CategoryProductRow
+              key={cat.id}
+              id={`cat-${cat.code.toLowerCase()}`}
+              categoryCode={cat.code}
+              title={CATEGORY_META[cat.code].label}
+              products={catProducts}
+            />
+          );
+        })}
+      </div>
 
       {/* Bento Grid Preset Builds & Campaign UTM */}
       {campaigns.length > 0 && (
         <section aria-labelledby="campaigns-heading" className="space-y-4">
           <div className="flex items-center justify-between">
             <h2 id="campaigns-heading" className="text-lg font-extrabold tracking-tight text-[#0F172A]">
-              Chiến dịch &amp; Gói cấu hình nổi bật
+              Chuyên trang Khuyến mãi &amp; Chiến dịch UTM
             </h2>
             <span className="font-mono text-[11px] font-semibold text-[#475569]">
-              Hỗ trợ theo dõi UTM Attribution
+              Theo dõi UTM Attribution
             </span>
           </div>
           <div className="grid gap-4 md:grid-cols-3">
@@ -199,33 +192,6 @@ async function HomeDynamicSections() {
                   </div>
                 </div>
               </Link>
-            ))}
-          </div>
-        </section>
-      )}
-
-      {/* Thiết bị ngoại vi (MONITOR / KEYBOARD / MOUSE) */}
-      {peripherals.length > 0 && (
-        <section aria-labelledby="peripherals-heading" className="space-y-4">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <h2 id="peripherals-heading" className="text-lg font-extrabold tracking-tight text-[#0F172A] sm:text-xl">
-                Thiết bị ngoại vi hoàn thiện góc máy
-              </h2>
-              <p className="text-xs text-[#475569]">
-                Màn hình IPS 144Hz–240Hz, bàn phím cơ &amp; chuột gaming siêu nhẹ mua kèm Build PC
-              </p>
-            </div>
-            <Link
-              href="/products?category=MONITOR"
-              className="text-xs font-bold text-[#E11D48] hover:underline"
-            >
-              Xem ngoại vi →
-            </Link>
-          </div>
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {peripherals.map((product) => (
-              <ProductCard key={product.id} product={product} />
             ))}
           </div>
         </section>
