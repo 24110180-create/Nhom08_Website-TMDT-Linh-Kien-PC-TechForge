@@ -840,7 +840,7 @@ export function AdminShell({
                             isDark ? "text-slate-400" : "text-slate-500"
                           }`}
                         >
-                          Đổi màu nút chính, tab đang chọn &amp; viền kính
+                          Light Mode dùng Slate sạch; Dark Mode bật sắc nhấn dịu
                         </p>
                       </div>
                       <div className="space-y-0.5">
@@ -884,7 +884,7 @@ export function AdminShell({
                               key={opt.k}
                               type="button"
                               onClick={() => setPalette(opt.k)}
-                              className={`flex w-full items-center gap-2.5 rounded-xl px-2.5 py-2 text-left transition-colors ${
+                              className={`flex w-full items-center gap-2.5 rounded-xl px-2.5 py-2 text-left transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-ring)] ${
                                 selected
                                   ? "bg-[var(--accent-soft)] ring-1 ring-[var(--accent-ring)]"
                                   : isDark

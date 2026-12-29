@@ -636,12 +636,18 @@ html.dark .leaflet-control-attribution a {
 }
 
 /* ============================================================================
-   ADMIN / STAFF GLASSY V5 CANVAS + SPECULAR GRADIENT RIM (calm adaptive aura)
+   ADMIN / STAFF GLASSY V5 CANVAS + SPECULAR GRADIENT RIM
+   - Light Mode (Cách 1): Tông Slate Obsidian trung tính (#0f172a), nền kính
+     #f1f5f9 trong veo (không ám xanh/hồng), ăn ý logo đỏ & badge trạng thái.
+   - Dark Mode: Giữ trọn bảng màu nhấn dịu mắt (Rose / Teal / Indigo / Slate).
    ============================================================================ */
 .admin-glass-canvas {
-  background:
-    radial-gradient(680px circle at 6% 4%, var(--accent-aura), transparent 60%),
-    #f1f5f9;
+  --accent: #0f172a;
+  --accent-ink: #334155;
+  --accent-soft: rgba(15, 23, 42, 0.06);
+  --accent-ring: rgba(15, 23, 42, 0.18);
+  --accent-aura: transparent;
+  background: #f1f5f9;
 }
 
 html.dark .admin-glass-canvas {
@@ -650,7 +656,43 @@ html.dark .admin-glass-canvas {
     #0b0f17;
 }
 
-/* Đồng bộ bảng màu nhấn thực tế trên toàn khu vực Admin / Staff (cả Light & Dark) */
+html.dark[data-theme-mode="rose"] .admin-glass-canvas {
+  --accent: #e11d48;
+  --accent-ink: #be123c;
+  --accent-soft: rgba(225, 29, 72, 0.14);
+  --accent-ring: rgba(225, 29, 72, 0.36);
+  --accent-text: #f59aa8;
+  --accent-aura: rgba(225, 29, 72, 0.09);
+}
+
+html.dark[data-theme-mode="emerald"] .admin-glass-canvas {
+  --accent: #059669;
+  --accent-ink: #047857;
+  --accent-soft: rgba(16, 185, 129, 0.14);
+  --accent-ring: rgba(16, 185, 129, 0.38);
+  --accent-text: #6ee7b7;
+  --accent-aura: rgba(16, 185, 129, 0.09);
+}
+
+html.dark[data-theme-mode="indigo"] .admin-glass-canvas {
+  --accent: #4f46e5;
+  --accent-ink: #4338ca;
+  --accent-soft: rgba(99, 102, 241, 0.14);
+  --accent-ring: rgba(99, 102, 241, 0.38);
+  --accent-text: #a5b4fc;
+  --accent-aura: rgba(99, 102, 241, 0.1);
+}
+
+html.dark[data-theme-mode="neutral"] .admin-glass-canvas {
+  --accent: #475569;
+  --accent-ink: #334155;
+  --accent-soft: rgba(100, 116, 139, 0.14);
+  --accent-ring: rgba(203, 213, 225, 0.28);
+  --accent-text: #cbd5e1;
+  --accent-aura: rgba(100, 116, 139, 0.05);
+}
+
+/* Đồng bộ bảng màu nhấn thực tế trên toàn khu vực Admin / Staff (Light: Slate, Dark: Palette) */
 .admin-glass-canvas .bg-\[\#E11D48\],
 .admin-glass-canvas .bg-\[\#e11d48\],
 html.dark .admin-glass-canvas .bg-\[\#E11D48\],
@@ -660,9 +702,14 @@ html.dark .admin-glass-canvas .bg-\[\#e11d48\] {
 }
 
 .admin-glass-canvas .bg-\[\#E11D48\]:hover,
-.admin-glass-canvas .hover\:bg-\[\#BE123C\]:hover,
+.admin-glass-canvas .hover\:bg-\[\#BE123C\]:hover {
+  background-color: #1e293b !important;
+  filter: none;
+}
+
 html.dark .admin-glass-canvas .bg-\[\#E11D48\]:hover,
 html.dark .admin-glass-canvas .hover\:bg-\[\#BE123C\]:hover {
+  background-color: var(--accent) !important;
   filter: brightness(0.9);
 }
 
@@ -758,8 +805,8 @@ html.dark .admin-glass-canvas img.object-cover {
 .glass-sidebar-light::before {
   background: linear-gradient(145deg,
       rgba(255, 255, 255, 0.95) 0%,
-      rgba(15, 23, 42, 0.1) 55%,
-      var(--accent-ring) 100%);
+      rgba(15, 23, 42, 0.08) 55%,
+      rgba(15, 23, 42, 0.14) 100%);
 }
 
 .glass-topbar-dark {
@@ -790,8 +837,8 @@ html.dark .admin-glass-canvas img.object-cover {
 .glass-topbar-light::before {
   background: linear-gradient(120deg,
       rgba(255, 255, 255, 0.94) 0%,
-      rgba(15, 23, 42, 0.08) 60%,
-      var(--accent-ring) 100%);
+      rgba(15, 23, 42, 0.07) 60%,
+      rgba(15, 23, 42, 0.12) 100%);
 }
 
 @theme inline {
