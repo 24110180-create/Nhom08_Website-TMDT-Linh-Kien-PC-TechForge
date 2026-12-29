@@ -2,10 +2,10 @@ import { Ratelimit } from "@upstash/ratelimit";
 import { Redis } from "@upstash/redis";
 
 export interface RateLimitResult {
-  success: boolean;
+  allowed: boolean;
   limit: number;
   remaining: number;
-  reset: number;
+  resetAtMs: number;
   backend: "upstash" | "memory";
 }
 
@@ -67,10 +67,10 @@ function checkMemoryRateLimit(
     const oldest = bucket.timestamps[0] ?? now;
     memoryBuckets.set(key, bucket);
     return {
-      success: false,
+      allowed: false,
       limit,
       remaining: 0,
-      reset: oldest + windowMs,
+      resetAtMs: oldest + windowMs,
       backend: "memory",
     };
   }
@@ -78,42 +78,38 @@ function checkMemoryRateLimit(
   bucket.timestamps.push(now);
   memoryBuckets.set(key, bucket);
   return {
-    success: true,
+    allowed: true,
     limit,
     remaining: Math.max(0, limit - bucket.timestamps.length),
-    reset: now + windowMs,
+    resetAtMs: now + windowMs,
     backend: "memory",
   };
 }
 
 /**
- * Checks rate limit using Upstash Redis if configured, falling back to an in-memory sliding window.
+ * Giới hạn tần suất request (sliding window): dùng Upstash Redis nếu cấu hình,
+ * tự động fallback sang bộ nhớ tiến trình khi chạy local dev.
  */
 export async function checkRateLimit(
-  identifier: string,
-  options: { limit?: number; windowSeconds?: number } = {},
+  key: string,
+  limit = 30,
+  windowSeconds = 60,
 ): Promise<RateLimitResult> {
-  const limit = options.limit ?? 30;
-  const windowSeconds = options.windowSeconds ?? 60;
-
   const upstash = getUpstashLimiter(limit, windowSeconds);
   if (upstash) {
     try {
-      const res = await upstash.limit(identifier);
+      const res = await upstash.limit(key);
       return {
-        success: res.success,
+        allowed: res.success,
         limit: res.limit,
         remaining: res.remaining,
-        reset: res.reset,
+        resetAtMs: res.reset,
         backend: "upstash",
       };
     } catch (error) {
-      console.warn(
-        "[RateLimit] Upstash failed, falling back to in-memory:",
-        error,
-      );
+      console.warn("[RateLimit] Upstash lỗi, chuyển về memory fallback:", error);
     }
   }
 
-  return checkMemoryRateLimit(identifier, limit, windowSeconds);
+  return checkMemoryRateLimit(key, limit, windowSeconds);
 }

@@ -1,18 +1,8 @@
 import { apiSuccess } from "@/lib/api-response";
-import { AUTH_COOKIE_NAME } from "@/lib/auth";
-import { enforceCsrfOrigin } from "@/lib/security";
+import { clearAuthCookie } from "@/lib/auth";
 
-export async function POST(request: Request) {
-  const csrfError = await enforceCsrfOrigin(request);
-  if (csrfError) return csrfError;
-
+export async function POST() {
   const response = apiSuccess({ loggedOut: true });
-  response.cookies.set(AUTH_COOKIE_NAME, "", {
-    httpOnly: true,
-    sameSite: "strict",
-    secure: process.env.NODE_ENV === "production",
-    path: "/",
-    maxAge: 0,
-  });
+  clearAuthCookie(response);
   return response;
 }

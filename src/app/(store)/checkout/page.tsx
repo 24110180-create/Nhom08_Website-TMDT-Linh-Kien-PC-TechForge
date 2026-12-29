@@ -1,50 +1,20 @@
-import { Suspense } from "react";
-import type { Metadata } from "next";
-import { CheckoutClient } from "@/components/checkout/checkout-client";
+import Link from "next/link";
 
-export const metadata: Metadata = {
-  title: "Thanh toán & Giao hàng",
-  description:
-    "Thanh toán đơn hàng TechForge PC qua VNPay Sandbox, COD hoặc Trả góp kèm bản đồ tính phí giao hàng OpenStreetMap.",
-};
-
-async function CheckoutLoader({
-  searchParams,
-}: {
-  searchParams: Promise<{ paymentStatus?: string; orderCode?: string }>;
-}) {
-  const sp = await searchParams;
+export default function CheckoutPage() {
   return (
-    <CheckoutClient
-      initialPaymentStatus={sp.paymentStatus}
-      initialOrderCode={sp.orderCode}
-    />
-  );
-}
-
-export default function CheckoutPage({
-  searchParams,
-}: {
-  searchParams: Promise<{ paymentStatus?: string; orderCode?: string }>;
-}) {
-  return (
-    <div className="mx-auto max-w-7xl space-y-6 px-4 py-8 sm:px-6">
-      <div>
-        <h1 className="text-2xl font-bold tracking-tight text-slate-50 sm:text-3xl">
-          Thanh toán &amp; Vận chuyển TechForge PC
+    <div className="mx-auto max-w-5xl px-4 py-10 sm:px-6">
+      <div className="rounded-xl border border-[#E2E8F0] bg-white p-8">
+        <span className="rounded-md bg-rose-50 px-2.5 py-1 font-mono text-[11px] font-bold text-[#E11D48]">
+          BƯỚC 4
+        </span>
+        <h1 className="mt-3 text-2xl font-extrabold text-[#0F172A]">
+          Thanh toán — Leaflet Map, VNPay Sandbox, VietQR &amp; Trả góp
         </h1>
-        <p className="mt-1 text-sm text-slate-400">
-          Chọn điểm giao hàng trên bản đồ Leaflet/OSM và phương thức thanh toán VNPay Sandbox, COD hoặc Trả góp.
-        </p>
+        <p className="mt-2 text-sm text-[#475569]">Hoàn thiện đầy đủ ở Bước 4.</p>
+        <Link href="/cart" className="mt-5 inline-block text-xs font-bold text-[#E11D48] hover:underline">
+          ← Quay lại Giỏ hàng
+        </Link>
       </div>
-
-      <Suspense
-        fallback={
-          <div className="h-[460px] animate-pulse rounded-2xl border border-slate-800 bg-slate-900/50" />
-        }
-      >
-        <CheckoutLoader searchParams={searchParams} />
-      </Suspense>
     </div>
   );
 }

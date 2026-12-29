@@ -1,17 +1,15 @@
-import { apiSuccess } from "@/lib/api-response";
-import { getAuthUser } from "@/lib/auth";
+import type { NextRequest } from "next/server";
+import { apiServerError, apiSuccess, apiUnauthorized } from "@/lib/api-response";
+import { getSessionUser } from "@/lib/auth";
 
-export async function GET(request: Request) {
-  const user = getAuthUser(request);
-  if (!user) {
-    return apiSuccess({ user: null });
+export async function GET(request: NextRequest) {
+  try {
+    const user = await getSessionUser(request);
+    if (!user) {
+      return apiUnauthorized("Bạn chưa đăng nhập.");
+    }
+    return apiSuccess({ user });
+  } catch {
+    return apiServerError("Không thể kiểm tra phiên đăng nhập.");
   }
-  return apiSuccess({
-    user: {
-      id: user.sub,
-      email: user.email,
-      fullName: user.fullName,
-      role: user.role,
-    },
-  });
 }

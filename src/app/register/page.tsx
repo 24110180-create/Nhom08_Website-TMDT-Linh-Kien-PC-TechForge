@@ -1,28 +1,22 @@
 "use client";
 
-import React, { useState } from "react";
+import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Lock, Mail, Phone, User, UserPlus } from "lucide-react";
-import { toast } from "sonner";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { useAuth } from "@/components/providers/app-providers";
+import { UserPlus } from "lucide-react";
 
 export default function RegisterPage() {
   const router = useRouter();
-  const { refreshUser } = useAuth();
-
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
+    setError(null);
     setLoading(true);
     try {
       const res = await fetch("/api/auth/register", {
@@ -31,117 +25,98 @@ export default function RegisterPage() {
         body: JSON.stringify({ fullName, email, phone, password }),
       });
       const json = (await res.json()) as { success: boolean; error?: string };
-      if (!json.success) {
-        toast.error(json.error || "Đăng ký thất bại.");
+      if (!res.ok || !json.success) {
+        setError(json.error || "Không thể đăng ký.");
+        setLoading(false);
         return;
       }
-      await refreshUser();
-      toast.success("Tạo tài khoản thành công!");
-      router.push("/");
+      router.push("/account");
+      router.refresh();
     } catch {
-      toast.error("Lỗi kết nối máy chủ.");
-    } finally {
+      setError("Không kết nối được tới máy chủ.");
       setLoading(false);
     }
-  };
+  }
 
   return (
-    <div className="tech-grid-bg flex min-h-[calc(100vh-140px)] items-center justify-center px-4 py-12">
-      <Card className="w-full max-w-md border-emerald-500/30 bg-slate-900/85 shadow-[0_0_40px_rgba(16,185,129,0.1)]">
-        <CardHeader className="space-y-2 text-center">
-          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl border border-emerald-500/40 bg-emerald-500/10 text-emerald-400">
-            <UserPlus className="h-6 w-6" />
+    <div className="mx-auto max-w-md px-4 py-12 sm:py-16">
+      <div className="rounded-xl border border-[#E2E8F0] bg-white p-6 shadow-sm sm:p-8">
+        <h1 className="text-xl font-extrabold tracking-tight text-[#0F172A]">
+          Tạo tài khoản Khách hàng
+        </h1>
+        <p className="mt-1 text-xs text-[#475569]">
+          Lưu cấu hình Build PC, theo dõi đơn hàng &amp; nhận ưu đãi Voucher.
+        </p>
+
+        <form onSubmit={(e) => void handleSubmit(e)} className="mt-6 space-y-4">
+          <div>
+            <label className="mb-1.5 block text-xs font-semibold text-[#0F172A]">Họ và tên</label>
+            <input
+              type="text"
+              required
+              value={fullName}
+              onChange={(e) => setFullName(e.target.value)}
+              placeholder="Nguyễn Văn A"
+              className="w-full rounded-lg border border-[#E2E8F0] px-3 py-2.5 text-sm outline-none focus:border-[#E11D48] focus:ring-2 focus:ring-rose-500/20"
+            />
           </div>
-          <CardTitle className="text-lg font-bold text-slate-50">
-            Đăng ký — Nhóm08_Website-TMDT-Linh-Kien-PC-TechForge
-          </CardTitle>
-          <p className="text-xs text-slate-400">
-            Lưu trữ cấu hình Build PC, nhận báo giá PDF ký số và theo dõi đơn hàng
-          </p>
-        </CardHeader>
+          <div>
+            <label className="mb-1.5 block text-xs font-semibold text-[#0F172A]">Email</label>
+            <input
+              type="email"
+              required
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              placeholder="you@email.com"
+              className="w-full rounded-lg border border-[#E2E8F0] px-3 py-2.5 text-sm outline-none focus:border-[#E11D48] focus:ring-2 focus:ring-rose-500/20"
+            />
+          </div>
+          <div>
+            <label className="mb-1.5 block text-xs font-semibold text-[#0F172A]">Số điện thoại</label>
+            <input
+              type="tel"
+              value={phone}
+              onChange={(e) => setPhone(e.target.value)}
+              placeholder="0901234567"
+              className="w-full rounded-lg border border-[#E2E8F0] px-3 py-2.5 text-sm outline-none focus:border-[#E11D48] focus:ring-2 focus:ring-rose-500/20"
+            />
+          </div>
+          <div>
+            <label className="mb-1.5 block text-xs font-semibold text-[#0F172A]">Mật khẩu</label>
+            <input
+              type="password"
+              required
+              minLength={6}
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              placeholder="Tối thiểu 6 ký tự"
+              className="w-full rounded-lg border border-[#E2E8F0] px-3 py-2.5 text-sm outline-none focus:border-[#E11D48] focus:ring-2 focus:ring-rose-500/20"
+            />
+          </div>
 
-        <CardContent className="space-y-4">
-          <form onSubmit={handleSubmit} className="space-y-3.5">
-            <div className="space-y-1.5">
-              <Label htmlFor="reg-fullname">Họ và tên</Label>
-              <div className="relative">
-                <User className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
-                <Input
-                  id="reg-fullname"
-                  required
-                  value={fullName}
-                  onChange={(e) => setFullName(e.target.value)}
-                  placeholder="Nguyễn Văn An"
-                  className="border-slate-800 bg-slate-950 pl-9"
-                />
-              </div>
+          {error && (
+            <div className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-medium text-rose-700">
+              {error}
             </div>
+          )}
 
-            <div className="space-y-1.5">
-              <Label htmlFor="reg-email">Email</Label>
-              <div className="relative">
-                <Mail className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
-                <Input
-                  id="reg-email"
-                  type="email"
-                  required
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  placeholder="an.nguyen@gmail.com"
-                  className="border-slate-800 bg-slate-950 pl-9"
-                />
-              </div>
-            </div>
+          <button
+            type="submit"
+            disabled={loading}
+            className="flex w-full items-center justify-center gap-2 rounded-lg bg-[#E11D48] py-2.5 text-sm font-bold text-white transition-all hover:bg-[#BE123C] active:scale-95 disabled:opacity-60"
+          >
+            <UserPlus className="h-4 w-4" />
+            {loading ? "Đang tạo tài khoản..." : "Đăng ký"}
+          </button>
+        </form>
 
-            <div className="space-y-1.5">
-              <Label htmlFor="reg-phone">Số điện thoại</Label>
-              <div className="relative">
-                <Phone className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
-                <Input
-                  id="reg-phone"
-                  value={phone}
-                  onChange={(e) => setPhone(e.target.value)}
-                  placeholder="0901234567"
-                  className="border-slate-800 bg-slate-950 pl-9"
-                />
-              </div>
-            </div>
-
-            <div className="space-y-1.5">
-              <Label htmlFor="reg-password">Mật khẩu</Label>
-              <div className="relative">
-                <Lock className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
-                <Input
-                  id="reg-password"
-                  type="password"
-                  required
-                  minLength={6}
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  placeholder="Tối thiểu 6 ký tự"
-                  className="border-slate-800 bg-slate-950 pl-9"
-                />
-              </div>
-            </div>
-
-            <Button
-              type="submit"
-              disabled={loading}
-              className="w-full gap-2 bg-emerald-500 font-bold text-slate-950 hover:bg-emerald-400"
-            >
-              <UserPlus className="h-4 w-4" />
-              {loading ? "Đang tạo tài khoản..." : "Đăng ký ngay"}
-            </Button>
-          </form>
-
-          <p className="text-center text-xs text-slate-400">
-            Đã có tài khoản?{" "}
-            <Link href="/login" className="font-semibold text-cyan-400 hover:underline">
-              Đăng nhập ngay
-            </Link>
-          </p>
-        </CardContent>
-      </Card>
+        <p className="mt-5 text-center text-xs text-[#475569]">
+          Đã có tài khoản?{" "}
+          <Link href="/login" className="font-bold text-[#E11D48] hover:underline">
+            Đăng nhập
+          </Link>
+        </p>
+      </div>
     </div>
   );
 }

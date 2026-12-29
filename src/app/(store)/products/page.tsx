@@ -1,79 +1,26 @@
-import { Suspense } from "react";
-import type { Metadata } from "next";
-import {
-  ProductsCatalog,
-  type CatalogProductView,
-} from "@/components/store/products-catalog";
-import prisma from "@/lib/prisma";
+import Link from "next/link";
 
-export const metadata: Metadata = {
-  title: "Danh mục Linh kiện PC",
-  description:
-    "Tìm kiếm và lọc 64+ linh kiện PC chính hãng theo danh mục, hãng, khoảng giá, socket CPU và chuẩn RAM DDR4/DDR5.",
-};
-
-async function ProductsCatalogLoader({
-  searchParams,
-}: {
-  searchParams: Promise<{ category?: string; q?: string }>;
-}) {
-  const sp = await searchParams;
-  const rows = await prisma.product.findMany({
-    where: { isActive: true },
-    include: { category: true, spec: true },
-    orderBy: [{ reviewCount: "desc" }, { salePrice: "asc" }],
-  });
-
-  const products: CatalogProductView[] = rows.map((p) => ({
-    id: p.id,
-    sku: p.sku,
-    name: p.name,
-    slug: p.slug,
-    brand: p.brand,
-    description: p.description,
-    imageUrl: p.imageUrl,
-    salePrice: Number(p.salePrice),
-    stockQty: p.stockQty,
-    ratingAvg: p.ratingAvg,
-    reviewCount: p.reviewCount,
-    categoryCode: p.category.code,
-    categoryName: p.category.name,
-    socket: p.spec?.socket ?? null,
-    ramType: p.spec?.ramType ?? null,
-  }));
-
+export default function ProductsPage() {
   return (
-    <ProductsCatalog
-      initialProducts={products}
-      initialCategory={sp.category || "ALL"}
-      initialQuery={sp.q || ""}
-    />
-  );
-}
-
-export default function ProductsPage({
-  searchParams,
-}: {
-  searchParams: Promise<{ category?: string; q?: string }>;
-}) {
-  return (
-    <div className="mx-auto max-w-7xl space-y-6 px-4 py-8 sm:px-6">
-      <div>
-        <h1 className="text-2xl font-bold tracking-tight text-slate-50 sm:text-3xl">
-          Kho Linh kiện PC &amp; Thiết bị Công nghệ
+    <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
+      <div className="rounded-xl border border-[#E2E8F0] bg-white p-8">
+        <span className="rounded-md bg-rose-50 px-2.5 py-1 font-mono text-[11px] font-bold text-[#E11D48]">
+          BƯỚC 2
+        </span>
+        <h1 className="mt-3 text-2xl font-extrabold text-[#0F172A]">
+          Danh mục 11 nhóm Linh kiện PC &amp; Bộ lọc thông số
         </h1>
-        <p className="mt-1 text-sm text-slate-400">
-          Lọc đa tiêu chí theo danh mục, hãng, khoảng giá, Socket và chuẩn RAM
+        <p className="mt-2 text-sm text-[#475569]">
+          Trang Danh mục kèm Mega Menu, bộ lọc đa tiêu chí theo JSON specs và Product Card
+          chuẩn GearVN / Hoàng Hà PC sẽ được triển khai ngay ở Bước 2 sau khi bạn xác nhận Bước 1.
         </p>
+        <Link
+          href="/"
+          className="mt-5 inline-block rounded-lg bg-slate-900 px-4 py-2 text-xs font-bold text-white hover:bg-[#E11D48]"
+        >
+          ← Về Trang chủ
+        </Link>
       </div>
-
-      <Suspense
-        fallback={
-          <div className="h-96 animate-pulse rounded-2xl border border-slate-800 bg-slate-900/50" />
-        }
-      >
-        <ProductsCatalogLoader searchParams={searchParams} />
-      </Suspense>
     </div>
   );
 }

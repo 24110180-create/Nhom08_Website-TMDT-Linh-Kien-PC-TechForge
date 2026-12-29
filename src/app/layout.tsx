@@ -1,55 +1,57 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { JetBrains_Mono, Plus_Jakarta_Sans } from "next/font/google";
 import { Footer } from "@/components/layout/footer";
 import { Navbar } from "@/components/layout/navbar";
-import { RouteTracker } from "@/components/layout/route-tracker";
-import { AppProviders } from "@/components/providers/app-providers";
 import { Toaster } from "@/components/ui/sonner";
-import { TooltipProvider } from "@/components/ui/tooltip";
 import "./globals.css";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
+const plusJakarta = Plus_Jakarta_Sans({
+  variable: "--font-jakarta",
+  subsets: ["latin", "vietnamese"],
+  weight: ["400", "500", "600", "700", "800"],
 });
 
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
+const jetbrainsMono = JetBrains_Mono({
+  variable: "--font-jetbrains",
+  subsets: ["latin", "vietnamese"],
+  weight: ["400", "500", "600", "700"],
 });
 
 export const metadata: Metadata = {
   title: {
-    default: "Nhóm08_Website-TMDT-Linh-Kien-PC-TechForge — TechForge PC",
-    template: "%s | Nhóm08_Website-TMDT-Linh-Kien-PC-TechForge",
+    default: "TechForge PC — Linh kiện PC chính hãng & Build PC tự động",
+    template: "%s | TechForge PC",
   },
   description:
-    "Nhóm08_Website-TMDT-Linh-Kien-PC-TechForge (TechForge PC): Website TMĐT Linh kiện PC tích hợp Build PC tự động, AI Advisor và báo giá PDF ký số RSA/SHA-256.",
+    "Website TMĐT Linh kiện PC & Thiết bị công nghệ tích hợp công cụ Build PC tự động kiểm tra tương thích, báo giá PDF ký số QR và thanh toán VNPay Sandbox.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="vi"
-      className={`dark ${geistSans.variable} ${geistMono.variable} h-full`}
+      className={`${plusJakarta.variable} ${jetbrainsMono.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col bg-slate-950 text-slate-100">
-        <AppProviders>
-          <TooltipProvider>
-            <Suspense
-              fallback={
-                <header className="h-16 border-b border-slate-800/80 bg-slate-950/85" />
-              }
-            >
-              <RouteTracker />
-              <Navbar />
-            </Suspense>
-            <main className="flex-1">{children}</main>
-            <Footer />
-            <Toaster richColors position="top-right" />
-          </TooltipProvider>
-        </AppProviders>
+      <body className="min-h-full flex flex-col bg-[#F8FAFC] text-[#0F172A] selection:bg-rose-500/20 selection:text-rose-900">
+        <a
+          href="#main-content"
+          className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-lg focus:bg-[#E11D48] focus:px-4 focus:py-2 focus:text-xs focus:font-semibold focus:text-white"
+        >
+          Chuyển đến nội dung chính
+        </a>
+        <Suspense
+          fallback={
+            <header className="sticky top-0 z-40 h-16 border-b border-slate-800 bg-slate-900/90 backdrop-blur-md" />
+          }
+        >
+          <Navbar />
+        </Suspense>
+        <main id="main-content" className="flex-1">
+          {children}
+        </main>
+        <Footer />
+        <Toaster richColors position="top-right" />
       </body>
     </html>
   );

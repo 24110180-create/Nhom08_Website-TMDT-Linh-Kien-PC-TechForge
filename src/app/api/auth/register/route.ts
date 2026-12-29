@@ -1,3 +1,4 @@
+import type { NextRequest } from "next/server";
 import { z } from "zod";
 import {
   apiConflict,
@@ -5,42 +6,38 @@ import {
   apiSuccess,
   apiValidationError,
 } from "@/lib/api-response";
-import {
-  AUTH_COOKIE_NAME,
-  hashPassword,
-  signAuthToken,
-} from "@/lib/auth";
+import { recordAuditLog } from "@/lib/audit";
+import { hashPassword, setAuthCookie, signAuthToken } from "@/lib/auth";
 import prisma from "@/lib/prisma";
-import { enforceCsrfOrigin, sanitizeText } from "@/lib/security";
+import { checkRateLimit } from "@/lib/rate-limit";
+import { sanitizeNullableText, sanitizeText, verifySameOrigin } from "@/lib/security";
 
 const registerSchema = z.object({
-  fullName: z.string().min(2, "Họ tên tối thiểu 2 ký tự").max(80),
-  email: z.string().email("Email không hợp lệ"),
-  password: z.string().min(6, "Mật khẩu tối thiểu 6 ký tự").max(100),
-  phone: z.string().min(8).max(20).optional().or(z.literal("")),
+  email: z.string().trim().email("Email không hợp lệ.").max(190),
+  password: z.string().min(6, "Mật khẩu tối thiểu 6 ký tự.").max(100),
+  fullName: z.string().trim().min(2, "Họ tên tối thiểu 2 ký tự.").max(120),
+  phone: z.string().trim().max(20).optional(),
 });
 
-export async function POST(request: Request) {
+export async function POST(request: NextRequest) {
   try {
-    const csrfError = await enforceCsrfOrigin(request);
-    if (csrfError) return csrfError;
+    if (!verifySameOrigin(request)) {
+      return apiValidationError("Origin không hợp lệ.", undefined, 403);
+    }
+
+    const ip = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "127.0.0.1";
+    const rate = await checkRateLimit(`register:${ip}`, 10, 60);
+    if (!rate.allowed) {
+      return apiValidationError("Đăng ký quá nhanh, vui lòng thử lại sau ít phút.", undefined, 429);
+    }
 
     const body = await request.json().catch(() => null);
     const parsed = registerSchema.safeParse(body);
     if (!parsed.success) {
-      return apiValidationError(
-        parsed.error.issues[0]?.message || "Thông tin đăng ký không hợp lệ.",
-      );
+      return apiValidationError("Dữ liệu đăng ký không hợp lệ.", parsed.error.issues, 400);
     }
 
-    const email = parsed.data.email.trim().toLowerCase();
-    const cleanName = sanitizeText(parsed.data.fullName, 80);
-    const cleanPhone = parsed.data.phone ? sanitizeText(parsed.data.phone, 20) : null;
-
-    if (cleanName.length < 2) {
-      return apiValidationError("Họ tên không hợp lệ.");
-    }
-
+    const email = parsed.data.email.toLowerCase();
     const existing = await prisma.user.findUnique({ where: { email } });
     if (existing) {
       return apiConflict("Email này đã được đăng ký.");
@@ -50,11 +47,29 @@ export async function POST(request: Request) {
     const user = await prisma.user.create({
       data: {
         email,
-        fullName: cleanName,
-        phone: cleanPhone,
         passwordHash,
+        fullName: sanitizeText(parsed.data.fullName),
+        phone: sanitizeNullableText(parsed.data.phone),
         role: "CUSTOMER",
       },
+      select: {
+        id: true,
+        email: true,
+        fullName: true,
+        phone: true,
+        role: true,
+        createdAt: true,
+      },
+    });
+
+    await recordAuditLog({
+      userId: user.id,
+      role: user.role,
+      action: "USER_REGISTERED",
+      targetResource: "/api/auth/register",
+      request,
+      status: "SUCCESS",
+      details: `Đăng ký tài khoản mới: ${user.email}`,
     });
 
     const token = signAuthToken({
@@ -63,31 +78,10 @@ export async function POST(request: Request) {
       fullName: user.fullName,
       role: user.role,
     });
-
-    const response = apiSuccess(
-      {
-        user: {
-          id: user.id,
-          email: user.email,
-          fullName: user.fullName,
-          phone: user.phone,
-          role: user.role,
-        },
-      },
-      201,
-    );
-
-    response.cookies.set(AUTH_COOKIE_NAME, token, {
-      httpOnly: true,
-      sameSite: "strict",
-      secure: process.env.NODE_ENV === "production",
-      path: "/",
-      maxAge: 60 * 60 * 24 * 7,
-    });
-
+    const response = apiSuccess({ user }, 201);
+    setAuthCookie(response, token);
     return response;
-  } catch (error) {
-    console.error("[POST /api/auth/register]", error);
-    return apiServerError();
+  } catch {
+    return apiServerError("Không thể đăng ký tài khoản lúc này.");
   }
 }

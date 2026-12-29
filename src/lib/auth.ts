@@ -1,15 +1,15 @@
 import bcrypt from "bcryptjs";
 import jwt, { type SignOptions } from "jsonwebtoken";
-import type { NextResponse } from "next/server";
-import type { Role } from "@/generated/prisma/enums";
-import {
-  apiForbidden,
-  apiUnauthorized,
-  type ApiResponse,
-} from "@/lib/api-response";
-import { recordSecurityLog } from "@/lib/security-log";
+import { cookies } from "next/headers";
+import type { NextRequest, NextResponse } from "next/server";
+import type { Role } from "@/generated/prisma/client";
+import { apiForbidden, apiUnauthorized } from "@/lib/api-response";
+import { recordAuditLog } from "@/lib/audit";
+import prisma from "@/lib/prisma";
 
-export const AUTH_COOKIE_NAME = "techforge_token";
+export const AUTH_COOKIE_NAME = "pc_auth_token";
+export const MAX_FAILED_LOGIN_ATTEMPTS = 5;
+export const LOCK_DURATION_MINUTES = 15;
 
 export interface AuthTokenPayload {
   sub: string;
@@ -18,145 +18,164 @@ export interface AuthTokenPayload {
   role: Role;
 }
 
-const DEV_FALLBACK_JWT_SECRET = "techforge-pc-dev-only-jwt-secret-change-me";
+export interface SessionUser {
+  id: string;
+  email: string;
+  fullName: string;
+  phone: string | null;
+  role: Role;
+}
+
+const DEV_JWT_FALLBACK = "techforge-pc-ecom430984-dev-jwt-secret-key-2026";
 
 function getJwtSecret(): string {
-  const secret = process.env.JWT_SECRET;
-  if (secret && secret.trim().length > 0) {
+  const secret = process.env.JWT_SECRET?.trim();
+  if (secret && secret !== "replace-with-a-strong-random-64-char-jwt-secret") {
     return secret;
   }
-
-  if (process.env.NODE_ENV === "production") {
-    throw new Error("JWT_SECRET environment variable must be set in production.");
-  }
-
-  return DEV_FALLBACK_JWT_SECRET;
+  return DEV_JWT_FALLBACK;
 }
 
-export async function hashPassword(plainText: string): Promise<string> {
-  return bcrypt.hash(plainText, 10);
+export async function hashPassword(plain: string): Promise<string> {
+  return bcrypt.hash(plain, 10);
 }
 
-export async function verifyPassword(
-  plainText: string,
-  passwordHash: string,
-): Promise<boolean> {
-  return bcrypt.compare(plainText, passwordHash);
+export async function verifyPassword(plain: string, hash: string): Promise<boolean> {
+  return bcrypt.compare(plain, hash);
 }
 
 export function signAuthToken(payload: AuthTokenPayload): string {
-  const expiresIn = (process.env.JWT_EXPIRES_IN || "7d") as SignOptions["expiresIn"];
+  const expiresIn = (process.env.JWT_EXPIRES_IN?.trim() || "7d") as SignOptions["expiresIn"];
   return jwt.sign(payload, getJwtSecret(), { expiresIn });
 }
 
 export function verifyAuthToken(token: string): AuthTokenPayload | null {
   try {
-    const decoded = jwt.verify(token, getJwtSecret());
-    if (
-      typeof decoded === "object" &&
-      decoded !== null &&
-      typeof decoded.sub === "string" &&
-      typeof decoded.email === "string" &&
-      typeof decoded.role === "string"
-    ) {
-      return {
-        sub: decoded.sub,
-        email: decoded.email,
-        fullName: typeof decoded.fullName === "string" ? decoded.fullName : "",
-        role: decoded.role as Role,
-      };
-    }
-    return null;
+    const decoded = jwt.verify(token, getJwtSecret()) as jwt.JwtPayload &
+      Partial<AuthTokenPayload>;
+    if (!decoded.sub || !decoded.email || !decoded.role) return null;
+    return {
+      sub: decoded.sub,
+      email: decoded.email,
+      fullName: decoded.fullName || "",
+      role: decoded.role,
+    };
   } catch {
     return null;
   }
 }
 
-export function extractTokenFromRequest(request: Request): string | null {
-  const authHeader = request.headers.get("authorization");
-  if (authHeader && authHeader.toLowerCase().startsWith("bearer ")) {
-    const token = authHeader.slice(7).trim();
-    if (token.length > 0) return token;
+export function setAuthCookie(response: NextResponse, token: string): void {
+  response.cookies.set(AUTH_COOKIE_NAME, token, {
+    httpOnly: true,
+    sameSite: "lax",
+    secure: process.env.NODE_ENV === "production",
+    path: "/",
+    maxAge: 60 * 60 * 24 * 7,
+  });
+}
+
+export function clearAuthCookie(response: NextResponse): void {
+  response.cookies.set(AUTH_COOKIE_NAME, "", {
+    httpOnly: true,
+    sameSite: "lax",
+    secure: process.env.NODE_ENV === "production",
+    path: "/",
+    maxAge: 0,
+  });
+}
+
+async function readTokenFromRequest(request?: NextRequest | Request): Promise<string | null> {
+  if (request && "cookies" in request && typeof request.cookies?.get === "function") {
+    return request.cookies.get(AUTH_COOKIE_NAME)?.value ?? null;
   }
-
-  const cookieHeader = request.headers.get("cookie");
-  if (!cookieHeader) return null;
-
-  for (const part of cookieHeader.split(";")) {
-    const [rawName, ...rest] = part.trim().split("=");
-    if (rawName === AUTH_COOKIE_NAME && rest.length > 0) {
-      return decodeURIComponent(rest.join("="));
+  if (request) {
+    const headerToken = request.headers.get("authorization");
+    if (headerToken?.toLowerCase().startsWith("bearer ")) {
+      return headerToken.slice(7).trim();
+    }
+    const cookieHeader = request.headers.get("cookie") || "";
+    const match = cookieHeader
+      .split(";")
+      .map((s) => s.trim())
+      .find((s) => s.startsWith(`${AUTH_COOKIE_NAME}=`));
+    if (match) {
+      return decodeURIComponent(match.slice(AUTH_COOKIE_NAME.length + 1));
     }
   }
-
-  return null;
+  const store = await cookies();
+  return store.get(AUTH_COOKIE_NAME)?.value ?? null;
 }
 
-export function getAuthUser(request: Request): AuthTokenPayload | null {
-  const token = extractTokenFromRequest(request);
+export async function getSessionUser(
+  request?: NextRequest | Request,
+): Promise<SessionUser | null> {
+  const token = await readTokenFromRequest(request);
   if (!token) return null;
-  return verifyAuthToken(token);
+  const payload = verifyAuthToken(token);
+  if (!payload) return null;
+
+  const user = await prisma.user.findUnique({
+    where: { id: payload.sub },
+    select: {
+      id: true,
+      email: true,
+      fullName: true,
+      phone: true,
+      role: true,
+    },
+  });
+  return user;
 }
 
-export function requireAuth(
-  request: Request,
-):
-  | { user: AuthTokenPayload; errorResponse: null }
-  | { user: null; errorResponse: NextResponse<ApiResponse<never>> } {
-  const user = getAuthUser(request);
+export async function requireAuth(request: NextRequest | Request) {
+  const user = await getSessionUser(request);
   if (!user) {
-    return { user: null, errorResponse: apiUnauthorized() };
+    return {
+      user: null,
+      response: apiUnauthorized("Bạn cần đăng nhập để thực hiện thao tác này."),
+    };
   }
-  return { user, errorResponse: null };
+  return { user, response: null };
 }
 
-export function requireRole(
-  request: Request,
+export async function requireRole(
+  request: NextRequest | Request,
   allowedRoles: Role[],
-):
-  | { user: AuthTokenPayload; errorResponse: null }
-  | { user: null; errorResponse: NextResponse<ApiResponse<never>> } {
-  const auth = requireAuth(request);
-  if (auth.errorResponse || !auth.user) {
-    return auth;
-  }
+  targetResource?: string,
+) {
+  const user = await getSessionUser(request);
+  const resource = targetResource ?? new URL(request.url).pathname;
 
-  if (!allowedRoles.includes(auth.user.role)) {
-    return { user: null, errorResponse: apiForbidden() };
-  }
-
-  return { user: auth.user, errorResponse: null };
-}
-
-/**
- * RBAC check that logs unauthorized role escalation attempts into SecurityLog.
- */
-export async function requireRoleWithAudit(
-  request: Request,
-  allowedRoles: Role[],
-): Promise<
-  | { user: AuthTokenPayload; errorResponse: null }
-  | { user: null; errorResponse: NextResponse<ApiResponse<never>> }
-> {
-  const auth = requireAuth(request);
-  if (auth.errorResponse || !auth.user) {
-    return auth;
-  }
-
-  if (!allowedRoles.includes(auth.user.role)) {
-    await recordSecurityLog({
-      userId: auth.user.sub,
-      eventType: "UNAUTHORIZED_RBAC_ACCESS",
-      severity: "HIGH",
+  if (!user) {
+    await recordAuditLog({
+      action: "RBAC_UNAUTHORIZED",
+      targetResource: resource,
       request,
-      details: {
-        role: auth.user.role,
-        requiredRoles: allowedRoles,
-        path: new URL(request.url).pathname,
-      },
+      status: "WARNING",
+      details: `Truy cập chưa đăng nhập vào tài nguyên yêu cầu quyền: ${allowedRoles.join(", ")}`,
     });
-    return { user: null, errorResponse: apiForbidden() };
+    return {
+      user: null,
+      response: apiUnauthorized("Bạn cần đăng nhập để truy cập tài nguyên này."),
+    };
   }
 
-  return { user: auth.user, errorResponse: null };
+  if (!allowedRoles.includes(user.role)) {
+    await recordAuditLog({
+      userId: user.id,
+      role: user.role,
+      action: "RBAC_FORBIDDEN",
+      targetResource: resource,
+      request,
+      status: "FAILURE",
+      details: `Role ${user.role} bị chặn khi truy cập tài nguyên yêu cầu: ${allowedRoles.join(", ")}`,
+    });
+    return {
+      user: null,
+      response: apiForbidden("Bạn không có quyền truy cập khu vực này."),
+    };
+  }
+
+  return { user, response: null };
 }
