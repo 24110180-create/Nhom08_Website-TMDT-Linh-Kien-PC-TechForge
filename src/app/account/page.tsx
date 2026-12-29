@@ -1,10 +1,12 @@
 import { Suspense } from "react";
 import { redirect } from "next/navigation";
+import { connection } from "next/server";
 import { AccountPortal } from "@/components/account/account-portal";
 import { getSessionUser } from "@/lib/auth";
 import prisma from "@/lib/prisma";
 
 async function AccountContent() {
+  await connection();
   const user = await getSessionUser();
   if (!user) redirect("/login?next=/account");
 

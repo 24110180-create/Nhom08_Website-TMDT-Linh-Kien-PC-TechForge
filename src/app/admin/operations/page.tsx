@@ -1,9 +1,11 @@
 import { Suspense } from "react";
 import { redirect } from "next/navigation";
+import { connection } from "next/server";
 import { OperationsConsole } from "@/components/admin/operations-console";
 import { getSessionUser } from "@/lib/auth";
 
 async function OpsContent() {
+  await connection();
   const user = await getSessionUser();
   if (!user) redirect("/login?next=/admin/operations");
   if (user.role !== "STAFF" && user.role !== "ADMIN") {

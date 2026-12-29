@@ -1,9 +1,11 @@
 import { Suspense } from "react";
 import { redirect } from "next/navigation";
+import { connection } from "next/server";
 import { BiDashboardClient } from "@/components/admin/bi-dashboard-client";
 import { getSessionUser } from "@/lib/auth";
 
 async function DashboardContent() {
+  await connection();
   const user = await getSessionUser();
   if (!user) redirect("/login?next=/admin/dashboard");
   if (user.role !== "ADMIN") {

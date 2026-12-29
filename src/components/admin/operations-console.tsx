@@ -363,10 +363,10 @@ export function OperationsConsole({
         };
       };
       if (res.ok && json.success && json.data) {
-        setProducts(json.data.products);
-        setBrands(json.data.brands);
-        setProdTotal(json.data.total);
-        setProdTotalPages(json.data.totalPages);
+        setProducts(json.data.products ?? []);
+        setBrands(json.data.brands ?? []);
+        setProdTotal(json.data.total ?? 0);
+        setProdTotalPages(json.data.totalPages ?? 1);
       }
     } catch {
       toast.error("Không thể tải danh sách linh kiện.");
@@ -400,10 +400,10 @@ export function OperationsConsole({
         };
       };
       if (res.ok && json.success && json.data) {
-        setOrders(json.data.orders);
-        setOrdCounts(json.data.statusCounts);
-        setOrdTotal(json.data.total);
-        setOrdTotalPages(json.data.totalPages);
+        setOrders(json.data.orders ?? []);
+        setOrdCounts(json.data.statusCounts ?? { ALL: 0 });
+        setOrdTotal(json.data.total ?? 0);
+        setOrdTotalPages(json.data.totalPages ?? 1);
       }
     } catch {
       toast.error("Không thể tải danh sách đơn hàng.");
@@ -1098,7 +1098,7 @@ export function OperationsConsole({
                       <div key={k} className="h-12 animate-pulse rounded-lg bg-slate-100" />
                     ))}
                   </div>
-                ) : !inventory || inventory.lowStockItems.length === 0 ? (
+                ) : !inventory || (inventory.lowStockItems ?? []).length === 0 ? (
                   <div className="flex flex-col items-center gap-1 px-4 py-10 text-center text-xs text-slate-500">
                     <CheckCircle2 className="h-7 w-7 text-emerald-500" />
                     <p className="font-semibold text-[#0F172A]">Kho hàng dồi dào</p>
@@ -1106,7 +1106,7 @@ export function OperationsConsole({
                   </div>
                 ) : (
                   <ul className="divide-y divide-slate-100">
-                    {inventory.lowStockItems.slice(0, 5).map((item) => {
+                    {(inventory.lowStockItems ?? []).slice(0, 5).map((item) => {
                       const tier = getStockTier(item.stock);
                       return (
                         <li
@@ -1170,7 +1170,7 @@ export function OperationsConsole({
                       <div key={k} className="h-12 animate-pulse rounded-lg bg-slate-100" />
                     ))}
                   </div>
-                ) : !inventory || inventory.recentPendingOrders.length === 0 ? (
+                ) : !inventory || (inventory.recentPendingOrders ?? []).length === 0 ? (
                   <div className="flex flex-col items-center gap-1 px-4 py-10 text-center text-xs text-slate-500">
                     <CheckCircle2 className="h-7 w-7 text-emerald-500" />
                     <p className="font-semibold text-[#0F172A]">Đã duyệt hết đơn chờ</p>
@@ -1178,7 +1178,7 @@ export function OperationsConsole({
                   </div>
                 ) : (
                   <ul className="divide-y divide-slate-100">
-                    {inventory.recentPendingOrders.map((ord) => (
+                    {(inventory.recentPendingOrders ?? []).map((ord) => (
                       <li
                         key={ord.id}
                         className="flex items-center justify-between gap-3 px-4 py-2.5 text-xs hover:bg-slate-50/70"

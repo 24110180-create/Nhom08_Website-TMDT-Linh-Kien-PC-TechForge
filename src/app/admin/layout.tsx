@@ -1,9 +1,11 @@
 import { Suspense } from "react";
 import { redirect } from "next/navigation";
+import { connection } from "next/server";
 import { AdminShell } from "@/components/admin/admin-shell";
 import { getSessionUser } from "@/lib/auth";
 
 async function AdminLayoutGuard({ children }: { children: React.ReactNode }) {
+  await connection();
   const user = await getSessionUser();
   if (!user) {
     redirect("/login?next=/admin/operations");

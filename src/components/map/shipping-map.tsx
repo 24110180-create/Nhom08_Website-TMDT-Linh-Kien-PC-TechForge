@@ -1,13 +1,11 @@
 "use client";
 
 import "leaflet/dist/leaflet.css";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import L from "leaflet";
-import { MapContainer, Marker, Polyline, Popup, TileLayer, useMap, useMapEvents } from "react-leaflet";
 import { Search } from "lucide-react";
 import { WAREHOUSE_HCMC, calculateHaversineKm } from "@/lib/security";
 
-// Fix Leaflet default marker icon in Next.js bundles using unpkg fallback CSS circles / divIcons
 const warehouseIcon = L.divIcon({
   className: "",
   html: `<div style="width:18px;height:18px;border-radius:9999px;background:#0f172a;border:3px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.4)"></div>`,
@@ -39,23 +37,10 @@ const QUICK_PROVINCES = [
   { name: "Cần Thơ", lat: 10.0452, lng: 105.7469, address: "Quận Ninh Kiều, Cần Thơ" },
 ];
 
-function MapController({ center }: { center: [number, number] }) {
-  const map = useMap();
-  useEffect(() => {
-    map.setView(center, map.getZoom(), { animate: true });
-  }, [center, map]);
-  return null;
-}
-
-function ClickHandler({ onPick }: { onPick: (lat: number, lng: number) => void }) {
-  useMapEvents({
-    click(e) {
-      onPick(e.latlng.lat, e.latlng.lng);
-    },
-  });
-  return null;
-}
-
+/**
+ * Dùng trực tiếp Leaflet core (không qua react-leaflet MapContainer)
+ * để tránh lỗi React 19 Strict Mode và KHÔNG lồng <form> bên trong <form> của Checkout.
+ */
 export default function ShippingMap({
   value,
   onChange,
@@ -66,8 +51,107 @@ export default function ShippingMap({
   const [searchQuery, setSearchQuery] = useState("");
   const [searching, setSearching] = useState(false);
 
-  async function handleGeocode(e: React.FormEvent) {
-    e.preventDefault();
+  const containerRef = useRef<HTMLDivElement | null>(null);
+  const mapRef = useRef<L.Map | null>(null);
+  const markerRef = useRef<L.Marker | null>(null);
+  const lineRef = useRef<L.Polyline | null>(null);
+  const valueRef = useRef(value);
+  const onChangeRef = useRef(onChange);
+
+  useEffect(() => {
+    valueRef.current = value;
+    onChangeRef.current = onChange;
+  }, [value, onChange]);
+
+  useEffect(() => {
+    const el = containerRef.current;
+    if (!el) return;
+
+    const leafletEl = el as HTMLDivElement & { _leaflet_id?: number };
+    if (leafletEl._leaflet_id) {
+      delete leafletEl._leaflet_id;
+    }
+
+    const map = L.map(el, {
+      center: [valueRef.current.lat, valueRef.current.lng],
+      zoom: 6,
+      scrollWheelZoom: false,
+    });
+
+    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
+    }).addTo(map);
+
+    L.marker([WAREHOUSE_HCMC.lat, WAREHOUSE_HCMC.lng], { icon: warehouseIcon })
+      .bindPopup(`<strong>${WAREHOUSE_HCMC.name}</strong>`)
+      .addTo(map);
+
+    const customerMarker = L.marker([valueRef.current.lat, valueRef.current.lng], {
+      icon: customerIcon,
+      draggable: true,
+    })
+      .bindPopup(
+        `<strong>Vị trí nhận hàng</strong><br/>Cách kho ~${valueRef.current.distanceKm} km`,
+      )
+      .addTo(map);
+
+    customerMarker.on("dragend", () => {
+      const pos = customerMarker.getLatLng();
+      onChangeRef.current({
+        ...valueRef.current,
+        lat: pos.lat,
+        lng: pos.lng,
+        distanceKm: calculateHaversineKm(pos.lat, pos.lng),
+      });
+    });
+
+    const line = L.polyline(
+      [
+        [WAREHOUSE_HCMC.lat, WAREHOUSE_HCMC.lng],
+        [valueRef.current.lat, valueRef.current.lng],
+      ],
+      { color: "#e11d48", weight: 2.5, dashArray: "6 6" },
+    ).addTo(map);
+
+    map.on("click", (e: L.LeafletMouseEvent) => {
+      onChangeRef.current({
+        ...valueRef.current,
+        lat: e.latlng.lat,
+        lng: e.latlng.lng,
+        distanceKm: calculateHaversineKm(e.latlng.lat, e.latlng.lng),
+      });
+    });
+
+    mapRef.current = map;
+    markerRef.current = customerMarker;
+    lineRef.current = line;
+
+    return () => {
+      map.remove();
+      mapRef.current = null;
+      markerRef.current = null;
+      lineRef.current = null;
+    };
+  }, []);
+
+  useEffect(() => {
+    const map = mapRef.current;
+    const marker = markerRef.current;
+    const line = lineRef.current;
+    if (!map || !marker || !line) return;
+
+    marker.setLatLng([value.lat, value.lng]);
+    marker.setPopupContent(
+      `<strong>Vị trí nhận hàng</strong><br/>Cách kho ~${value.distanceKm} km`,
+    );
+    line.setLatLngs([
+      [WAREHOUSE_HCMC.lat, WAREHOUSE_HCMC.lng],
+      [value.lat, value.lng],
+    ]);
+    map.setView([value.lat, value.lng], map.getZoom(), { animate: true });
+  }, [value.lat, value.lng, value.distanceKm]);
+
+  async function handleGeocode() {
     if (!searchQuery.trim()) return;
     setSearching(true);
     try {
@@ -97,26 +181,33 @@ export default function ShippingMap({
 
   return (
     <div className="space-y-3">
-      {/* Address Search (Nominatim) */}
-      <form onSubmit={handleGeocode} className="flex gap-2">
+      {/* Dùng <div> thay vì <form> để tránh lỗi HTML nested <form> trong Checkout */}
+      <div className="flex gap-2">
         <div className="relative flex-1">
           <Search className="pointer-events-none absolute top-1/2 left-3 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />
           <input
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === "Enter") {
+                e.preventDefault();
+                void handleGeocode();
+              }
+            }}
             placeholder="Tìm địa chỉ Việt Nam (Nominatim / OpenStreetMap)..."
             className="h-9 w-full rounded-lg border border-slate-200 bg-[#F8FAFC] pr-3 pl-8 text-xs focus:border-[#E11D48] focus:bg-white focus:outline-none"
           />
         </div>
         <button
-          type="submit"
+          type="button"
           disabled={searching}
+          onClick={() => void handleGeocode()}
           className="rounded-lg bg-slate-900 px-3.5 text-xs font-bold text-white hover:bg-[#E11D48] disabled:opacity-50"
         >
           {searching ? "..." : "Định vị"}
         </button>
-      </form>
+      </div>
 
       {/* Quick province buttons */}
       <div className="flex flex-wrap gap-1.5">
@@ -145,64 +236,10 @@ export default function ShippingMap({
       </div>
 
       {/* Interactive Map */}
-      <div className="h-[260px] overflow-hidden rounded-xl border border-[#E2E8F0]">
-        <MapContainer
-          center={[value.lat, value.lng]}
-          zoom={6}
-          scrollWheelZoom={false}
-          className="h-full w-full z-0"
-        >
-          <TileLayer
-            attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
-            url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
-          />
-          <MapController center={[value.lat, value.lng]} />
-          <ClickHandler
-            onPick={(lat, lng) =>
-              onChange({
-                ...value,
-                lat,
-                lng,
-                distanceKm: calculateHaversineKm(lat, lng),
-              })
-            }
-          />
-          <Marker position={[WAREHOUSE_HCMC.lat, WAREHOUSE_HCMC.lng]} icon={warehouseIcon}>
-            <Popup>
-              <strong>{WAREHOUSE_HCMC.name}</strong>
-            </Popup>
-          </Marker>
-          <Marker
-            position={[value.lat, value.lng]}
-            icon={customerIcon}
-            draggable
-            eventHandlers={{
-              dragend: (e) => {
-                const pos = (e.target as L.Marker).getLatLng();
-                onChange({
-                  ...value,
-                  lat: pos.lat,
-                  lng: pos.lng,
-                  distanceKm: calculateHaversineKm(pos.lat, pos.lng),
-                });
-              },
-            }}
-          >
-            <Popup>
-              <strong>Vị trí nhận hàng</strong>
-              <br />
-              Cách kho ~{value.distanceKm} km
-            </Popup>
-          </Marker>
-          <Polyline
-            positions={[
-              [WAREHOUSE_HCMC.lat, WAREHOUSE_HCMC.lng],
-              [value.lat, value.lng],
-            ]}
-            pathOptions={{ color: "#e11d48", weight: 2.5, dashArray: "6 6" }}
-          />
-        </MapContainer>
-      </div>
+      <div
+        ref={containerRef}
+        className="z-0 h-[260px] w-full overflow-hidden rounded-xl border border-[#E2E8F0]"
+      />
       <p className="text-[11px] text-[#475569]">
         Bấm hoặc kéo ghim đỏ trên bản đồ để chọn chính xác tọa độ giao hàng ({value.lat.toFixed(4)},{" "}
         {value.lng.toFixed(4)}).

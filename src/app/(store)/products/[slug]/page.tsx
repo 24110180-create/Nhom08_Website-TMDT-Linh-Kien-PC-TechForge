@@ -30,6 +30,7 @@ export async function generateMetadata({
 }: {
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
+  await connection();
   const { slug } = await params;
   try {
     const data = await getProductDetailBySlug(slug);
