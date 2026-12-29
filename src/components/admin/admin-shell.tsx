@@ -116,7 +116,6 @@ export function AdminShell({
   const [mobileOpen, setMobileOpen] = useState(false);
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [treeOpen, setTreeOpen] = useState(true);
-  const [hoveredId, setHoveredId] = useState<string | null>(null);
   const [counts, setCounts] = useState<NavCounts>({
     pendingOrders: 0,
     lowStockCount: 0,
@@ -363,41 +362,27 @@ export function AdminShell({
   function renderNavItem(item: NavItem, showText: boolean, isMobile: boolean) {
     const Icon = item.icon;
     const active = item.match(pathname, activeTab);
-    const isHovered = !isMobile && hoveredId === item.id;
 
-    // Active pill đồng bộ trực tiếp theo bảng màu nhấn (Rose / Teal / Indigo / Slate)
+    // Active pill đồng bộ trực tiếp theo bảng màu nhấn (Light: Slate Obsidian, Dark: Palette dịu)
     const activePillCls = isDark
-      ? "bg-[var(--accent-soft)] ring-1 ring-[var(--accent-ring)] shadow-[inset_3px_0_0_var(--accent),inset_0_1px_0_rgba(255,255,255,0.16),0_8px_20px_-10px_rgba(0,0,0,0.55)]"
-      : "bg-[var(--accent)] ring-1 ring-black/10 shadow-[inset_0_1px_0_rgba(255,255,255,0.22),0_8px_20px_-10px_var(--accent-ring)]";
+      ? "bg-[var(--accent-soft)] ring-1 ring-[var(--accent-ring)] shadow-[inset_3px_0_0_var(--accent),inset_0_1px_0_rgba(255,255,255,0.16)]"
+      : "bg-[var(--accent)] ring-1 ring-black/10 shadow-[inset_0_1px_0_rgba(255,255,255,0.22)]";
 
-    const hoverPillCls = isDark
-      ? "bg-white/10 ring-1 ring-white/12"
-      : "bg-slate-900/7 ring-1 ring-slate-900/8";
-
+    // CSS-only hover (0 React re-render, 0 layoutId đo đạc mỗi lần rê chuột -> phản hồi tức thì)
     const textCls = active
       ? "text-white"
       : isDark
-        ? "text-slate-300/95 hover:text-white"
-        : "text-slate-700 hover:text-[#0F172A]";
+        ? "text-slate-300/95 hover:bg-white/10 hover:text-white"
+        : "text-slate-700 hover:bg-slate-900/7 hover:text-[#0F172A]";
 
     const linkContent = (
       <Link
         href={item.href}
         onClick={() => isMobile && setMobileOpen(false)}
-        onMouseEnter={() => !isMobile && setHoveredId(item.id)}
-        className={`group relative flex items-center gap-2.5 rounded-[14px] px-2.5 py-2.5 text-[12.5px] font-medium transition-colors ${
+        className={`group relative flex items-center gap-2.5 rounded-[14px] px-2.5 py-2.5 text-[12.5px] font-medium transition-colors duration-100 ${
           !showText ? "justify-center" : "justify-between"
         } ${textCls}`}
       >
-        {/* Sliding liquid hover pill (glides Wallet -> Schedule như video!) */}
-        {isHovered && !active && (
-          <motion.span
-            layoutId="glassHoverDesktop"
-            transition={{ type: "spring", stiffness: 520, damping: 36 }}
-            className={`absolute inset-0 rounded-[14px] ${hoverPillCls}`}
-          />
-        )}
-
         {/* Active frosted glass pill */}
         {active && (
           <motion.span
@@ -408,11 +393,7 @@ export function AdminShell({
         )}
 
         <span className="relative z-10 flex min-w-0 items-center gap-2.5">
-          <motion.span
-            whileHover={{ scale: 1.12 }}
-            transition={{ type: "spring", stiffness: 450, damping: 20 }}
-            className="relative shrink-0"
-          >
+          <span className="relative shrink-0 transition-transform duration-150 group-hover:scale-110">
             <Icon className="h-[17px] w-[17px]" />
             {!showText && item.count !== undefined && item.count > 0 && (
               <span
@@ -423,7 +404,7 @@ export function AdminShell({
                 {item.count > 99 ? "99+" : item.count}
               </span>
             )}
-          </motion.span>
+          </span>
           <AnimatePresence initial={false}>
             {showText && (
               <motion.span
@@ -646,10 +627,7 @@ export function AdminShell({
         </div>
 
         {/* Navigation Groups */}
-        <nav
-          onMouseLeave={() => setHoveredId(null)}
-          className="mt-4 flex-1 space-y-4 overflow-y-auto pr-0.5"
-        >
+        <nav className="mt-4 flex-1 space-y-4 overflow-y-auto pr-0.5">
           {/* Group 1: Main */}
           <div>
             {showText && (
@@ -703,32 +681,21 @@ export function AdminShell({
                       >
                         {treeItems.map((sub) => {
                           const active = sub.match(pathname, activeTab);
-                          const subHovered = !isMobile && hoveredId === sub.id;
                           return (
                             <li key={sub.id}>
                               <Link
                                 href={sub.href}
                                 onClick={() => isMobile && setMobileOpen(false)}
-                                onMouseEnter={() => !isMobile && setHoveredId(sub.id)}
-                                className={`relative flex items-center justify-between gap-2 rounded-lg px-2 py-1.5 text-[12px] font-medium transition-colors ${
+                                className={`relative flex items-center justify-between gap-2 rounded-lg px-2 py-1.5 text-[12px] font-medium transition-colors duration-100 ${
                                   active
                                     ? isDark
                                       ? "bg-white/14 text-white ring-1 ring-white/20"
                                       : "bg-slate-900/10 font-semibold text-[#0F172A] ring-1 ring-slate-900/10"
                                     : isDark
-                                      ? "text-slate-300 hover:text-white"
-                                      : "text-slate-600 hover:text-[#0F172A]"
+                                      ? "text-slate-300 hover:bg-white/8 hover:text-white"
+                                      : "text-slate-600 hover:bg-slate-900/6 hover:text-[#0F172A]"
                                 }`}
                               >
-                                {subHovered && !active && (
-                                  <motion.span
-                                    layoutId="glassHoverDesktop"
-                                    transition={{ type: "spring", stiffness: 520, damping: 36 }}
-                                    className={`absolute inset-0 rounded-lg ${
-                                      isDark ? "bg-white/8" : "bg-slate-900/6"
-                                    }`}
-                                  />
-                                )}
                                 <span className="relative z-10 flex min-w-0 items-center gap-2">
                                   <span
                                     className={`h-2 w-2 shrink-0 rounded-full shadow-xs ${
@@ -823,10 +790,10 @@ export function AdminShell({
                       side="top"
                       align="end"
                       sideOffset={10}
-                      className={`no-print z-[80] w-64 rounded-2xl border p-2 shadow-2xl backdrop-blur-xl ${
+                      className={`no-print z-[80] w-64 rounded-2xl border p-2 shadow-2xl ${
                         isDark
-                          ? "border-white/14 bg-[#141b2a]/95 text-slate-100"
-                          : "border-slate-200 bg-white/95 text-[#0F172A]"
+                          ? "border-white/14 bg-[#141b2a] text-slate-100"
+                          : "border-slate-200 bg-white text-[#0F172A]"
                       }`}
                     >
                       <div
