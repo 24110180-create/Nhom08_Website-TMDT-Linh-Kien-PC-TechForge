@@ -16,17 +16,21 @@ import {
   MemoryStick,
   Menu,
   Monitor,
+  Moon,
   Mouse,
   Package,
   Search,
   ShieldCheck,
   ShoppingCart,
+  Sun,
   User,
   Wrench,
   X,
   Zap,
 } from "lucide-react";
+import { useTheme } from "next-themes";
 import type { CategoryCode } from "@/generated/prisma/client";
+import { toggleThemeWithRipple } from "@/components/providers/theme-provider";
 import { ProductImage } from "@/components/shared/product-image";
 import type { PublicProductDTO } from "@/lib/catalog";
 import { formatVnd } from "@/lib/security";
@@ -85,6 +89,16 @@ export function Navbar() {
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [megaOpen, setMegaOpen] = useState(false);
   const [user, setUser] = useState<NavUser | null>(null);
+  const { resolvedTheme, setTheme } = useTheme();
+  const [themeMounted, setThemeMounted] = useState(false);
+  const isDark = themeMounted && resolvedTheme === "dark";
+  const desktopThemeBtnRef = useRef<HTMLButtonElement>(null);
+  const mobileThemeBtnRef = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    const t = setTimeout(() => setThemeMounted(true), 0);
+    return () => clearTimeout(t);
+  }, []);
 
   // Smart Search state
   const [query, setQuery] = useState("");
@@ -470,6 +484,23 @@ export function Navbar() {
             </Link>
           </nav>
 
+          <button
+            ref={desktopThemeBtnRef}
+            type="button"
+            onClick={() =>
+              toggleThemeWithRipple(
+                desktopThemeBtnRef.current,
+                isDark ? "dark" : "light",
+                setTheme,
+              )
+            }
+            title={isDark ? "Chuyển sang giao diện Sáng" : "Chuyển sang giao diện Tối (Dark Glass)"}
+            aria-label="Đổi giao diện Sáng / Tối"
+            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-slate-700 bg-slate-800/80 text-amber-300 transition-all hover:border-slate-500 hover:bg-slate-700 active:scale-95"
+          >
+            {isDark ? <Moon className="h-3.5 w-3.5 text-sky-300" /> : <Sun className="h-3.5 w-3.5" />}
+          </button>
+
           {user ? (
             <div className="ml-1 flex items-center gap-1.5 border-l border-slate-700 pl-2">
               {user.role === "ADMIN" && (
@@ -520,8 +551,23 @@ export function Navbar() {
           )}
         </div>
 
-        {/* Mobile Actions: Giỏ hàng + Tài khoản + Menu Drawer */}
+        {/* Mobile Actions: Theme + Giỏ hàng + Tài khoản + Menu Drawer */}
         <div className="flex shrink-0 items-center gap-1.5 md:hidden">
+          <button
+            ref={mobileThemeBtnRef}
+            type="button"
+            onClick={() =>
+              toggleThemeWithRipple(
+                mobileThemeBtnRef.current,
+                isDark ? "dark" : "light",
+                setTheme,
+              )
+            }
+            aria-label="Đổi giao diện Sáng / Tối"
+            className="flex h-9 w-9 items-center justify-center rounded-lg border border-slate-700 bg-slate-800 text-amber-300 active:scale-95"
+          >
+            {isDark ? <Moon className="h-4 w-4 text-sky-300" /> : <Sun className="h-4 w-4" />}
+          </button>
           <Link
             href="/cart"
             aria-label="Giỏ hàng"
