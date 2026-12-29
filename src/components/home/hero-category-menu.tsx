@@ -574,11 +574,11 @@ export function HeroCategoryMenu({ children }: { children: React.ReactNode }) {
   return (
     <section
       aria-label="Banner nổi bật và danh mục nhanh"
-      className="relative grid gap-3 lg:grid-cols-[248px_minmax(0,1fr)_290px] xl:grid-cols-[260px_minmax(0,1fr)_320px]"
+      className="relative grid gap-3 lg:h-[476px] lg:grid-cols-[248px_minmax(0,1fr)_300px] xl:h-[488px] xl:grid-cols-[260px_minmax(0,1fr)_340px]"
       onMouseLeave={scheduleClose}
     >
       {/* Minimalist White Left Category Sidebar (Hoàng Hà PC / HACOM style) */}
-      <aside className="hidden rounded-xl border border-[#E2E8F0] bg-white py-1.5 shadow-2xs lg:flex lg:flex-col">
+      <aside className="hidden h-full min-h-0 overflow-hidden rounded-xl border border-[#E2E8F0] bg-white py-1.5 shadow-2xs lg:flex lg:flex-col">
         <ul className="flex-1 space-y-0.5 px-1.5">
           {FLYOUT_CONFIGS.map((item) => {
             const isActive = activeKey === item.code;

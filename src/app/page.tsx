@@ -153,91 +153,85 @@ export default function HomePage() {
       {/* Hero Bento Grid with HACOM-style Minimalist Hover Flyout Sidebar */}
       <HeroCategoryMenu>
         {/* Main Hero Banner */}
-        <div className="relative overflow-hidden rounded-xl border border-[#E2E8F0] bg-slate-900">
-          <div className="relative h-full min-h-[340px] sm:min-h-[420px] lg:min-h-[480px]">
-            <ProductImage
-              src="/images/banners/banner-hero.jpg"
-              alt="Dàn PC Gaming RGB cấu hình cao TechForge PC"
-              priority
-              className="h-full w-full object-cover opacity-60"
-            />
-            <div className="absolute inset-0 bg-gradient-to-t from-slate-950/95 via-slate-900/50 to-slate-900/15" />
-            <div className="absolute inset-0 flex flex-col justify-end p-6 sm:p-8 lg:p-10">
-              <span className="inline-flex w-fit items-center gap-1.5 rounded-full bg-[#E11D48] px-3 py-1 text-[10.5px] font-semibold uppercase tracking-wider text-white">
-                <Wrench className="h-3 w-3" />
-                Kiểm tra tương thích thời gian thực
-              </span>
-              <h1 className="mt-3 text-2xl font-extrabold leading-tight tracking-tight text-white sm:text-4xl lg:text-[42px]">
-                Linh kiện PC chính hãng &amp;{" "}
-                <span className="text-rose-400">Build PC Tự động</span>
-              </h1>
-              <p className="mt-2.5 max-w-2xl text-xs leading-relaxed text-slate-200 sm:text-sm lg:text-[15px]">
-                Tự lắp ráp 8 linh kiện cốt lõi chuẩn Socket, RAM, Form Factor &amp; công suất nguồn PSU,
-                xuất báo giá PDF có QR chữ ký số ngay lập tức.
-              </p>
-              <div className="mt-5 flex flex-wrap gap-3">
-                <Link
-                  href="/build-pc"
-                  className="inline-flex items-center gap-2 rounded-lg bg-[#E11D48] px-5 py-2.5 text-xs font-bold text-white shadow-sm transition-all hover:bg-[#BE123C] active:scale-95 sm:text-sm"
-                >
-                  <Wrench className="h-4 w-4" />
-                  Bắt đầu Build PC
-                </Link>
-                <Link
-                  href="/products"
-                  className="inline-flex items-center gap-2 rounded-lg bg-white/15 px-5 py-2.5 text-xs font-bold text-white backdrop-blur-sm transition-all hover:bg-white/25 sm:text-sm"
-                >
-                  Khám phá linh kiện
-                  <ArrowRight className="h-4 w-4" />
-                </Link>
-              </div>
+        <div className="relative h-[300px] min-h-0 overflow-hidden rounded-xl border border-[#E2E8F0] bg-slate-900 sm:h-[360px] lg:h-full">
+          <ProductImage
+            src="/images/banners/banner-hero.jpg"
+            alt="Dàn PC Gaming RGB cấu hình cao TechForge PC"
+            priority
+            className="absolute inset-0 h-full w-full object-cover object-center opacity-70"
+          />
+          <div className="absolute inset-0 bg-gradient-to-t from-slate-950/95 via-slate-900/50 to-slate-900/15" />
+          <div className="relative z-10 flex h-full flex-col justify-end p-5 sm:p-8 lg:p-9">
+            <span className="inline-flex w-fit items-center gap-1.5 rounded-full bg-[#E11D48] px-3 py-1 text-[10.5px] font-semibold uppercase tracking-wider text-white">
+              <Wrench className="h-3 w-3" />
+              Kiểm tra tương thích thời gian thực
+            </span>
+            <h1 className="mt-3 text-2xl font-extrabold leading-tight tracking-tight text-white sm:text-4xl lg:text-[40px]">
+              Linh kiện PC chính hãng &amp;{" "}
+              <span className="text-rose-400">Build PC Tự động</span>
+            </h1>
+            <p className="mt-2 max-w-2xl text-xs leading-relaxed text-slate-200 sm:text-sm lg:text-[15px]">
+              Tự lắp ráp 8 linh kiện cốt lõi chuẩn Socket, RAM, Form Factor &amp; công suất nguồn PSU,
+              xuất báo giá PDF có QR chữ ký số ngay lập tức.
+            </p>
+            <div className="mt-5 flex flex-wrap gap-3">
+              <Link
+                href="/build-pc"
+                className="inline-flex items-center gap-2 rounded-lg bg-[#E11D48] px-5 py-2.5 text-xs font-bold text-white shadow-sm transition-all hover:bg-[#BE123C] active:scale-95 sm:text-sm"
+              >
+                <Wrench className="h-4 w-4" />
+                Bắt đầu Build PC
+              </Link>
+              <Link
+                href="/products"
+                className="inline-flex items-center gap-2 rounded-lg bg-white/15 px-5 py-2.5 text-xs font-bold text-white backdrop-blur-sm transition-all hover:bg-white/25 sm:text-sm"
+              >
+                Khám phá linh kiện
+                <ArrowRight className="h-4 w-4" />
+              </Link>
             </div>
           </div>
         </div>
 
         {/* Right Promo Bento Stack */}
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-1">
+        <div className="grid min-h-0 gap-3 sm:grid-cols-2 lg:h-full lg:grid-cols-1 lg:grid-rows-2">
           <Link
             href="/build-pc"
-            className="group relative overflow-hidden rounded-xl border border-[#E2E8F0] bg-slate-900"
+            className="group relative h-44 min-h-0 overflow-hidden rounded-xl border border-[#E2E8F0] bg-slate-900 lg:h-full"
           >
-            <div className="relative h-44 lg:h-full lg:min-h-[234px]">
-              <ProductImage
-                src="/images/banners/banner-build-pc.jpg"
-                alt="1-Click Preset Build PC Gaming và Workstation"
-                className="h-full w-full object-cover opacity-55 transition-transform duration-500 group-hover:scale-105"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-900/40 to-transparent" />
-              <div className="absolute inset-0 flex flex-col justify-end p-4 sm:p-5">
-                <span className="text-[10.5px] font-bold uppercase tracking-wide text-emerald-400">
-                  1-Click Preset Builds
-                </span>
-                <p className="mt-1 text-sm font-bold text-white sm:text-[15px]">
-                  Văn phòng · Gaming 1080p · Đồ họa 2K · Hi-End 4K
-                </p>
-              </div>
+            <ProductImage
+              src="/images/banners/banner-build-pc.jpg"
+              alt="1-Click Preset Build PC Gaming và Workstation"
+              className="absolute inset-0 h-full w-full object-cover object-center opacity-70 transition-transform duration-500 group-hover:scale-105"
+            />
+            <div className="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-900/35 to-transparent" />
+            <div className="relative z-10 flex h-full flex-col justify-end p-4 sm:p-5">
+              <span className="text-[10.5px] font-bold uppercase tracking-wide text-emerald-400">
+                1-Click Preset Builds
+              </span>
+              <p className="mt-1 text-sm font-bold text-white sm:text-[15px]">
+                Văn phòng · Gaming 1080p · Đồ họa 2K · Hi-End 4K
+              </p>
             </div>
           </Link>
 
           <Link
             href="/products?sort=discount"
-            className="group relative overflow-hidden rounded-xl border border-[#E2E8F0] bg-slate-900"
+            className="group relative h-44 min-h-0 overflow-hidden rounded-xl border border-[#E2E8F0] bg-slate-900 lg:h-full"
           >
-            <div className="relative h-44 lg:h-full lg:min-h-[234px]">
-              <ProductImage
-                src="/images/banners/banner-flash-sale.jpg"
-                alt="Card đồ họa và linh kiện giảm giá sâu"
-                className="h-full w-full object-cover opacity-55 transition-transform duration-500 group-hover:scale-105"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-rose-950/95 via-slate-900/40 to-transparent" />
-              <div className="absolute inset-0 flex flex-col justify-end p-4 sm:p-5">
-                <span className="text-[10.5px] font-bold uppercase tracking-wide text-amber-300">
-                  Ưu đãi RTX &amp; SSD NVMe
-                </span>
-                <p className="mt-1 text-sm font-bold text-white sm:text-[15px]">
-                  Giảm sốc theo khung giờ Flash Sale &amp; Voucher
-                </p>
-              </div>
+            <ProductImage
+              src="/images/banners/banner-flash-sale.jpg"
+              alt="Card đồ họa và linh kiện giảm giá sâu"
+              className="absolute inset-0 h-full w-full object-cover object-center opacity-70 transition-transform duration-500 group-hover:scale-105"
+            />
+            <div className="absolute inset-0 bg-gradient-to-t from-rose-950/95 via-slate-900/35 to-transparent" />
+            <div className="relative z-10 flex h-full flex-col justify-end p-4 sm:p-5">
+              <span className="text-[10.5px] font-bold uppercase tracking-wide text-amber-300">
+                Ưu đãi RTX &amp; SSD NVMe
+              </span>
+              <p className="mt-1 text-sm font-bold text-white sm:text-[15px]">
+                Giảm sốc theo khung giờ Flash Sale &amp; Voucher
+              </p>
             </div>
           </Link>
         </div>
