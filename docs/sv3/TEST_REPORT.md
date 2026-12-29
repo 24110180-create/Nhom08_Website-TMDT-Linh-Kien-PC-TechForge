@@ -115,3 +115,143 @@ Chưa hoàn thiện.
 ## 8. Kiểm thử tích hợp toàn hệ thống
 
 Sẽ cập nhật sau khi hoàn thành các hạng mục triển khai.
+
+
+## Giai đoạn 2 – Kiểm thử chức năng quản lý đơn hàng
+
+### 1. Môi trường kiểm thử
+
+- Nhánh: `feat/sv3-data-bi`.
+- Thời gian: 29/12/2026 – 30/12/2026.
+- Môi trường: Next.js, MySQL, localhost:3000.
+- Công cụ: trình duyệt, Developer Tools, MySQL Workbench và VS Code.
+- Phương pháp: kiểm thử thủ công, đối chiếu cơ sở dữ liệu và kiểm thử hồi quy.
+
+### 2. Kiểm thử API quản lý đơn hàng
+
+| ID | Nội dung kiểm thử | Kết quả mong đợi | Kết quả |
+|---|---|---|---|
+| ORD-01 | Danh sách và phân trang | Trả về dữ liệu đúng phân trang | PASS |
+| ORD-02 | Lọc trạng thái | Đúng trạng thái được chọn | PASS |
+| ORD-03 | Lọc kết hợp | Đáp ứng các điều kiện lọc | PASS |
+| ORD-04 | Tìm kiếm mã đơn hàng | Trả về đơn hàng phù hợp | PASS |
+| ORD-05 | Chi tiết đơn hàng | Hiển thị đầy đủ dữ liệu liên quan | PASS |
+| ORD-06 | Đối chiếu tài chính MySQL | Số liệu API khớp truy vấn SQL | PASS |
+| ORD-07 | Đơn hàng không tồn tại | HTTP 404 | PASS |
+| ORD-08 | Chuyển trạng thái hợp lệ | HTTP 200 | PASS |
+| ORD-09 | Chuyển trạng thái không hợp lệ | HTTP 409 | PASS |
+| ORD-10 | Trạng thái đầu vào không hợp lệ | HTTP 400 | PASS |
+| ORD-11 | Cập nhật cùng trạng thái | Không thay đổi dữ liệu | PASS |
+| ORD-12 | VNPAY chưa thanh toán | Từ chối xác nhận đơn hàng | PASS |
+| ORD-13 | VNPAY đã thanh toán giả lập | Cho phép xác nhận đơn hàng | PASS |
+| ORD-14 | Quy trình chuyển trạng thái | Thực hiện đúng trình tự | PASS |
+| ORD-15 | Bảo vệ trạng thái cuối | Không cho chuyển ngược trạng thái | PASS |
+| ORD-16 | Đối chiếu trạng thái MySQL | Dữ liệu được cập nhật chính xác | PASS |
+
+Minh chứng: ảnh 42–57.
+
+### 3. Kiểm thử giao diện
+
+| ID | Nội dung kiểm thử | Kết quả mong đợi | Kết quả |
+|---|---|---|---|
+| UI-01 | Hiển thị danh sách | Danh sách đơn hàng hiển thị đúng | PASS |
+| UI-02 | Tìm kiếm | Trả về đơn hàng phù hợp | PASS |
+| UI-03 | Lọc trạng thái | Hiển thị đúng trạng thái | PASS |
+| UI-04 | Lọc kết hợp | Đáp ứng các điều kiện lọc | PASS |
+| UI-05 | Sắp xếp tổng tiền | Đúng thứ tự tăng hoặc giảm | PASS |
+| UI-06 | Phân trang | Điều hướng trang chính xác | PASS |
+| UI-07 | Không có kết quả | Hiển thị trạng thái rỗng | PASS |
+| UI-08 | Chi tiết đơn hàng | Hiển thị thông tin liên quan | PASS |
+| UI-09 | Tài chính và thanh toán | Hiển thị dữ liệu cho ADMIN | PASS |
+| UI-10 | Cập nhật trạng thái | Cập nhật giao diện và dữ liệu | PASS |
+| UI-11 | Đơn hàng đã hoàn thành | Không cho chuyển trạng thái | PASS |
+
+Minh chứng: ảnh 58–68.
+
+### 4. Kiểm thử phân quyền và bảo mật
+
+| ID | Nội dung kiểm thử | Kết quả mong đợi | Kết quả |
+|---|---|---|---|
+| SEC-01 | STAFF truy cập danh sách | Cho phép truy cập | PASS |
+| SEC-02 | STAFF xem chi tiết trên UI | Ẩn giá vốn và lợi nhuận | PASS |
+| SEC-03 | STAFF xem API chi tiết | Không trả về tổng giá vốn và lợi nhuận | PASS |
+| SEC-04 | STAFF cập nhật trạng thái | Cho phép thao tác hợp lệ | PASS |
+| SEC-05 | CUSTOMER truy cập trang quản trị | Từ chối truy cập | PASS |
+| SEC-06 | CUSTOMER gọi API danh sách | HTTP 403 | PASS sau sửa lỗi |
+| SEC-07 | CUSTOMER gọi API chi tiết | HTTP 403 | PASS sau sửa lỗi |
+| SEC-08 | CUSTOMER gọi API cập nhật | HTTP 403 | PASS sau sửa lỗi |
+| SEC-09 | Guest gọi API danh sách | HTTP 401 | PASS |
+| SEC-10 | Guest gọi API chi tiết | HTTP 401 | PASS |
+| SEC-11 | Guest gọi API sản phẩm | HTTP 401 | PASS |
+| SEC-12 | CUSTOMER gọi API sản phẩm | HTTP 403 | PASS |
+| SEC-13 | Kiểm thử hồi quy STAFF | HTTP 200 | PASS |
+| SEC-14 | Kiểm thử hồi quy ADMIN | HTTP 200 | PASS |
+| SEC-15 | Kiểm tra SecurityLog | Ghi nhận truy cập trái quyền | PASS |
+
+Minh chứng: ảnh 69–83.
+
+### 5. Lỗi phát hiện trong quá trình kiểm thử
+
+#### BUG-01: API chưa chặn đúng truy cập trái quyền
+
+- Mức độ: nghiêm trọng.
+- Hiện tượng: CUSTOMER có thể truy cập API danh sách đơn hàng.
+- Nguyên nhân: kiểm tra sai kiểu dữ liệu trả về của requireRoleWithAudit bằng instanceof Response.
+- Khắc phục: kiểm tra auth.errorResponse và trả về phản hồi lỗi tương ứng.
+- Rà soát: 10 vị trí sử dụng requireRoleWithAudit đều xử lý đúng errorResponse sau khi kiểm tra.
+- Kết quả: kiểm thử hồi quy CUSTOMER, Guest, STAFF và ADMIN đạt theo xác nhận thực hiện.
+- Trạng thái: đã khắc phục.
+- Minh chứng: ảnh 74a và các ảnh kiểm thử hồi quy liên quan.
+
+#### BUG-02: Lỗi hiển thị chi tiết đơn hàng
+
+- Hiện tượng: giao diện không đọc được danh sách sản phẩm trong đơn hàng.
+- Nguyên nhân: truy cập sai cấp dữ liệu JSON trả về từ API.
+- Khắc phục: sử dụng result.data.order thay cho result.data.
+- Kết quả: giao diện chi tiết hoạt động sau khi sửa.
+- Trạng thái: đã khắc phục.
+
+### 6. Kiểm tra dữ liệu và mã nguồn
+
+| ID | Nội dung kiểm tra | Kết quả |
+|---|---|---|
+| SYS-01 | Xác nhận dữ liệu giả lập trước khi xóa | PASS |
+| SYS-02 | Dọn dữ liệu và kiểm tra số lượng bản ghi | PASS |
+| SYS-03 | Kiểm tra TypeScript | Đã thực hiện |
+| SYS-04 | Kiểm tra ESLint | Đã thực hiện |
+
+Số lượng dữ liệu sau khi dọn dẹp:
+
+| Bảng | Số bản ghi |
+|---|---:|
+| Order | 30 |
+| OrderItem | 177 |
+| Payment | 30 |
+| Product | 64 |
+
+Nhật ký SecurityLog được giữ lại để phục vụ phân tích bảo mật.
+
+Minh chứng: ảnh 84–86.
+
+### 7. Tổng hợp kết quả
+
+| Nhóm kiểm thử | Số trường hợp đạt |
+|---|---:|
+| API quản lý đơn hàng | 16/16 |
+| Giao diện | 11/11 |
+| Phân quyền và bảo mật | 15/15 |
+| Kiểm tra dữ liệu | 2/2 |
+| Tổng cộng | 44/44 |
+
+Kết quả trên là kết quả kiểm thử thủ công do sinh viên thực hiện và xác nhận, bao gồm các trường hợp được kiểm thử lại sau khi sửa lỗi.
+
+TypeScript và ESLint được ghi nhận riêng, không tính vào tổng số 44 trường hợp kiểm thử chức năng.
+
+### 8. Giới hạn kiểm thử
+
+- Chưa thực hiện kiểm thử tải lớn và kiểm thử đồng thời chuyên sâu.
+- Chưa kiểm thử giao dịch VNPAY thực tế.
+- Chưa kiểm thử đầy đủ nghiệp vụ thanh toán trả góp.
+- Chưa triển khai nghiệp vụ hủy đơn, hoàn tiền và hoàn trả tồn kho.
+- Chưa có bộ kiểm thử tự động đầy đủ cho chức năng quản lý đơn hàng.
+- Cần tiếp tục kiểm thử tích hợp với các chức năng của thành viên khác.

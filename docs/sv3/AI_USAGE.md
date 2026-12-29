@@ -43,3 +43,40 @@
 ChatGPT được sử dụng để hỗ trợ quá trình phân tích, xây dựng mã nguồn, xử lý lỗi và kiểm thử. Sinh viên trực tiếp thực hiện các thao tác triển khai, kiểm tra kết quả và quản lý phiên bản trên dự án TechForge PC.
 
 Nhật ký này sẽ được cập nhật theo các hạng mục tiếp theo của SV3.
+
+
+## Giai đoạn 2 – Quản lý đơn hàng
+
+### 1. Công cụ AI sử dụng
+
+- Công cụ: ChatGPT.
+- Thời gian: 29/12/2026 – 30/12/2026.
+- Mục đích: Hỗ trợ phát triển, kiểm thử và hoàn thiện chức năng quản lý đơn hàng.
+
+### 2. Nội dung được AI hỗ trợ
+
+- Phân tích cấu trúc cơ sở dữ liệu và yêu cầu nghiệp vụ.
+- Đề xuất và cung cấp mã nguồn API quản lý đơn hàng.
+- Hỗ trợ xây dựng giao diện danh sách và chi tiết đơn hàng.
+- Xây dựng quy tắc chuyển trạng thái và kiểm tra điều kiện thanh toán.
+- Hướng dẫn tính toán doanh thu, giá vốn và lợi nhuận gộp.
+- Đề xuất các trường hợp kiểm thử API, giao diện và phân quyền.
+- Hỗ trợ viết truy vấn SQL để đối chiếu và dọn dữ liệu kiểm thử.
+- Hỗ trợ phát hiện, phân tích và khắc phục lỗi.
+- Hỗ trợ tổng hợp worklog và tài liệu kiểm thử.
+
+### 3. Quá trình kiểm tra và hiệu chỉnh
+
+- Sinh viên trực tiếp thao tác trên VS Code, trình duyệt và MySQL Workbench.
+- Kiểm tra mã nguồn được AI đề xuất trong môi trường dự án.
+- Thực hiện kiểm thử chức năng và lưu ảnh minh chứng.
+- Phát hiện lỗi phân quyền RBAC trong mã nguồn do AI đề xuất, liên quan đến việc xử lý sai giá trị trả về của requireRoleWithAudit.
+- Đối chiếu mã nguồn xác thực thực tế, sửa điều kiện kiểm tra phân quyền và thực hiện kiểm thử hồi quy.
+- Khắc phục lỗi xử lý cấu trúc JSON trong giao diện chi tiết đơn hàng.
+- Kiểm tra và dọn dữ liệu giả lập sau khi hoàn thành kiểm thử.
+
+### 4. Phạm vi và trách nhiệm
+
+AI được sử dụng để hỗ trợ phân tích, cung cấp mã nguồn, hướng dẫn triển khai, xử lý lỗi và soạn tài liệu. Sinh viên trực tiếp tích hợp mã nguồn, thực hiện kiểm thử, kiểm tra kết quả và chịu trách nhiệm đối với phần công việc được phân công.
+
+Các đề xuất của AI được kiểm tra trong môi trường dự án trước khi đưa vào nhánh phát triển. Kết quả kiểm thử và minh chứng được thu thập từ môi trường thực hành của sinh viên.
