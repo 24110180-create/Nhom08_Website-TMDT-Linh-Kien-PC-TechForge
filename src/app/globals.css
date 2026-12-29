@@ -465,6 +465,21 @@ html.dark header [data-nav-mega] a:hover.hover\:bg-slate-100 {
   background-color: #f1f5f9 !important;
 }
 
+/* Fix ô icon bị đổi đen khi hover trong popup Danh mục ở Dark Mode */
+html.dark header [data-nav-mega] .md\:col-span-8 .group:hover span.rounded-lg {
+  background-color: #e11d48 !important;
+  color: #ffffff !important;
+}
+
+html.dark header [data-nav-mega] .md\:col-span-8 .group:hover p.text-\[\#0F172A\] {
+  color: #e11d48 !important;
+}
+
+html.dark header [data-nav-mega] .md\:col-span-4 .group:hover span.rounded-md {
+  background-color: #0f172a !important;
+  color: #ffffff !important;
+}
+
 /* Nút carousel mũi tên tĩnh lặng */
 html.dark button[aria-label^="Trượt "] {
   background-color: rgba(17, 22, 34, 0.94) !important;

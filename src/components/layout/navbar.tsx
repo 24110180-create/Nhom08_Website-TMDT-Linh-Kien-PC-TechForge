@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
+  ArrowUp,
   BarChart3,
   Box,
   ChevronDown,
@@ -90,6 +91,7 @@ export function Navbar() {
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [megaOpen, setMegaOpen] = useState(false);
   const [pastHero, setPastHero] = useState(false);
+  const [showBackToTop, setShowBackToTop] = useState(false);
   const [user, setUser] = useState<NavUser | null>(null);
   const { resolvedTheme, setTheme } = useTheme();
   const [themeMounted, setThemeMounted] = useState(false);
@@ -103,13 +105,15 @@ export function Navbar() {
   }, []);
 
   // Hướng 1: Trên Trang chủ (/), ẩn nút "Danh mục" khi còn nhìn thấy Sidebar trái (Hero)
-  // và tự hiện lại ngay khi cuộn qua khỏi Hero (scrollY > 460px).
+  // và tự hiện lại ngay khi cuộn qua khỏi Hero (scrollY > 460px); đồng thời hiện nút ↑ Về đầu trang.
   useEffect(() => {
-    if (!isHome) return;
     const checkScroll = () => {
       const next = window.scrollY > 460;
-      setPastHero((prev) => (prev === next ? prev : next));
-      if (!next) setMegaOpen(false);
+      setShowBackToTop((prev) => (prev === next ? prev : next));
+      if (isHome) {
+        setPastHero((prev) => (prev === next ? prev : next));
+        if (!next) setMegaOpen(false);
+      }
     };
     const t = setTimeout(checkScroll, 0);
     window.addEventListener("scroll", checkScroll, { passive: true });
@@ -118,6 +122,16 @@ export function Navbar() {
       window.removeEventListener("scroll", checkScroll);
     };
   }, [isHome]);
+
+  function handleMegaCategoryClick(e: React.MouseEvent<HTMLAnchorElement>, code: CategoryCode) {
+    setMegaOpen(false);
+    if (!isHome) return;
+    const target = document.getElementById(`cat-${code.toLowerCase()}`);
+    if (target) {
+      e.preventDefault();
+      target.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  }
 
   const showDesktopCats = !isHome || pastHero;
 
@@ -304,8 +318,8 @@ export function Navbar() {
                         return (
                           <Link
                             key={code}
-                            href={`/products?category=${code}`}
-                            onClick={() => setMegaOpen(false)}
+                            href={isHome ? `#cat-${code.toLowerCase()}` : `/products?category=${code}`}
+                            onClick={(e) => handleMegaCategoryClick(e, code)}
                             className="group flex items-start gap-2.5 rounded-xl border border-transparent p-2 transition-all hover:border-rose-200 hover:bg-rose-50/50"
                           >
                             <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-slate-100 text-slate-700 transition-colors group-hover:bg-[#E11D48] group-hover:text-white">
@@ -337,8 +351,8 @@ export function Navbar() {
                           return (
                             <Link
                               key={code}
-                              href={`/products?category=${code}`}
-                              onClick={() => setMegaOpen(false)}
+                              href={isHome ? `#cat-${code.toLowerCase()}` : `/products?category=${code}`}
+                              onClick={(e) => handleMegaCategoryClick(e, code)}
                               className="group flex items-center gap-2.5 rounded-lg p-2 transition-colors hover:bg-slate-100"
                             >
                               <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-slate-100 text-slate-700 group-hover:bg-slate-900 group-hover:text-white">
@@ -809,6 +823,19 @@ export function Navbar() {
             </div>
           </aside>
         </div>
+      )}
+
+      {/* Compact Floating Back-to-Top Button */}
+      {showBackToTop && (
+        <button
+          type="button"
+          onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+          title="Về đầu trang"
+          aria-label="Về đầu trang"
+          className="fixed right-5 bottom-5 z-30 flex h-10 w-10 items-center justify-center rounded-full border border-slate-300 bg-white/95 text-[#0F172A] shadow-lg transition-all hover:-translate-y-0.5 hover:border-[#E11D48] hover:text-[#E11D48] active:scale-95"
+        >
+          <ArrowUp className="h-4 w-4" />
+        </button>
       )}
     </>
   );
