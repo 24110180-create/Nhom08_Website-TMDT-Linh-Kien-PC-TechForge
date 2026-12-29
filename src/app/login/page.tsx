@@ -1,31 +1,52 @@
 "use client";
 
 import { Suspense, useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Cpu, Lock, Mail, ShieldCheck, UserCheck } from "lucide-react";
+import {
+  ArrowLeft,
+  ArrowRight,
+  Briefcase,
+  Check,
+  Cpu,
+  Eye,
+  EyeOff,
+  Loader2,
+  Lock,
+  Mail,
+  ShieldCheck,
+  User,
+} from "lucide-react";
+import { toast } from "sonner";
 
 const DEMO_ACCOUNTS = [
   {
-    label: "Demo Admin",
+    label: "Admin",
+    roleHint: "BI Dashboard",
     email: "admin@pcstore.vn",
     password: "123456",
-    badge: "ADMIN · BI Dashboard",
-    cls: "border-rose-200 bg-rose-50 text-rose-700 hover:bg-rose-100",
+    icon: ShieldCheck,
+    iconTint: "text-rose-300",
+    glowHover: "hover:border-rose-300/70 hover:bg-rose-500/20",
   },
   {
-    label: "Demo Staff",
+    label: "Staff",
+    roleHint: "Vận hành kho",
     email: "staff@pcstore.vn",
     password: "123456",
-    badge: "STAFF · Vận hành kho",
-    cls: "border-amber-200 bg-amber-50 text-amber-800 hover:bg-amber-100",
+    icon: Briefcase,
+    iconTint: "text-amber-300",
+    glowHover: "hover:border-amber-300/70 hover:bg-amber-500/20",
   },
   {
-    label: "Demo Customer",
+    label: "Customer",
+    roleHint: "Mua hàng",
     email: "customer@pcstore.vn",
     password: "123456",
-    badge: "CUSTOMER · Mua hàng",
-    cls: "border-emerald-200 bg-emerald-50 text-emerald-700 hover:bg-emerald-100",
+    icon: User,
+    iconTint: "text-emerald-300",
+    glowHover: "hover:border-emerald-300/70 hover:bg-emerald-500/20",
   },
 ];
 
@@ -36,10 +57,15 @@ function LoginForm() {
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
+  const [rememberMe, setRememberMe] = useState(true);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  async function submitLogin(e?: React.FormEvent, override?: { email: string; password: string }) {
+  async function submitLogin(
+    e?: React.FormEvent,
+    override?: { email: string; password: string },
+  ) {
     if (e) e.preventDefault();
     setError(null);
     setLoading(true);
@@ -81,30 +107,171 @@ function LoginForm() {
   }
 
   return (
-    <div className="mx-auto max-w-md px-4 py-12 sm:py-16">
-      <div className="rounded-xl border border-[#E2E8F0] bg-white p-6 shadow-sm sm:p-8">
-        <div className="flex items-center gap-3">
-          <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-[#E11D48] text-white">
-            <Cpu className="h-5 w-5" />
-          </span>
-          <div>
-            <h1 className="text-xl font-extrabold tracking-tight text-[#0F172A]">
-              Đăng nhập TechForge PC
-            </h1>
-            <p className="text-xs text-[#475569]">
-              Xác thực JWT HttpOnly Cookie · Bảo vệ chống brute-force
-            </p>
+    <div className="relative flex min-h-[calc(100svh-4rem)] w-full items-center justify-center overflow-hidden bg-slate-950 px-4 py-10 sm:py-12">
+      {/* Full-bleed twilight alpine sunset backdrop */}
+      <Image
+        src="/images/banners/login-glass-bg.jpg"
+        alt=""
+        fill
+        priority
+        sizes="100vw"
+        aria-hidden="true"
+        className="pointer-events-none scale-[1.02] object-cover object-center"
+      />
+
+      {/* Cinematic atmospheric vignette for high glass readability */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 bg-gradient-to-b from-slate-950/35 via-slate-950/15 to-slate-950/60"
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0"
+        style={{
+          background:
+            "radial-gradient(circle at 25% 20%, rgba(148,163,184,0.18), transparent 45%), radial-gradient(circle at 80% 55%, rgba(225,29,72,0.18), transparent 48%)",
+        }}
+      />
+
+      {/* Back to Store Floating Glass Pill */}
+      <Link
+        href="/"
+        className="absolute top-4 left-4 z-10 inline-flex items-center gap-1.5 rounded-full border border-white/25 bg-white/10 px-3.5 py-1.5 text-xs font-medium text-white backdrop-blur-md transition-all hover:border-white/50 hover:bg-white/20 sm:top-6 sm:left-6"
+      >
+        <ArrowLeft className="h-3.5 w-3.5" />
+        Về trang chủ
+      </Link>
+
+      {/* Centered Frosted Glassmorphism Card */}
+      <div className="relative z-10 w-full max-w-[420px] overflow-hidden rounded-[30px] border border-white/30 bg-white/[0.13] p-7 text-white shadow-[0_28px_90px_-14px_rgba(15,23,42,0.72)] ring-1 ring-inset ring-white/20 backdrop-blur-2xl sm:p-9">
+        {/* Top inner glass specular highlight */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-8 top-0 h-px bg-gradient-to-r from-transparent via-white/75 to-transparent"
+        />
+
+        {/* Brand Mark & Greeting */}
+        <div className="flex flex-col items-center text-center">
+          <div className="flex h-12 w-12 items-center justify-center rounded-2xl border border-white/35 bg-white/15 shadow-[inset_0_1px_0_rgba(255,255,255,0.45)] backdrop-blur-md">
+            <Cpu className="h-6 w-6 stroke-[1.9] text-white" />
           </div>
+          <h1 className="mt-4 text-[28px] font-bold tracking-[-0.025em] text-white drop-shadow-[0_2px_10px_rgba(0,0,0,0.22)] sm:text-[31px]">
+            Welcome Back
+          </h1>
+          <p className="mt-1 text-[13.5px] text-white/80">
+            Đăng nhập để tiếp tục hành trình Build PC cùng TechForge.
+          </p>
         </div>
 
-        {/* 3 nút điền nhanh tài khoản Demo bảo vệ đồ án */}
-        <div className="mt-6 rounded-xl border border-slate-200 bg-[#F8FAFC] p-3.5">
-          <p className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-[#475569]">
-            <ShieldCheck className="h-3.5 w-3.5 text-[#E11D48]" />
-            Tài khoản Demo nhanh (mật khẩu: 123456)
-          </p>
-          <div className="mt-2.5 grid gap-2 sm:grid-cols-3">
-            {DEMO_ACCOUNTS.map((acc) => (
+        {/* Form */}
+        <form onSubmit={(e) => void submitLogin(e)} className="mt-7 space-y-3.5">
+          <div className="relative">
+            <label htmlFor="email" className="sr-only">
+              Địa chỉ email
+            </label>
+            <Mail className="pointer-events-none absolute top-1/2 left-4 h-4 w-4 -translate-y-1/2 text-white/75" />
+            <input
+              id="email"
+              type="email"
+              autoComplete="email"
+              required
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              placeholder="Địa chỉ email"
+              className="w-full rounded-xl border border-white/25 bg-white/[0.08] py-3 pr-4 pl-11 text-[14px] text-white placeholder:text-white/65 outline-none backdrop-blur-md transition-all focus:border-white/65 focus:bg-white/[0.16] focus:ring-2 focus:ring-white/20"
+            />
+          </div>
+
+          <div className="relative">
+            <label htmlFor="password" className="sr-only">
+              Mật khẩu
+            </label>
+            <Lock className="pointer-events-none absolute top-1/2 left-4 h-4 w-4 -translate-y-1/2 text-white/75" />
+            <input
+              id="password"
+              type={showPassword ? "text" : "password"}
+              autoComplete="current-password"
+              required
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              placeholder="Mật khẩu"
+              className="w-full rounded-xl border border-white/25 bg-white/[0.08] py-3 pr-11 pl-11 text-[14px] text-white placeholder:text-white/65 outline-none backdrop-blur-md transition-all focus:border-white/65 focus:bg-white/[0.16] focus:ring-2 focus:ring-white/20"
+            />
+            <button
+              type="button"
+              aria-label={showPassword ? "Ẩn mật khẩu" : "Hiện mật khẩu"}
+              onClick={() => setShowPassword((prev) => !prev)}
+              className="absolute top-1/2 right-3 -translate-y-1/2 rounded-lg p-1 text-white/75 transition-colors hover:bg-white/10 hover:text-white"
+            >
+              {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+            </button>
+          </div>
+
+          {/* Remember Me & Forgot Password */}
+          <div className="flex items-center justify-between pt-0.5 text-[12.5px]">
+            <label className="group flex cursor-pointer items-center gap-2 select-none text-white/85">
+              <input
+                type="checkbox"
+                checked={rememberMe}
+                onChange={(e) => setRememberMe(e.target.checked)}
+                className="sr-only"
+              />
+              <span
+                className={`flex h-4 w-4 items-center justify-center rounded border transition-all ${
+                  rememberMe
+                    ? "border-white bg-white text-[#0F172A]"
+                    : "border-white/45 bg-white/10 text-transparent group-hover:border-white/80"
+                }`}
+              >
+                <Check className="h-3 w-3 stroke-[3]" />
+              </span>
+              Ghi nhớ đăng nhập
+            </label>
+            <button
+              type="button"
+              onClick={() =>
+                toast.info("Tài khoản Demo dùng chung mật khẩu: 123456 (chọn nhanh bên dưới).")
+              }
+              className="text-white/85 transition-colors hover:text-white hover:underline"
+            >
+              Quên mật khẩu?
+            </button>
+          </div>
+
+          {error && (
+            <div className="rounded-xl border border-rose-300/45 bg-rose-950/55 px-3.5 py-2.5 text-xs font-medium text-rose-100 backdrop-blur-md">
+              {error}
+            </div>
+          )}
+
+          {/* Solid White Pill Primary Button */}
+          <button
+            type="submit"
+            disabled={loading}
+            className="group relative mt-1 flex h-12 w-full items-center justify-center rounded-full bg-white px-6 text-[14.5px] font-semibold text-[#0F172A] shadow-[0_12px_32px_rgba(0,0,0,0.28)] transition-all duration-200 hover:bg-white/95 hover:shadow-[0_16px_40px_rgba(255,255,255,0.24)] active:scale-[0.98] disabled:opacity-65"
+          >
+            <span className="inline-flex items-center gap-2">
+              {loading && <Loader2 className="h-4 w-4 animate-spin" />}
+              {loading ? "Đang xác thực..." : "Đăng nhập"}
+            </span>
+            {!loading && (
+              <ArrowRight className="absolute right-5 h-4 w-4 text-[#0F172A] transition-transform duration-200 group-hover:translate-x-1" />
+            )}
+          </button>
+        </form>
+
+        {/* Divider */}
+        <div className="mt-6 flex items-center gap-3 text-[11.5px] text-white/75">
+          <span className="h-px flex-1 bg-white/25" />
+          <span>Hoặc đăng nhập Demo nhanh</span>
+          <span className="h-px flex-1 bg-white/25" />
+        </div>
+
+        {/* 3 Frosted Glass Quick-Demo Buttons */}
+        <div className="mt-3.5 grid grid-cols-3 gap-2.5">
+          {DEMO_ACCOUNTS.map((acc) => {
+            const Icon = acc.icon;
+            return (
               <button
                 key={acc.email}
                 type="button"
@@ -114,74 +281,25 @@ function LoginForm() {
                   setPassword(acc.password);
                   void submitLogin(undefined, acc);
                 }}
-                className={`rounded-lg border px-2 py-2 text-center transition-all active:scale-95 ${acc.cls}`}
+                title={`${acc.email} / ${acc.password} — ${acc.roleHint}`}
+                className={`group flex flex-col items-center justify-center gap-1 rounded-2xl border border-white/25 bg-white/[0.10] px-2 py-2.5 text-white backdrop-blur-md transition-all duration-150 active:scale-[0.96] disabled:opacity-60 ${acc.glowHover}`}
               >
-                <span className="block text-xs font-bold">{acc.label}</span>
-                <span className="mt-0.5 block font-mono text-[9px] opacity-80">
-                  {acc.badge.split("·")[0].trim()}
-                </span>
+                <Icon className={`h-4 w-4 transition-transform group-hover:scale-110 ${acc.iconTint}`} />
+                <span className="text-[12px] font-semibold leading-none">{acc.label}</span>
+                <span className="text-[9.5px] leading-none text-white/70">{acc.roleHint}</span>
               </button>
-            ))}
-          </div>
+            );
+          })}
         </div>
 
-        <form onSubmit={(e) => void submitLogin(e)} className="mt-6 space-y-4">
-          <div>
-            <label htmlFor="email" className="mb-1.5 block text-xs font-semibold text-[#0F172A]">
-              Email
-            </label>
-            <div className="relative">
-              <Mail className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-slate-400" />
-              <input
-                id="email"
-                type="email"
-                required
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                placeholder="ten@pcstore.vn"
-                className="w-full rounded-lg border border-[#E2E8F0] bg-white py-2.5 pr-3 pl-9 text-sm text-[#0F172A] outline-none transition focus:border-[#E11D48] focus:ring-2 focus:ring-rose-500/20"
-              />
-            </div>
-          </div>
-
-          <div>
-            <label htmlFor="password" className="mb-1.5 block text-xs font-semibold text-[#0F172A]">
-              Mật khẩu
-            </label>
-            <div className="relative">
-              <Lock className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-slate-400" />
-              <input
-                id="password"
-                type="password"
-                required
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                placeholder="••••••"
-                className="w-full rounded-lg border border-[#E2E8F0] bg-white py-2.5 pr-3 pl-9 text-sm text-[#0F172A] outline-none transition focus:border-[#E11D48] focus:ring-2 focus:ring-rose-500/20"
-              />
-            </div>
-          </div>
-
-          {error && (
-            <div className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-medium text-rose-700">
-              {error}
-            </div>
-          )}
-
-          <button
-            type="submit"
-            disabled={loading}
-            className="flex w-full items-center justify-center gap-2 rounded-lg bg-[#E11D48] py-2.5 text-sm font-bold text-white transition-all hover:bg-[#BE123C] active:scale-95 disabled:opacity-60"
-          >
-            <UserCheck className="h-4 w-4" />
-            {loading ? "Đang xác thực..." : "Đăng nhập"}
-          </button>
-        </form>
-
-        <p className="mt-5 text-center text-xs text-[#475569]">
+        {/* Switch to Register */}
+        <p className="mt-6 text-center text-[13px] text-white/80">
           Chưa có tài khoản?{" "}
-          <Link href="/register" className="font-bold text-[#E11D48] hover:underline">
-            Đăng ký khách hàng
+          <Link
+            href="/register"
+            className="font-semibold text-white underline-offset-4 transition-colors hover:underline"
+          >
+            Đăng ký ngay
           </Link>
         </p>
       </div>
@@ -193,8 +311,8 @@ export default function LoginPage() {
   return (
     <Suspense
       fallback={
-        <div className="mx-auto max-w-md px-4 py-16">
-          <div className="h-96 animate-pulse rounded-xl border border-[#E2E8F0] bg-white" />
+        <div className="flex min-h-[calc(100svh-4rem)] items-center justify-center bg-slate-950 px-4">
+          <div className="h-[520px] w-full max-w-[420px] animate-pulse rounded-[30px] border border-white/20 bg-white/10 backdrop-blur-xl" />
         </div>
       }
     >
