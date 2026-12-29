@@ -12,6 +12,231 @@
   --warning: #a08965;
 }
 
+/* ============================================================================
+   PROJECT-WIDE DARK GLASS THEME (activated via html.dark from next-themes)
+   Giữ nguyên 100% Light Mode mặc định cho Trang chủ & toàn bộ đồ án.
+   ============================================================================ */
+html.dark {
+  color-scheme: dark;
+  --background: #060b16;
+  --surface: #0f172a;
+  --border: #1e293b;
+  --foreground: #f1f5f9;
+  --muted: #94a3b8;
+}
+
+/* Hiệu ứng lan tròn (View Transitions API) khi gạt Light <-> Dark */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+::view-transition-new(root) {
+  z-index: 9999;
+}
+
+/* Nền trang & bề mặt toàn dự án khi Dark Mode bật */
+html.dark body {
+  background: radial-gradient(circle at 12% 0%, rgba(225, 29, 72, 0.08), transparent 36%),
+    radial-gradient(circle at 88% 10%, rgba(56, 189, 248, 0.08), transparent 40%),
+    #060b16 !important;
+  color: #f1f5f9 !important;
+}
+
+html.dark .bg-\[\#F8FAFC\],
+html.dark .bg-\[\#f8fafc\] {
+  background-color: #060b16 !important;
+}
+
+html.dark .bg-white,
+html.dark .bg-white\/95,
+html.dark .bg-white\/90 {
+  background-color: rgba(15, 23, 42, 0.86) !important;
+  backdrop-filter: blur(12px);
+}
+
+html.dark .bg-slate-50,
+html.dark .bg-slate-50\/70,
+html.dark .bg-slate-50\/80,
+html.dark .bg-\[\#F1F5F9\] {
+  background-color: rgba(30, 41, 59, 0.72) !important;
+}
+
+html.dark .bg-slate-100,
+html.dark .bg-slate-100\/80 {
+  background-color: rgba(30, 41, 59, 0.9) !important;
+}
+
+html.dark .bg-slate-200 {
+  background-color: #334155 !important;
+}
+
+/* Chữ tương phản cao trên nền tối */
+html.dark .text-\[\#0F172A\],
+html.dark .text-\[\#0f172a\],
+html.dark .text-slate-900,
+html.dark .text-slate-800 {
+  color: #f1f5f9 !important;
+}
+
+html.dark .text-\[\#475569\],
+html.dark .text-slate-700,
+html.dark .text-slate-600 {
+  color: #cbd5e1 !important;
+}
+
+html.dark .text-slate-500 {
+  color: #94a3b8 !important;
+}
+
+/* Viền mảnh & ring */
+html.dark .border-\[\#E2E8F0\],
+html.dark .border-slate-200,
+html.dark .border-slate-200\/80,
+html.dark .border-slate-300,
+html.dark .border-slate-100 {
+  border-color: rgba(148, 163, 184, 0.18) !important;
+}
+
+html.dark .divide-slate-100 > :not([hidden]) ~ :not([hidden]) {
+  border-color: rgba(148, 163, 184, 0.14) !important;
+}
+
+html.dark .ring-slate-200\/80,
+html.dark .ring-slate-200 {
+  --tw-ring-color: rgba(148, 163, 184, 0.2) !important;
+}
+
+/* Input, Select, Textarea trong Dark Mode */
+html.dark input:not([type="checkbox"]):not([type="radio"]),
+html.dark select,
+html.dark textarea {
+  background-color: rgba(15, 23, 42, 0.92) !important;
+  color: #f1f5f9 !important;
+  border-color: rgba(148, 163, 184, 0.25) !important;
+}
+
+html.dark input::placeholder,
+html.dark textarea::placeholder {
+  color: #64748b !important;
+}
+
+/* Hover rows mượt */
+html.dark .hover\:bg-slate-50:hover,
+html.dark .hover\:bg-slate-50\/70:hover,
+html.dark .hover\:bg-slate-50\/80:hover,
+html.dark .hover\:bg-slate-100:hover {
+  background-color: rgba(51, 65, 85, 0.55) !important;
+}
+
+/* Giữ các thẻ thông báo pastel dịu dễ đọc trong Dark Mode */
+html.dark .bg-rose-50,
+html.dark .bg-rose-50\/40,
+html.dark .bg-rose-50\/60,
+html.dark .bg-rose-50\/70,
+html.dark .bg-rose-50\/80,
+html.dark .bg-rose-50\/95 {
+  background-color: rgba(225, 29, 72, 0.16) !important;
+}
+
+html.dark .bg-emerald-50,
+html.dark .bg-emerald-50\/40,
+html.dark .bg-emerald-50\/50,
+html.dark .bg-emerald-50\/70,
+html.dark .bg-emerald-50\/80 {
+  background-color: rgba(16, 185, 129, 0.15) !important;
+}
+
+html.dark .bg-amber-50,
+html.dark .bg-amber-50\/40,
+html.dark .bg-amber-50\/60,
+html.dark .bg-amber-50\/70 {
+  background-color: rgba(245, 158, 11, 0.16) !important;
+}
+
+html.dark .bg-blue-50,
+html.dark .bg-blue-50\/70 {
+  background-color: rgba(59, 130, 246, 0.16) !important;
+}
+
+html.dark .bg-violet-50 {
+  background-color: rgba(139, 92, 246, 0.16) !important;
+}
+
+html.dark .bg-orange-50 {
+  background-color: rgba(249, 115, 22, 0.16) !important;
+}
+
+html.dark .text-amber-800,
+html.dark .text-amber-900 {
+  color: #fde68a !important;
+}
+
+html.dark .text-emerald-700,
+html.dark .text-emerald-800,
+html.dark .text-emerald-900 {
+  color: #6ee7b7 !important;
+}
+
+html.dark .text-rose-700,
+html.dark .text-rose-800,
+html.dark .text-rose-900 {
+  color: #fda4af !important;
+}
+
+html.dark .text-blue-700,
+html.dark .text-blue-900 {
+  color: #93c5fd !important;
+}
+
+html.dark .text-violet-700 {
+  color: #c4b5fd !important;
+}
+
+/* Dark Mode cho bản đồ OpenStreetMap (Leaflet) */
+html.dark .leaflet-tile-pane {
+  filter: brightness(0.86) contrast(1.06) invert(0.92) hue-rotate(180deg);
+}
+
+html.dark .leaflet-control-attribution {
+  background: rgba(15, 23, 42, 0.78) !important;
+  color: #cbd5e1 !important;
+}
+
+html.dark .leaflet-control-attribution a {
+  color: #fda4af !important;
+}
+
+/* Helper classes cho 2 thanh Glassy V5 (AdminShell) */
+.glass-sidebar-dark {
+  background: linear-gradient(165deg, rgba(15, 23, 42, 0.94) 0%, rgba(9, 14, 26, 0.92) 100%);
+  backdrop-filter: blur(22px) saturate(140%);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow: 0 24px 50px -18px rgba(2, 6, 23, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+.glass-sidebar-light {
+  background: linear-gradient(165deg, rgba(255, 255, 255, 0.86) 0%, rgba(241, 245, 249, 0.82) 100%);
+  backdrop-filter: blur(22px) saturate(150%);
+  border: 1px solid rgba(15, 23, 42, 0.1);
+  box-shadow: 0 20px 44px -18px rgba(15, 23, 42, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+}
+
+.glass-topbar-dark {
+  background: rgba(15, 23, 42, 0.86);
+  backdrop-filter: blur(20px) saturate(140%);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow: 0 12px 30px -16px rgba(2, 6, 23, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+
+.glass-topbar-light {
+  background: rgba(255, 255, 255, 0.82);
+  backdrop-filter: blur(20px) saturate(150%);
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  box-shadow: 0 10px 28px -16px rgba(15, 23, 42, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.92);
+}
+
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -55,18 +280,23 @@ body {
   animation: flyoutIn 140ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-/* Packing Slip & Invoice A5/A4 Print Styles */
+/* Packing Slip & Invoice A5/A4 Print Styles — luôn ép nền trắng chữ đen khi in */
 @media print {
+  html.dark,
+  html.dark body,
   body {
     background: #ffffff !important;
     color: #000000 !important;
   }
+
   .no-print {
     display: none !important;
   }
+
   .print-only {
     display: block !important;
   }
+
   .print-sheet {
     position: static !important;
     width: 100% !important;
@@ -76,7 +306,9 @@ body {
     border: none !important;
     box-shadow: none !important;
     background: #ffffff !important;
+    color: #000000 !important;
   }
+
   @page {
     size: A5 portrait;
     margin: 8mm;
@@ -89,12 +321,16 @@ body {
 }
 
 ::-webkit-scrollbar-track {
-  background: #f1f5f9;
+  background: transparent;
 }
 
 ::-webkit-scrollbar-thumb {
   background: #cbd5e1;
   border-radius: 9999px;
+}
+
+html.dark ::-webkit-scrollbar-thumb {
+  background: #334155;
 }
 
 ::-webkit-scrollbar-thumb:hover {

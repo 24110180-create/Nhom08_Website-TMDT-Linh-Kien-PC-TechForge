@@ -31,11 +31,11 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   return (
     <Suspense
       fallback={
-        <div className="flex min-h-screen bg-[#F8FAFC]">
-          <div className="hidden w-[252px] bg-[#0F172A] lg:block" />
-          <div className="flex-1 p-6">
-            <div className="h-14 animate-pulse rounded-xl bg-white" />
-            <div className="mt-5 h-96 animate-pulse rounded-2xl bg-white" />
+        <div className="flex min-h-screen gap-4 bg-[#F8FAFC] p-3">
+          <div className="hidden w-[260px] rounded-2xl bg-slate-900/10 lg:block" />
+          <div className="flex-1 space-y-5">
+            <div className="h-14 animate-pulse rounded-2xl bg-white" />
+            <div className="h-96 animate-pulse rounded-2xl bg-white" />
           </div>
         </div>
       }

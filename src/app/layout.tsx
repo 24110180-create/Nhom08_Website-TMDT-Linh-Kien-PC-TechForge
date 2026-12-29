@@ -4,6 +4,7 @@ import { Inter } from "next/font/google";
 import { Footer } from "@/components/layout/footer";
 import { Navbar } from "@/components/layout/navbar";
 import { StorefrontChrome } from "@/components/layout/storefront-chrome";
+import { AppThemeProvider } from "@/components/providers/theme-provider";
 import { TrackingProvider } from "@/components/providers/tracking-provider";
 import { Toaster } from "@/components/ui/sonner";
 import "./globals.css";
@@ -29,34 +30,37 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html
       lang="vi"
       data-scroll-behavior="smooth"
+      suppressHydrationWarning
       className={`${inter.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col bg-[#F8FAFC] text-[#0F172A] selection:bg-rose-500/20 selection:text-rose-900">
-        <a
-          href="#main-content"
-          className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-lg focus:bg-[#E11D48] focus:px-4 focus:py-2 focus:text-xs focus:font-semibold focus:text-white"
-        >
-          Chuyển đến nội dung chính
-        </a>
-        <Suspense fallback={null}>
-          <TrackingProvider />
-        </Suspense>
-        <StorefrontChrome>
-          <Suspense
-            fallback={
-              <header className="sticky top-0 z-40 h-16 border-b border-slate-800 bg-slate-900/90 backdrop-blur-md" />
-            }
+        <AppThemeProvider>
+          <a
+            href="#main-content"
+            className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-lg focus:bg-[#E11D48] focus:px-4 focus:py-2 focus:text-xs focus:font-semibold focus:text-white"
           >
-            <Navbar />
+            Chuyển đến nội dung chính
+          </a>
+          <Suspense fallback={null}>
+            <TrackingProvider />
           </Suspense>
-        </StorefrontChrome>
-        <main id="main-content" className="flex-1">
-          {children}
-        </main>
-        <StorefrontChrome>
-          <Footer />
-        </StorefrontChrome>
-        <Toaster richColors position="top-right" />
+          <StorefrontChrome>
+            <Suspense
+              fallback={
+                <header className="sticky top-0 z-40 h-16 border-b border-slate-800 bg-slate-900/90 backdrop-blur-md" />
+              }
+            >
+              <Navbar />
+            </Suspense>
+          </StorefrontChrome>
+          <main id="main-content" className="flex-1">
+            {children}
+          </main>
+          <StorefrontChrome>
+            <Footer />
+          </StorefrontChrome>
+          <Toaster richColors position="top-right" />
+        </AppThemeProvider>
       </body>
     </html>
   );
