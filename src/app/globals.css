@@ -18,21 +18,21 @@
 }
 
 /* ============================================================================
-   PROJECT-WIDE DARK GLASS THEME (activated via html.dark from next-themes)
-   Giữ nguyên 100% Light Mode mặc định cho Trang chủ & toàn bộ đồ án.
+   PROJECT-WIDE CYBER-OBSIDIAN DARK GLASS THEME (html.dark via next-themes)
+   Light Mode vẫn giữ nguyên 100% làm mặc định cho Trang chủ & đồ án.
    ============================================================================ */
 html.dark {
   color-scheme: dark;
-  --background: #060b16;
-  --surface: #0f172a;
+  --background: #040711;
+  --surface: #0c1324;
   --border: #1e293b;
   --foreground: #f1f5f9;
   --muted: #94a3b8;
-  --frame-highlight: rgba(255, 255, 255, 0.09);
-  --frame-edge: rgba(148, 163, 184, 0.2);
-  --frame-edge-hover: rgba(244, 63, 94, 0.45);
-  --frame-shadow: 0 1px 0 rgba(255, 255, 255, 0.06) inset, 0 14px 36px -20px rgba(2, 6, 23, 0.8);
-  --frame-shadow-hover: 0 1px 0 rgba(255, 255, 255, 0.12) inset, 0 18px 42px -18px rgba(225, 29, 72, 0.28);
+  --frame-highlight: rgba(255, 255, 255, 0.11);
+  --frame-edge: rgba(148, 163, 184, 0.22);
+  --frame-edge-hover: rgba(251, 113, 133, 0.55);
+  --frame-shadow: 0 1px 0 rgba(255, 255, 255, 0.07) inset, 0 16px 40px -20px rgba(0, 0, 0, 0.85);
+  --frame-shadow-hover: 0 1px 0 rgba(255, 255, 255, 0.14) inset, 0 20px 44px -16px rgba(244, 63, 94, 0.32), 0 0 0 1px rgba(251, 113, 133, 0.28);
 }
 
 /* Hiệu ứng lan tròn (View Transitions API) khi gạt Light <-> Dark */
@@ -48,7 +48,6 @@ html.dark {
 
 /* ============================================================================
    VIỀN KHUNG ĐA LỚP SẮC NÉT TRÊN TOÀN DỰ ÁN (Light & Dark Mode)
-   Tạo đường viền kính mảnh, ánh sáng cạnh trên (specular top edge) & chiều sâu.
    ============================================================================ */
 .rounded-2xl.bg-white,
 .rounded-xl.bg-white,
@@ -77,46 +76,70 @@ button.rounded-2xl.ring-1:hover {
   box-shadow: inset 0 1px 0 var(--frame-highlight), var(--frame-shadow-hover);
 }
 
-/* Nền trang & bề mặt toàn dự án khi Dark Mode bật */
+/* Nền trang Cyber-Obsidian với aura Crimson + Electric Cyan + Indigo */
 html.dark body {
-  background: radial-gradient(circle at 10% 0%, rgba(225, 29, 72, 0.14), transparent 36%),
-    radial-gradient(circle at 90% 8%, rgba(56, 189, 248, 0.12), transparent 38%),
-    radial-gradient(circle at 50% 100%, rgba(99, 102, 241, 0.1), transparent 44%),
-    #060b16 !important;
+  background:
+    radial-gradient(900px circle at 8% -4%, rgba(225, 29, 72, 0.16), transparent 55%),
+    radial-gradient(760px circle at 94% 4%, rgba(6, 182, 212, 0.13), transparent 50%),
+    radial-gradient(880px circle at 50% 96%, rgba(99, 102, 241, 0.12), transparent 58%),
+    #040711 !important;
   color: #f1f5f9 !important;
 }
 
+/* Các nền trắng & trắng trong suốt (fix sạch chip specs trắng-trên-trắng!) */
 html.dark .bg-\[\#F8FAFC\],
 html.dark .bg-\[\#f8fafc\] {
-  background-color: #060b16 !important;
+  background-color: #070d1b !important;
 }
 
 html.dark .bg-white,
 html.dark .bg-white\/95,
 html.dark .bg-white\/90 {
-  background-color: rgba(15, 23, 42, 0.84) !important;
+  background-color: rgba(12, 19, 36, 0.88) !important;
   backdrop-filter: blur(14px);
 }
 
-html.dark .bg-slate-50,
-html.dark .bg-slate-50\/70,
-html.dark .bg-slate-50\/80,
+/* Chip thông số kỹ thuật bên trong Product Card & nút kính nhỏ */
+html.dark .bg-white\/85,
+html.dark .bg-white\/80,
+html.dark .bg-white\/75,
+html.dark .bg-white\/70,
+html.dark .bg-white\/65,
+html.dark .bg-white\/60 {
+  background-color: rgba(30, 41, 59, 0.9) !important;
+  color: #e2e8f0 !important;
+  box-shadow: inset 0 0 0 1px rgba(148, 163, 184, 0.22);
+}
+
+/* Hộp nền chứa nhóm spec chips bên trong Product Card (hiệu ứng khay chìm) */
 html.dark .bg-\[\#F1F5F9\] {
-  background-color: rgba(30, 41, 59, 0.72) !important;
+  background-color: rgba(4, 9, 20, 0.72) !important;
+  box-shadow: inset 0 0 0 1px rgba(148, 163, 184, 0.14);
+}
+
+html.dark .bg-slate-50,
+html.dark .bg-slate-50\/50,
+html.dark .bg-slate-50\/60,
+html.dark .bg-slate-50\/70,
+html.dark .bg-slate-50\/80 {
+  background-color: rgba(17, 26, 46, 0.78) !important;
 }
 
 html.dark .bg-slate-100,
 html.dark .bg-slate-100\/80 {
-  background-color: rgba(30, 41, 59, 0.9) !important;
+  background-color: rgba(30, 41, 59, 0.88) !important;
 }
 
-html.dark .bg-slate-200 {
-  background-color: #334155 !important;
+html.dark .bg-slate-200,
+html.dark .bg-slate-200\/70 {
+  background-color: rgba(51, 65, 85, 0.85) !important;
 }
 
-/* Chữ tương phản cao trên nền tối */
+/* Chữ tương phản cao trên nền tối (fix sạch menu danh mục Hero Sidebar!) */
 html.dark .text-\[\#0F172A\],
 html.dark .text-\[\#0f172a\],
+html.dark .text-\[\#1E293B\],
+html.dark .text-\[\#1e293b\],
 html.dark .text-slate-900,
 html.dark .text-slate-800 {
   color: #f1f5f9 !important;
@@ -132,6 +155,68 @@ html.dark .text-slate-500 {
   color: #94a3b8 !important;
 }
 
+html.dark .text-slate-400 {
+  color: #94a3b8 !important;
+}
+
+/* Accent màu sáng rực rỡ trên nền tối: giá đỏ san hô neon & link xanh cyan */
+html.dark .text-\[\#E11D48\],
+html.dark .text-\[\#e11d48\] {
+  color: #fb7185 !important;
+}
+
+html.dark .text-blue-600 {
+  color: #38bdf8 !important;
+}
+
+html.dark .text-blue-700 {
+  color: #7dd3fc !important;
+}
+
+/* Nút CTA đỏ vẫn giữ chữ trắng sắc nét */
+html.dark .bg-\[\#E11D48\] {
+  background: linear-gradient(135deg, #f43f5e 0%, #e11d48 100%) !important;
+  color: #ffffff !important;
+  box-shadow: 0 6px 18px -6px rgba(244, 63, 94, 0.55);
+}
+
+html.dark .hover\:bg-\[\#BE123C\]:hover {
+  background: linear-gradient(135deg, #e11d48 0%, #be123c 100%) !important;
+}
+
+/* Badge Giảm % (solid ruby obsidian glass — nổi rõ trên CẢ ảnh sáng lẫn ảnh tối!) */
+html.dark .bg-rose-50\/95 {
+  background-color: rgba(15, 23, 42, 0.88) !important;
+  color: #fb7185 !important;
+  backdrop-filter: blur(8px);
+  box-shadow: inset 0 0 0 1px rgba(251, 113, 133, 0.5), 0 4px 12px -4px rgba(0, 0, 0, 0.6) !important;
+}
+
+/* Thanh tiến trình Flash Sale glowing */
+html.dark .bg-rose-100 {
+  background-color: rgba(255, 255, 255, 0.12) !important;
+}
+
+/* Khung Flash Sale có viền phát sáng ruby nhẹ */
+html.dark section[aria-labelledby="flash-sale-heading"] {
+  border-color: rgba(251, 113, 133, 0.35) !important;
+  background:
+    radial-gradient(600px circle at 10% 0%, rgba(225, 29, 72, 0.22), transparent 55%),
+    radial-gradient(500px circle at 95% 100%, rgba(245, 158, 11, 0.14), transparent 52%),
+    #0b1120 !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.14),
+    0 20px 50px -22px rgba(225, 29, 72, 0.38) !important;
+}
+
+/* Nút carousel mũi tên nổi rõ dạng Dark Glass */
+html.dark button[aria-label^="Trượt "] {
+  background-color: rgba(15, 23, 42, 0.92) !important;
+  border-color: rgba(255, 255, 255, 0.25) !important;
+  color: #f8fafc !important;
+  box-shadow: 0 10px 24px -6px rgba(0, 0, 0, 0.75) !important;
+}
+
 /* Viền mảnh & ring sắc nét trong Dark Mode */
 html.dark .border-\[\#E2E8F0\],
 html.dark .border-slate-200,
@@ -141,13 +226,27 @@ html.dark .border-slate-100 {
   border-color: rgba(148, 163, 184, 0.22) !important;
 }
 
+html.dark .border-rose-200,
+html.dark .border-rose-200\/90 {
+  border-color: rgba(251, 113, 133, 0.38) !important;
+}
+
+html.dark .border-blue-200 {
+  border-color: rgba(56, 189, 248, 0.38) !important;
+}
+
 html.dark .divide-slate-100 > :not([hidden]) ~ :not([hidden]) {
   border-color: rgba(148, 163, 184, 0.16) !important;
 }
 
 html.dark .ring-slate-200\/80,
 html.dark .ring-slate-200 {
-  --tw-ring-color: rgba(255, 255, 255, 0.12) !important;
+  --tw-ring-color: rgba(255, 255, 255, 0.13) !important;
+}
+
+html.dark .ring-rose-200\/90,
+html.dark .ring-rose-200 {
+  --tw-ring-color: rgba(251, 113, 133, 0.42) !important;
 }
 
 /* Input, Select, Textarea có viền bevel rõ nét */
@@ -184,8 +283,7 @@ html.dark .bg-rose-50,
 html.dark .bg-rose-50\/40,
 html.dark .bg-rose-50\/60,
 html.dark .bg-rose-50\/70,
-html.dark .bg-rose-50\/80,
-html.dark .bg-rose-50\/95 {
+html.dark .bg-rose-50\/80 {
   background-color: rgba(225, 29, 72, 0.16) !important;
 }
 
@@ -194,7 +292,7 @@ html.dark .bg-emerald-50\/40,
 html.dark .bg-emerald-50\/50,
 html.dark .bg-emerald-50\/70,
 html.dark .bg-emerald-50\/80 {
-  background-color: rgba(16, 185, 129, 0.15) !important;
+  background-color: rgba(16, 185, 129, 0.16) !important;
 }
 
 html.dark .bg-amber-50,
@@ -206,7 +304,7 @@ html.dark .bg-amber-50\/70 {
 
 html.dark .bg-blue-50,
 html.dark .bg-blue-50\/70 {
-  background-color: rgba(59, 130, 246, 0.16) !important;
+  background-color: rgba(56, 189, 248, 0.15) !important;
 }
 
 html.dark .bg-violet-50 {
@@ -234,9 +332,8 @@ html.dark .text-rose-900 {
   color: #fda4af !important;
 }
 
-html.dark .text-blue-700,
 html.dark .text-blue-900 {
-  color: #93c5fd !important;
+  color: #bae6fd !important;
 }
 
 html.dark .text-violet-700 {
@@ -273,11 +370,10 @@ html.dark .admin-glass-canvas {
     radial-gradient(720px circle at 6% 4%, rgba(225, 29, 72, 0.18), transparent 58%),
     radial-gradient(620px circle at 92% 8%, rgba(56, 189, 248, 0.15), transparent 56%),
     radial-gradient(760px circle at 14% 94%, rgba(168, 85, 247, 0.14), transparent 60%),
-    #050a14;
+    #040711;
 }
 
-/* Pseudo-element specular rim light (sáng mạnh ở góc trên-trái, tan dần xuống dưới-phải)
-   KHÔNG đặt position: relative ở đây để không ghi đè class fixed / sticky của Tailwind v4! */
+/* KHÔNG đặt position: relative ở đây để không ghi đè class fixed / sticky của Tailwind v4! */
 @layer components {
   .glass-rim {
     isolation: isolate;

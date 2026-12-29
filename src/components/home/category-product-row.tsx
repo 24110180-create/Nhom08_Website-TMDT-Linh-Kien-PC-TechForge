@@ -116,7 +116,7 @@ export function CategoryProductRow({
           type="button"
           onClick={() => scrollTrack("left")}
           aria-label={`Trượt trái danh mục ${title}`}
-          className="absolute top-1/2 -left-2.5 z-10 hidden h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full border border-slate-200 bg-white/95 text-[#0F172A] shadow-md transition-all hover:border-rose-400 hover:text-[#E11D48] md:flex"
+          className="absolute top-[28%] -left-3.5 z-10 hidden h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full border border-slate-200 bg-white/95 text-[#0F172A] shadow-lg backdrop-blur-md transition-all hover:scale-105 hover:border-rose-400 hover:text-[#E11D48] md:flex"
         >
           <ChevronLeft className="h-5 w-5" />
         </button>
@@ -139,7 +139,7 @@ export function CategoryProductRow({
           type="button"
           onClick={() => scrollTrack("right")}
           aria-label={`Trượt phải danh mục ${title}`}
-          className="absolute top-1/2 -right-2.5 z-10 hidden h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full border border-slate-200 bg-white/95 text-[#0F172A] shadow-md transition-all hover:border-rose-400 hover:text-[#E11D48] md:flex"
+          className="absolute top-[28%] -right-3.5 z-10 hidden h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full border border-slate-200 bg-white/95 text-[#0F172A] shadow-lg backdrop-blur-md transition-all hover:scale-105 hover:border-rose-400 hover:text-[#E11D48] md:flex"
         >
           <ChevronRight className="h-5 w-5" />
         </button>
