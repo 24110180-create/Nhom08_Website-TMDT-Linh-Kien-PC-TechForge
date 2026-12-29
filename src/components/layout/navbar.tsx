@@ -86,8 +86,10 @@ function CategoryIcon({ code, className = "h-4 w-4" }: { code: CategoryCode; cla
 export function Navbar() {
   const pathname = usePathname();
   const router = useRouter();
+  const isHome = pathname === "/";
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [megaOpen, setMegaOpen] = useState(false);
+  const [pastHero, setPastHero] = useState(false);
   const [user, setUser] = useState<NavUser | null>(null);
   const { resolvedTheme, setTheme } = useTheme();
   const [themeMounted, setThemeMounted] = useState(false);
@@ -99,6 +101,25 @@ export function Navbar() {
     const t = setTimeout(() => setThemeMounted(true), 0);
     return () => clearTimeout(t);
   }, []);
+
+  // Hướng 1: Trên Trang chủ (/), ẩn nút "Danh mục" khi còn nhìn thấy Sidebar trái (Hero)
+  // và tự hiện lại ngay khi cuộn qua khỏi Hero (scrollY > 460px).
+  useEffect(() => {
+    if (!isHome) return;
+    const checkScroll = () => {
+      const next = window.scrollY > 460;
+      setPastHero((prev) => (prev === next ? prev : next));
+      if (!next) setMegaOpen(false);
+    };
+    const t = setTimeout(checkScroll, 0);
+    window.addEventListener("scroll", checkScroll, { passive: true });
+    return () => {
+      clearTimeout(t);
+      window.removeEventListener("scroll", checkScroll);
+    };
+  }, [isHome]);
+
+  const showDesktopCats = !isHome || pastHero;
 
   // Smart Search state
   const [query, setQuery] = useState("");
@@ -240,7 +261,8 @@ export function Navbar() {
             </div>
           </Link>
 
-          {/* Desktop Mega Menu */}
+          {/* Desktop Mega Menu — trên / chỉ hiện sau khi cuộn qua Hero (tránh trùng Sidebar trái) */}
+          {showDesktopCats && (
           <div ref={megaRef} className="relative hidden lg:block">
             <button
               type="button"
@@ -257,7 +279,10 @@ export function Navbar() {
             </button>
 
             {megaOpen && (
-              <div className="absolute top-full left-0 z-50 mt-2.5 w-[720px] rounded-2xl border border-slate-200 bg-white p-5 text-[#0F172A] shadow-2xl">
+              <div
+                data-nav-mega
+                className="animate-flyout absolute top-full left-0 z-50 mt-2.5 w-[720px] rounded-2xl border border-slate-200 bg-white p-5 text-[#0F172A] shadow-2xl"
+              >
                 <div className="grid gap-5 md:grid-cols-12">
                   {/* 8 Linh kiện cốt lõi */}
                   <div className="md:col-span-8">
@@ -346,6 +371,7 @@ export function Navbar() {
               </div>
             )}
           </div>
+          )}
         </div>
 
         {/* Smart Search Bar */}

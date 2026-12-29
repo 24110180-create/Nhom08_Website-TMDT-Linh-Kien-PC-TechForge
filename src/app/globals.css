@@ -414,6 +414,57 @@ html.dark section[aria-label="Banner nổi bật và danh mục nhanh"]>div.anim
   box-shadow: inset 0 0 0 1px #e2e8f0;
 }
 
+/* Đồng bộ dropdown "Danh mục" trên Navbar (khi cuộn qua Hero hoặc ở trang con) sang Light Pop-up Cách B */
+html.dark header [data-nav-mega] {
+  background-color: #ffffff !important;
+  border-color: rgba(255, 255, 255, 0.85) !important;
+  color: #0f172a !important;
+  box-shadow: 0 0 0 1px rgba(15, 23, 42, 0.08), 0 28px 64px -12px rgba(0, 0, 0, 0.75) !important;
+}
+
+html.dark header [data-nav-mega] .group:not(:hover) .bg-slate-100 {
+  background-color: #f1f5f9 !important;
+}
+
+html.dark header [data-nav-mega] .bg-slate-900 {
+  background-color: #0f172a !important;
+  color: #ffffff !important;
+}
+
+html.dark header [data-nav-mega] .bg-slate-900:hover {
+  background-color: #e11d48 !important;
+}
+
+html.dark header [data-nav-mega] .text-\[\#0F172A\] {
+  color: #0f172a !important;
+}
+
+html.dark header [data-nav-mega] .text-slate-700 {
+  color: #334155 !important;
+}
+
+html.dark header [data-nav-mega] .text-\[\#475569\],
+html.dark header [data-nav-mega] .text-slate-500 {
+  color: #475569 !important;
+}
+
+html.dark header [data-nav-mega] .text-\[\#E11D48\] {
+  color: #e11d48 !important;
+}
+
+html.dark header [data-nav-mega] .border-slate-100 {
+  border-color: #e8eef5 !important;
+}
+
+html.dark header [data-nav-mega] a:hover.hover\:bg-rose-50\/50 {
+  background-color: #fff1f2 !important;
+  border-color: #fecdd3 !important;
+}
+
+html.dark header [data-nav-mega] a:hover.hover\:bg-slate-100 {
+  background-color: #f1f5f9 !important;
+}
+
 /* Nút carousel mũi tên tĩnh lặng */
 html.dark button[aria-label^="Trượt "] {
   background-color: rgba(17, 22, 34, 0.94) !important;
