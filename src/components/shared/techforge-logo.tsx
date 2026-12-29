@@ -114,6 +114,7 @@ interface TechForgeLogoProps {
   badge?: "PC" | "OPS";
   subtitle?: string;
   size?: number;
+  wordmarkScale?: "sm" | "md" | "lg";
   showWordmark?: boolean;
 }
 
@@ -122,28 +123,48 @@ export function TechForgeLogo({
   badge = "PC",
   subtitle,
   size = 36,
+  wordmarkScale = "md",
   showWordmark = true,
 }: TechForgeLogoProps) {
   const isDarkSurface = surface === "dark";
 
+  const wordmarkCls =
+    wordmarkScale === "lg"
+      ? "text-[18.5px] leading-none"
+      : wordmarkScale === "sm"
+        ? "text-[14px] leading-none"
+        : "text-[16px] leading-none";
+
+  const badgeCls =
+    wordmarkScale === "lg"
+      ? "px-1.5 py-[3px] text-[10.5px]"
+      : wordmarkScale === "sm"
+        ? "px-1.5 py-[2px] text-[9px]"
+        : "px-1.5 py-[2px] text-[9.5px]";
+
+  const subCls =
+    wordmarkScale === "lg"
+      ? "mt-1.5 text-[9.5px] tracking-[0.2em]"
+      : "mt-1 text-[8.5px] tracking-[0.18em]";
+
   return (
-    <span className="group/logo inline-flex items-center gap-2.5 select-none">
+    <span className="group/logo inline-flex items-center gap-3 select-none">
       <span className="relative flex items-center justify-center transition-transform duration-200 group-hover/logo:scale-105">
         <TechForgeMark size={size} />
       </span>
 
       {showWordmark && (
-        <span className="flex min-w-0 flex-col leading-none">
-          <span className="flex items-center gap-1.5">
+        <span className="flex min-w-0 flex-col justify-center leading-none">
+          <span className="flex items-center gap-2">
             <span
-              className={`text-[15px] font-black tracking-[-0.035em] ${
+              className={`font-black tracking-[-0.035em] ${wordmarkCls} ${
                 isDarkSurface ? "text-white" : "text-[#0F172A]"
               }`}
             >
               TECH<span className={isDarkSurface ? "text-slate-300" : "text-slate-500"}>FORGE</span>
             </span>
             <span
-              className={`rounded-[5px] border px-1.5 py-[2px] text-[9.5px] font-black leading-none tracking-[0.1em] ${
+              className={`rounded-[5px] border font-black leading-none tracking-[0.1em] ${badgeCls} ${
                 badge === "OPS"
                   ? isDarkSurface
                     ? "border-white/20 bg-white/10 text-slate-200"
@@ -158,7 +179,7 @@ export function TechForgeLogo({
           </span>
           {subtitle && (
             <span
-              className={`mt-1 truncate text-[8.5px] font-semibold uppercase tracking-[0.18em] ${
+              className={`truncate font-semibold uppercase ${subCls} ${
                 isDarkSurface ? "text-slate-400" : "text-slate-500"
               }`}
             >

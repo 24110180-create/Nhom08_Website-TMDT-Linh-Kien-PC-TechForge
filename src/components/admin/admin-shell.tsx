@@ -523,10 +523,11 @@ export function AdminShell({
                 surface={isDark ? "dark" : "light"}
                 badge="OPS"
                 subtitle={isAdmin ? "Executive workspace" : "Staff workspace"}
-                size={36}
+                size={40}
+                wordmarkScale="md"
               />
             ) : (
-              <TechForgeMark size={34} />
+              <TechForgeMark size={36} />
             )}
           </Link>
           {isMobile && (

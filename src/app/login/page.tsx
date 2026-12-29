@@ -152,8 +152,8 @@ function LoginForm() {
 
         {/* Brand Mark & Greeting */}
         <div className="flex flex-col items-center text-center">
-          <div className="flex h-14 w-14 items-center justify-center rounded-2xl border border-white/25 bg-white/10 shadow-[inset_0_1px_0_rgba(255,255,255,0.35)] backdrop-blur-md">
-            <TechForgeMark size={38} tone="glass" />
+          <div className="flex h-16 w-16 items-center justify-center rounded-2xl border border-white/25 bg-white/10 shadow-[inset_0_1px_0_rgba(255,255,255,0.35)] backdrop-blur-md">
+            <TechForgeMark size={44} tone="glass" />
           </div>
           <h1 className="mt-4 text-[28px] font-bold tracking-[-0.025em] text-white drop-shadow-[0_2px_10px_rgba(0,0,0,0.22)] sm:text-[31px]">
             Welcome Back

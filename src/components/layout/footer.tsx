@@ -9,7 +9,13 @@ export function Footer() {
         <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
           <div className="space-y-3">
             <Link href="/" className="inline-flex items-center" aria-label="TechForge PC — Trang chủ">
-              <TechForgeLogo surface="light" badge="PC" subtitle="BUILD PC · HARDWARE" size={34} />
+              <TechForgeLogo
+                surface="light"
+                badge="PC"
+                subtitle="BUILD PC · HARDWARE"
+                size={42}
+                wordmarkScale="md"
+              />
             </Link>
             <p className="text-xs leading-relaxed text-[#475569]">
               Chuyên linh kiện PC chính hãng &amp; công cụ Build PC tự động kiểm tra tương thích

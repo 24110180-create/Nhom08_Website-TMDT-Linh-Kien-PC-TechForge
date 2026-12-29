@@ -259,15 +259,25 @@ export function Navbar() {
   return (
     <>
       <header className="sticky top-0 z-40 border-b border-slate-800/80 bg-slate-900/95 text-white backdrop-blur-md">
-      <div className="mx-auto flex h-16 w-full max-w-[1600px] items-center justify-between gap-3 px-3 sm:px-5 lg:px-6">
-        {/* Brand + Mega Menu Trigger */}
-        <div className="flex shrink-0 items-center gap-3">
+      <div className="mx-auto flex h-[72px] w-full max-w-[1600px] items-center justify-between gap-4 px-3 sm:px-5 lg:px-6">
+        {/* Brand + Mega Menu Trigger — căn thẳng cột Sidebar trái trên Trang chủ */}
+        <div
+          className={`flex shrink-0 items-center justify-between gap-3 ${
+            !showDesktopCats ? "lg:w-[248px] xl:w-[260px]" : ""
+          }`}
+        >
           <Link href="/" className="flex shrink-0 items-center" aria-label="TechForge PC — Trang chủ">
             <span className="hidden sm:inline-flex">
-              <TechForgeLogo surface="dark" badge="PC" subtitle="BUILD PC · HARDWARE" size={38} />
+              <TechForgeLogo
+                surface="dark"
+                badge="PC"
+                subtitle="BUILD PC · HARDWARE"
+                size={46}
+                wordmarkScale="lg"
+              />
             </span>
             <span className="inline-flex sm:hidden">
-              <TechForgeLogo surface="dark" badge="PC" size={34} showWordmark={false} />
+              <TechForgeLogo surface="dark" badge="PC" size={38} showWordmark={false} />
             </span>
           </Link>
 
@@ -657,7 +667,7 @@ export function Navbar() {
           />
           <aside className="flex h-[100dvh] w-80 max-w-[85vw] flex-col overflow-y-auto border-l border-slate-700 bg-slate-900 p-4 text-white shadow-2xl">
             <div className="mb-3 flex items-center justify-between border-b border-slate-800 pb-3">
-              <TechForgeLogo surface="dark" badge="PC" size={28} />
+              <TechForgeLogo surface="dark" badge="PC" size={32} wordmarkScale="sm" />
               <button
                 type="button"
                 onClick={() => setDrawerOpen(false)}
