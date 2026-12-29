@@ -295,24 +295,24 @@ export function Navbar() {
             {megaOpen && (
               <div
                 data-nav-mega
-                className="animate-flyout absolute top-full left-0 z-50 mt-2.5 w-[720px] rounded-2xl border border-slate-200 bg-white p-5 text-[#0F172A] shadow-2xl"
+                className="animate-flyout absolute top-full left-0 z-50 mt-2 w-[430px] rounded-2xl border border-slate-200 bg-white p-3.5 text-[#0F172A] shadow-2xl"
               >
-                <div className="grid gap-5 md:grid-cols-12">
-                  {/* 8 Linh kiện cốt lõi */}
-                  <div className="md:col-span-8">
-                    <div className="mb-3 flex items-center justify-between border-b border-slate-100 pb-2">
-                      <span className="text-[11px] font-extrabold uppercase tracking-wider text-[#E11D48]">
-                        8 Linh kiện cốt lõi (Hỗ trợ Build PC tự động)
+                <div className="grid grid-cols-12 gap-3">
+                  {/* 8 Linh kiện cốt lõi — gọn 1 dòng, không mô tả dài */}
+                  <div className="col-span-8">
+                    <div className="mb-2 flex items-center justify-between border-b border-slate-100 pb-1.5">
+                      <span className="text-[10.5px] font-extrabold uppercase tracking-wider text-[#E11D48]">
+                        Linh kiện PC
                       </span>
                       <Link
                         href="/products"
                         onClick={() => setMegaOpen(false)}
-                        className="text-[11px] font-semibold text-slate-500 hover:text-[#E11D48]"
+                        className="text-[10.5px] font-semibold text-slate-500 hover:text-[#E11D48]"
                       >
-                        Xem tất cả →
+                        Tất cả →
                       </Link>
                     </div>
-                    <div className="grid grid-cols-2 gap-2">
+                    <div className="grid grid-cols-2 gap-1">
                       {CORE_CATEGORIES.map((code) => {
                         const meta = CATEGORY_META[code];
                         return (
@@ -320,66 +320,45 @@ export function Navbar() {
                             key={code}
                             href={isHome ? `#cat-${code.toLowerCase()}` : `/products?category=${code}`}
                             onClick={(e) => handleMegaCategoryClick(e, code)}
-                            className="group flex items-start gap-2.5 rounded-xl border border-transparent p-2 transition-all hover:border-rose-200 hover:bg-rose-50/50"
+                            className="group flex items-center gap-2 rounded-lg border border-transparent px-1.5 py-1.5 transition-colors hover:border-rose-200 hover:bg-rose-50/50"
                           >
-                            <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-slate-100 text-slate-700 transition-colors group-hover:bg-[#E11D48] group-hover:text-white">
-                              <CategoryIcon code={code} className="h-4 w-4" />
+                            <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-slate-100 text-slate-700 transition-colors group-hover:bg-[#E11D48] group-hover:text-white">
+                              <CategoryIcon code={code} className="h-3.5 w-3.5" />
                             </span>
-                            <div className="min-w-0">
-                              <p className="truncate text-xs font-bold text-[#0F172A] group-hover:text-[#E11D48]">
-                                {meta.label}
-                              </p>
-                              <p className="line-clamp-1 text-[10px] text-[#475569]">
-                                {meta.description}
-                              </p>
-                            </div>
+                            <span className="truncate text-xs font-bold text-[#0F172A] group-hover:text-[#E11D48]">
+                              {meta.shortLabel}
+                            </span>
                           </Link>
                         );
                       })}
                     </div>
                   </div>
 
-                  {/* 3 Thiết bị ngoại vi + CTA Build PC */}
-                  <div className="flex flex-col justify-between border-t border-slate-100 pt-3 md:col-span-4 md:border-t-0 md:border-l md:pt-0 md:pl-4">
-                    <div>
-                      <p className="mb-3 border-b border-slate-100 pb-2 text-[11px] font-extrabold uppercase tracking-wider text-slate-700">
-                        3 Thiết bị ngoại vi
-                      </p>
-                      <div className="space-y-1.5">
-                        {PERIPHERAL_CATEGORIES.map((code) => {
-                          const meta = CATEGORY_META[code];
-                          return (
-                            <Link
-                              key={code}
-                              href={isHome ? `#cat-${code.toLowerCase()}` : `/products?category=${code}`}
-                              onClick={(e) => handleMegaCategoryClick(e, code)}
-                              className="group flex items-center gap-2.5 rounded-lg p-2 transition-colors hover:bg-slate-100"
-                            >
-                              <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-slate-100 text-slate-700 group-hover:bg-slate-900 group-hover:text-white">
-                                <CategoryIcon code={code} className="h-3.5 w-3.5" />
-                              </span>
-                              <span className="text-xs font-bold text-[#0F172A]">
-                                {meta.label}
-                              </span>
-                            </Link>
-                          );
-                        })}
-                      </div>
+                  {/* 3 Thiết bị ngoại vi — gọn, bỏ card Build PC trùng với Navbar */}
+                  <div className="col-span-4 border-l border-slate-100 pl-3">
+                    <p className="mb-2 border-b border-slate-100 pb-1.5 text-[10.5px] font-extrabold uppercase tracking-wider text-slate-700">
+                      Ngoại vi
+                    </p>
+                    <div className="space-y-1">
+                      {PERIPHERAL_CATEGORIES.map((code) => {
+                        const meta = CATEGORY_META[code];
+                        return (
+                          <Link
+                            key={code}
+                            href={isHome ? `#cat-${code.toLowerCase()}` : `/products?category=${code}`}
+                            onClick={(e) => handleMegaCategoryClick(e, code)}
+                            className="group flex items-center gap-2 rounded-lg px-1.5 py-1.5 transition-colors hover:bg-slate-100"
+                          >
+                            <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-slate-100 text-slate-700 group-hover:bg-slate-900 group-hover:text-white">
+                              <CategoryIcon code={code} className="h-3.5 w-3.5" />
+                            </span>
+                            <span className="truncate text-xs font-bold text-[#0F172A]">
+                              {meta.shortLabel}
+                            </span>
+                          </Link>
+                        );
+                      })}
                     </div>
-
-                    <Link
-                      href="/build-pc"
-                      onClick={() => setMegaOpen(false)}
-                      className="mt-4 block rounded-xl bg-slate-900 p-3 text-white transition-all hover:bg-[#E11D48]"
-                    >
-                      <div className="flex items-center gap-2 text-xs font-extrabold">
-                        <Wrench className="h-4 w-4 text-rose-300" />
-                        Build PC Tự động
-                      </div>
-                      <p className="mt-1 text-[10px] text-slate-300">
-                        Kiểm tra tương thích &amp; xuất PDF ký số QR
-                      </p>
-                    </Link>
                   </div>
                 </div>
               </div>

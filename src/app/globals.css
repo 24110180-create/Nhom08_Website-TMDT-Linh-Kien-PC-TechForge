@@ -466,16 +466,16 @@ html.dark header [data-nav-mega] a:hover.hover\:bg-slate-100 {
 }
 
 /* Fix ô icon bị đổi đen khi hover trong popup Danh mục ở Dark Mode */
-html.dark header [data-nav-mega] .md\:col-span-8 .group:hover span.rounded-lg {
+html.dark header [data-nav-mega] .col-span-8 .group:hover span.rounded-lg {
   background-color: #e11d48 !important;
   color: #ffffff !important;
 }
 
-html.dark header [data-nav-mega] .md\:col-span-8 .group:hover p.text-\[\#0F172A\] {
+html.dark header [data-nav-mega] .col-span-8 .group:hover span.text-\[\#0F172A\] {
   color: #e11d48 !important;
 }
 
-html.dark header [data-nav-mega] .md\:col-span-4 .group:hover span.rounded-md {
+html.dark header [data-nav-mega] .col-span-4 .group:hover span.rounded-md {
   background-color: #0f172a !important;
   color: #ffffff !important;
 }
