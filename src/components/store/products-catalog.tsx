@@ -201,11 +201,10 @@ export function ProductsCatalog({
           <button
             type="button"
             onClick={() => void applyFilters({ category: "ALL" }, true)}
-            className={`flex w-full items-center justify-between rounded-lg px-2.5 py-1.5 text-left text-xs font-semibold transition-colors ${
-              filters.category === "ALL"
-                ? "bg-[#E11D48] text-white"
-                : "text-[#0F172A] hover:bg-slate-100"
-            }`}
+            className={`flex w-full items-center justify-between rounded-lg px-2.5 py-1.5 text-left text-xs font-semibold transition-colors ${filters.category === "ALL"
+              ? "bg-[#E11D48] text-white"
+              : "text-[#0F172A] hover:bg-slate-100"
+              }`}
           >
             <span>Tất cả linh kiện</span>
             <span className="font-mono text-[10px] opacity-80">
@@ -218,11 +217,10 @@ export function ProductsCatalog({
               key={c.id}
               type="button"
               onClick={() => void applyFilters({ category: c.code }, true)}
-              className={`flex w-full items-center justify-between rounded-lg px-2.5 py-1.5 text-left text-xs font-medium transition-colors ${
-                filters.category === c.code
-                  ? "bg-rose-50 font-bold text-[#E11D48] ring-1 ring-rose-200"
-                  : "text-[#475569] hover:bg-slate-100 hover:text-[#0F172A]"
-              }`}
+              className={`flex w-full items-center justify-between rounded-lg px-2.5 py-1.5 text-left text-xs font-medium transition-colors ${filters.category === c.code
+                ? "bg-rose-50 font-bold text-[#E11D48] ring-1 ring-rose-200"
+                : "text-[#475569] hover:bg-slate-100 hover:text-[#0F172A]"
+                }`}
             >
               <span>{CATEGORY_META[c.code].shortLabel}</span>
               <span className="font-mono text-[10px]">{c.productCount}</span>
@@ -234,11 +232,10 @@ export function ProductsCatalog({
               key={c.id}
               type="button"
               onClick={() => void applyFilters({ category: c.code }, true)}
-              className={`flex w-full items-center justify-between rounded-lg px-2.5 py-1.5 text-left text-xs font-medium transition-colors ${
-                filters.category === c.code
-                  ? "bg-rose-50 font-bold text-[#E11D48] ring-1 ring-rose-200"
-                  : "text-[#475569] hover:bg-slate-100 hover:text-[#0F172A]"
-              }`}
+              className={`flex w-full items-center justify-between rounded-lg px-2.5 py-1.5 text-left text-xs font-medium transition-colors ${filters.category === c.code
+                ? "bg-rose-50 font-bold text-[#E11D48] ring-1 ring-rose-200"
+                : "text-[#475569] hover:bg-slate-100 hover:text-[#0F172A]"
+                }`}
             >
               <span>{CATEGORY_META[c.code].shortLabel}</span>
               <span className="font-mono text-[10px]">{c.productCount}</span>
@@ -261,11 +258,10 @@ export function ProductsCatalog({
                   key={brand}
                   type="button"
                   onClick={() => void applyFilters({ brand: active ? "" : brand })}
-                  className={`rounded-lg border px-2 py-1 text-[11px] font-semibold transition-all ${
-                    active
-                      ? "border-[#E11D48] bg-[#E11D48] text-white"
-                      : "border-[#E2E8F0] bg-[#F8FAFC] text-[#475569] hover:border-rose-300"
-                  }`}
+                  className={`rounded-lg border px-2 py-1 text-[11px] font-semibold transition-all ${active
+                    ? "border-[#E11D48] bg-[#E11D48] text-white"
+                    : "border-[#E2E8F0] bg-[#F8FAFC] text-[#475569] hover:border-rose-300"
+                    }`}
                 >
                   {brand}
                 </button>
@@ -289,11 +285,10 @@ export function ProductsCatalog({
                   key={socket}
                   type="button"
                   onClick={() => void applyFilters({ socket: active ? "" : socket })}
-                  className={`rounded-lg border px-2 py-1 font-mono text-[11px] font-semibold transition-all ${
-                    active
-                      ? "border-[#E11D48] bg-[#E11D48] text-white"
-                      : "border-[#E2E8F0] bg-[#F8FAFC] text-[#0F172A] hover:border-rose-300"
-                  }`}
+                  className={`rounded-lg border px-2 py-1 font-mono text-[11px] font-semibold transition-all ${active
+                    ? "border-[#E11D48] bg-[#E11D48] text-white"
+                    : "border-[#E2E8F0] bg-[#F8FAFC] text-[#0F172A] hover:border-rose-300"
+                    }`}
                 >
                   {socket}
                 </button>
@@ -317,11 +312,10 @@ export function ProductsCatalog({
                   key={rt}
                   type="button"
                   onClick={() => void applyFilters({ ramType: active ? "" : rt })}
-                  className={`rounded-lg border px-2.5 py-1 font-mono text-[11px] font-semibold transition-all ${
-                    active
-                      ? "border-[#E11D48] bg-[#E11D48] text-white"
-                      : "border-[#E2E8F0] bg-[#F8FAFC] text-[#0F172A] hover:border-rose-300"
-                  }`}
+                  className={`rounded-lg border px-2.5 py-1 font-mono text-[11px] font-semibold transition-all ${active
+                    ? "border-[#E11D48] bg-[#E11D48] text-white"
+                    : "border-[#E2E8F0] bg-[#F8FAFC] text-[#0F172A] hover:border-rose-300"
+                    }`}
                 >
                   {rt}
                 </button>
@@ -345,11 +339,10 @@ export function ProductsCatalog({
                   key={cap}
                   type="button"
                   onClick={() => void applyFilters({ capacity: active ? "" : cap })}
-                  className={`rounded-lg border px-2 py-1 font-mono text-[11px] font-semibold transition-all ${
-                    active
-                      ? "border-[#E11D48] bg-[#E11D48] text-white"
-                      : "border-[#E2E8F0] bg-[#F8FAFC] text-[#0F172A] hover:border-rose-300"
-                  }`}
+                  className={`rounded-lg border px-2 py-1 font-mono text-[11px] font-semibold transition-all ${active
+                    ? "border-[#E11D48] bg-[#E11D48] text-white"
+                    : "border-[#E2E8F0] bg-[#F8FAFC] text-[#0F172A] hover:border-rose-300"
+                    }`}
                 >
                   {cap}
                 </button>
@@ -373,11 +366,10 @@ export function ProductsCatalog({
                   key={w}
                   type="button"
                   onClick={() => void applyFilters({ wattage: active ? "" : String(w) })}
-                  className={`rounded-lg border px-2 py-1 font-mono text-[11px] font-semibold transition-all ${
-                    active
-                      ? "border-[#E11D48] bg-[#E11D48] text-white"
-                      : "border-[#E2E8F0] bg-[#F8FAFC] text-[#0F172A] hover:border-rose-300"
-                  }`}
+                  className={`rounded-lg border px-2 py-1 font-mono text-[11px] font-semibold transition-all ${active
+                    ? "border-[#E11D48] bg-[#E11D48] text-white"
+                    : "border-[#E2E8F0] bg-[#F8FAFC] text-[#0F172A] hover:border-rose-300"
+                    }`}
                 >
                   {w}W
                 </button>
@@ -401,11 +393,10 @@ export function ProductsCatalog({
                   key={ff}
                   type="button"
                   onClick={() => void applyFilters({ formFactor: active ? "" : ff })}
-                  className={`rounded-lg border px-2 py-1 font-mono text-[11px] font-semibold transition-all ${
-                    active
-                      ? "border-[#E11D48] bg-[#E11D48] text-white"
-                      : "border-[#E2E8F0] bg-[#F8FAFC] text-[#0F172A] hover:border-rose-300"
-                  }`}
+                  className={`rounded-lg border px-2 py-1 font-mono text-[11px] font-semibold transition-all ${active
+                    ? "border-[#E11D48] bg-[#E11D48] text-white"
+                    : "border-[#E2E8F0] bg-[#F8FAFC] text-[#0F172A] hover:border-rose-300"
+                    }`}
                 >
                   {ff}
                 </button>
@@ -433,11 +424,10 @@ export function ProductsCatalog({
                     maxPrice: active ? "" : preset.max,
                   })
                 }
-                className={`rounded-lg border px-2 py-1.5 text-[11px] font-semibold transition-all ${
-                  active
-                    ? "border-[#E11D48] bg-[#E11D48] text-white"
-                    : "border-[#E2E8F0] bg-[#F8FAFC] text-[#475569] hover:border-rose-300"
-                }`}
+                className={`rounded-lg border px-2 py-1.5 text-[11px] font-semibold transition-all ${active
+                  ? "border-[#E11D48] bg-[#E11D48] text-white"
+                  : "border-[#E2E8F0] bg-[#F8FAFC] text-[#475569] hover:border-rose-300"
+                  }`}
               >
                 {preset.label}
               </button>
@@ -573,7 +563,7 @@ export function ProductsCatalog({
             </button>
           </div>
         ) : (
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+          <div className="grid grid-cols-2 gap-2.5 sm:gap-4 xl:grid-cols-4">
             {items.map((product) => (
               <ProductCard key={product.id} product={product} />
             ))}

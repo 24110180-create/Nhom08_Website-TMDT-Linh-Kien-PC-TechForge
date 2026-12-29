@@ -196,8 +196,19 @@ export function Navbar() {
     router.refresh();
   }
 
+  // Khóa cuộn nền khi mở Mobile Drawer
+  useEffect(() => {
+    if (!drawerOpen) return;
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = prev;
+    };
+  }, [drawerOpen]);
+
   return (
-    <header className="sticky top-0 z-40 border-b border-slate-800/80 bg-slate-900/90 text-white backdrop-blur-md">
+    <>
+      <header className="sticky top-0 z-40 border-b border-slate-800/80 bg-slate-900/95 text-white backdrop-blur-md">
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-3 px-4 sm:px-6">
         {/* Brand + Mega Menu Trigger */}
         <div className="flex shrink-0 items-center gap-3">
@@ -509,28 +520,89 @@ export function Navbar() {
           )}
         </div>
 
-        {/* Mobile Menu Trigger */}
-        <button
-          type="button"
-          onClick={() => setDrawerOpen((v) => !v)}
-          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-slate-700 bg-slate-800 text-slate-100 md:hidden"
-          aria-label="Mở menu danh mục"
-          aria-expanded={drawerOpen}
-        >
-          {drawerOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
-        </button>
+        {/* Mobile Actions: Giỏ hàng + Tài khoản + Menu Drawer */}
+        <div className="flex shrink-0 items-center gap-1.5 md:hidden">
+          <Link
+            href="/cart"
+            aria-label="Giỏ hàng"
+            className="flex h-9 w-9 items-center justify-center rounded-lg border border-slate-700 bg-slate-800 text-slate-100 active:scale-95"
+          >
+            <ShoppingCart className="h-4 w-4 text-rose-400" />
+          </Link>
+          <Link
+            href={user ? "/account" : "/login"}
+            aria-label={user ? "Tài khoản" : "Đăng nhập"}
+            className="flex h-9 w-9 items-center justify-center rounded-lg border border-slate-700 bg-slate-800 text-slate-100 active:scale-95"
+          >
+            <User className="h-4 w-4 text-emerald-400" />
+          </Link>
+          <button
+            type="button"
+            onClick={() => setDrawerOpen((v) => !v)}
+            className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#E11D48] text-white active:scale-95"
+            aria-label="Mở menu danh mục"
+            aria-expanded={drawerOpen}
+          >
+            {drawerOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+          </button>
+        </div>
       </div>
 
-      {/* Mobile Slide-Over Drawer */}
+      {/* Mobile Quick Navigation & Categories Strip */}
+      <nav
+        aria-label="Danh mục nhanh trên di động"
+        className="flex gap-1.5 overflow-x-auto border-t border-slate-800/80 bg-slate-950/90 px-3 py-2 [scrollbar-width:none] md:hidden [&::-webkit-scrollbar]:hidden"
+      >
+        <Link
+          href="/build-pc"
+          className="inline-flex shrink-0 items-center gap-1 rounded-full bg-[#E11D48] px-3 py-1 text-[11px] font-bold text-white"
+        >
+          <Wrench className="h-3 w-3" />
+          Build PC
+        </Link>
+        {[...CORE_CATEGORIES, ...PERIPHERAL_CATEGORIES].map((code) => (
+          <Link
+            key={code}
+            href={`/products?category=${code}`}
+            className="shrink-0 rounded-full border border-slate-700 bg-slate-900 px-2.5 py-1 text-[11px] font-semibold text-slate-200 active:bg-slate-700"
+          >
+            {CATEGORY_META[code].shortLabel}
+          </Link>
+        ))}
+        <Link
+          href="/verify-document"
+          className="inline-flex shrink-0 items-center gap-1 rounded-full border border-emerald-700/70 bg-emerald-950/70 px-2.5 py-1 text-[11px] font-semibold text-emerald-300"
+        >
+          <ShieldCheck className="h-3 w-3" />
+          Xác thực PDF
+        </Link>
+      </nav>
+    </header>
+
+      {/* Mobile Slide-Over Drawer — ĐẶT NGOÀI <header> để không bị kẹt containing block backdrop-blur */}
       {drawerOpen && (
-        <div className="fixed inset-0 top-16 z-50 flex md:hidden">
+        <div className="fixed inset-0 z-[70] flex md:hidden" role="dialog" aria-modal="true" aria-label="Menu di động">
           <button
             type="button"
             aria-label="Đóng menu"
             onClick={() => setDrawerOpen(false)}
-            className="flex-1 bg-slate-950/60 backdrop-blur-xs"
+            className="flex-1 bg-slate-950/70"
           />
-          <aside className="flex h-[calc(100vh-4rem)] w-80 max-w-[85vw] flex-col overflow-y-auto border-l border-slate-700 bg-slate-900 p-4 text-white shadow-2xl">
+          <aside className="flex h-[100dvh] w-80 max-w-[85vw] flex-col overflow-y-auto border-l border-slate-700 bg-slate-900 p-4 text-white shadow-2xl">
+            <div className="mb-3 flex items-center justify-between border-b border-slate-800 pb-3">
+              <span className="flex items-center gap-2 text-sm font-extrabold text-white">
+                <Cpu className="h-4 w-4 text-rose-400" />
+                TECHFORGE PC
+              </span>
+              <button
+                type="button"
+                onClick={() => setDrawerOpen(false)}
+                aria-label="Đóng menu"
+                className="flex h-8 w-8 items-center justify-center rounded-lg border border-slate-700 bg-slate-800 text-slate-200"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
             <div className="space-y-1">
               <Link
                 href="/products"
@@ -652,6 +724,6 @@ export function Navbar() {
           </aside>
         </div>
       )}
-    </header>
+    </>
   );
 }

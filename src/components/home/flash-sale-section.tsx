@@ -78,7 +78,7 @@ export function FlashSaleSection({ flashSale }: { flashSale: FlashSaleActiveDTO 
           </div>
           <Link
             href="/products?sort=discount"
-            className="ml-2 hidden items-center gap-1 text-xs font-bold text-rose-300 hover:text-white sm:inline-flex"
+            className="ml-2 inline-flex items-center gap-1 text-xs font-bold text-rose-300 hover:text-white"
           >
             Xem tất cả
             <ArrowRight className="h-3.5 w-3.5" />
@@ -86,8 +86,8 @@ export function FlashSaleSection({ flashSale }: { flashSale: FlashSaleActiveDTO 
         </div>
       </div>
 
-      {/* Product Grid / Horizontal Snap on Mobile */}
-      <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      {/* Product Grid — 2 cột gọn đẹp trên Mobile, 4 cột trên Desktop */}
+      <div className="mt-4 grid grid-cols-2 gap-2.5 sm:mt-5 sm:gap-4 lg:grid-cols-4">
         {flashSale.items.slice(0, 4).map((item) => (
           <ProductCard
             key={item.id}

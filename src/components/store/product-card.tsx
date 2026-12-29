@@ -61,20 +61,19 @@ export function ProductCard({
 
         {/* Stock pill bottom-right */}
         <span
-          className={`absolute right-2.5 bottom-2.5 rounded-full px-2 py-0.5 text-[10px] font-semibold backdrop-blur-sm ${
-            !inStock
-              ? "bg-slate-900/80 text-slate-200"
-              : lowStock
-                ? "bg-amber-100/95 text-amber-900 ring-1 ring-amber-300/60"
-                : "bg-emerald-50/95 text-emerald-800 ring-1 ring-emerald-200/80"
-          }`}
+          className={`absolute right-2.5 bottom-2.5 rounded-full px-2 py-0.5 text-[10px] font-semibold backdrop-blur-sm ${!inStock
+            ? "bg-slate-900/80 text-slate-200"
+            : lowStock
+              ? "bg-amber-100/95 text-amber-900 ring-1 ring-amber-300/60"
+              : "bg-emerald-50/95 text-emerald-800 ring-1 ring-emerald-200/80"
+            }`}
         >
           {!inStock ? "Tạm hết hàng" : lowStock ? `Còn ${product.stock} SP` : "Còn hàng"}
         </span>
       </Link>
 
       {/* Body */}
-      <div className="flex flex-1 flex-col p-3.5">
+      <div className="flex flex-1 flex-col p-2.5 sm:p-3.5">
         <div className="flex items-center justify-between gap-2 text-[11px] text-[#475569]">
           <span className="truncate font-mono font-semibold uppercase tracking-wide text-slate-600">
             {product.brand}
@@ -88,8 +87,8 @@ export function ProductCard({
           )}
         </div>
 
-        <Link href={`/products/${product.slug}`} className="mt-1.5 block">
-          <h3 className="line-clamp-2 min-h-[2.5rem] text-sm font-bold leading-snug text-[#0F172A] transition-colors group-hover:text-[#E11D48]">
+        <Link href={`/products/${product.slug}`} className="mt-1 block sm:mt-1.5">
+          <h3 className="line-clamp-2 min-h-[2.25rem] text-xs font-bold leading-snug text-[#0F172A] transition-colors group-hover:text-[#E11D48] sm:min-h-[2.5rem] sm:text-sm">
             {product.name}
           </h3>
         </Link>
@@ -125,24 +124,24 @@ export function ProductCard({
         )}
 
         {/* Price + Actions */}
-        <div className="mt-auto pt-3">
-          <div className="flex items-baseline gap-2">
-            <span className="font-mono text-base font-extrabold tabular-nums text-[#E11D48]">
+        <div className="mt-auto pt-2.5 sm:pt-3">
+          <div className="flex flex-wrap items-baseline gap-x-1.5 gap-y-0.5">
+            <span className="font-mono text-sm font-extrabold tabular-nums text-[#E11D48] sm:text-base">
               {formatVnd(effectivePrice)}
             </span>
             {product.originalPrice > effectivePrice && (
-              <span className="font-mono text-[11px] tabular-nums text-slate-400 line-through">
+              <span className="font-mono text-[10px] tabular-nums text-slate-400 line-through sm:text-[11px]">
                 {formatVnd(product.originalPrice)}
               </span>
             )}
           </div>
 
-          <div className="mt-3 flex items-center gap-2">
+          <div className="mt-2.5 flex items-center gap-1.5 sm:mt-3 sm:gap-2">
             <Link
               href={`/products/${product.slug}`}
-              className="flex-1 rounded-lg bg-slate-900 px-3 py-2 text-center text-xs font-bold text-white transition-all hover:bg-[#E11D48] active:scale-95"
+              className="flex-1 rounded-lg bg-slate-900 px-2 py-1.5 text-center text-[11px] font-bold text-white transition-all hover:bg-[#E11D48] active:scale-95 sm:px-3 sm:py-2 sm:text-xs"
             >
-              Xem chi tiết
+              Chi tiết
             </Link>
             <Link
               href={`/build-pc?add=${product.slug}`}
