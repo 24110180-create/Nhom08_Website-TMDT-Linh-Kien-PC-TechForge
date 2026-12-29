@@ -138,9 +138,21 @@ export async function getSessionUser(
       fullName: true,
       phone: true,
       role: true,
+      lockedUntil: true,
     },
   });
-  return user;
+  if (!user) return null;
+  // Thu hồi phiên JWT ngay lập tức nếu tài khoản đang bị khóa (brute-force hoặc khóa bởi Admin)
+  if (user.lockedUntil && user.lockedUntil.getTime() > Date.now()) {
+    return null;
+  }
+  return {
+    id: user.id,
+    email: user.email,
+    fullName: user.fullName,
+    phone: user.phone,
+    role: user.role,
+  };
 }
 
 export async function requireAuth(request: NextRequest | Request) {

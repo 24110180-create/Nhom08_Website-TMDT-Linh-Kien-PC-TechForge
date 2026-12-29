@@ -9,7 +9,7 @@ async function DashboardContent() {
   if (user.role !== "ADMIN") {
     redirect(user.role === "STAFF" ? "/admin/operations" : "/account");
   }
-  return <BiDashboardClient adminName={user.fullName} />;
+  return <BiDashboardClient adminName={user.fullName} currentAdminId={user.id} />;
 }
 
 export default function AdminDashboardPage() {

@@ -15,10 +15,10 @@ import {
   RefreshCw,
   ShieldAlert,
   TrendingUp,
-  Unlock,
   Users,
 } from "lucide-react";
 import { toast } from "sonner";
+import { UserManagementPanel } from "@/components/admin/user-management-panel";
 import type { GeoProvincePoint } from "@/components/admin/vietnam-geo-map";
 import { formatVnd } from "@/lib/security";
 
@@ -98,17 +98,6 @@ interface DataSummaryData {
   categoryDistribution: Array<{ code: string; name: string; count: number; pct: number }>;
 }
 
-interface AdminUserRow {
-  id: string;
-  email: string;
-  fullName: string;
-  role: "CUSTOMER" | "STAFF" | "ADMIN";
-  failedLoginAttempts: number;
-  lockedUntil: string | null;
-  ordersCount: number;
-  buildsCount: number;
-}
-
 interface CampaignRow {
   id: string;
   slug: string;
@@ -171,7 +160,13 @@ function renderAuditDetailsWithOrderLink(text: string | null) {
   );
 }
 
-export function BiDashboardClient({ adminName }: { adminName: string }) {
+export function BiDashboardClient({
+  adminName,
+  currentAdminId,
+}: {
+  adminName: string;
+  currentAdminId: string;
+}) {
   const router = useRouter();
   const searchParams = useSearchParams();
   const tabParam = searchParams.get("tab");
@@ -189,7 +184,6 @@ export function BiDashboardClient({ adminName }: { adminName: string }) {
   const [security, setSecurity] = useState<SecurityData | null>(null);
   const [summary, setSummary] = useState<DataSummaryData | null>(null);
 
-  const [users, setUsers] = useState<AdminUserRow[]>([]);
   const [campaigns, setCampaigns] = useState<CampaignRow[]>([]);
   const [vouchers, setVouchers] = useState<VoucherRow[]>([]);
   const [emailLogs, setEmailLogs] = useState<EmailLogRow[]>([]);
@@ -231,15 +225,10 @@ export function BiDashboardClient({ adminName }: { adminName: string }) {
   }, [days, category, utm]);
 
   const loadManagementData = useCallback(async () => {
-    const [uRes, cRes, vRes] = await Promise.all([
-      fetch("/api/admin/users", { credentials: "include" }),
+    const [cRes, vRes] = await Promise.all([
       fetch("/api/admin/campaigns", { credentials: "include" }),
       fetch("/api/admin/vouchers", { credentials: "include" }),
     ]);
-    if (uRes.ok) {
-      const j = (await uRes.json()) as { data?: { users: AdminUserRow[] } };
-      if (j.data) setUsers(j.data.users);
-    }
     if (cRes.ok) {
       const j = (await cRes.json()) as { data?: { campaigns: CampaignRow[]; emailLogs: EmailLogRow[] } };
       if (j.data) {
@@ -425,22 +414,6 @@ export function BiDashboardClient({ adminName }: { adminName: string }) {
     };
   }, [funnel]);
 
-  async function handleUserUpdate(id: string, patch: { role?: AdminUserRow["role"]; unlock?: boolean }) {
-    const res = await fetch("/api/admin/users", {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json" },
-      credentials: "include",
-      body: JSON.stringify({ id, ...patch }),
-    });
-    if (res.ok) {
-      toast.success("Đã cập nhật tài khoản!");
-      void loadManagementData();
-      void loadBiData();
-    } else {
-      toast.error("Cập nhật tài khoản thất bại.");
-    }
-  }
-
   async function handleAbandonedCartScan() {
     setScanningCart(true);
     try {
@@ -493,50 +466,73 @@ export function BiDashboardClient({ adminName }: { adminName: string }) {
 
   return (
     <div className="space-y-5">
-      {/* Header + Global Filter Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-[#E2E8F0] bg-white p-4 shadow-xs">
+      {/* Header (BI Global Filter Bar chỉ hiển thị ở tab BI) */}
+      <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-white p-4 ring-1 ring-slate-200/80">
         <div>
-          <p className="inline-flex items-center gap-1.5 font-mono text-[10px] font-bold uppercase text-[#E11D48]">
-            <BarChart3 className="h-3.5 w-3.5" />
-            Executive BI Dashboard · ADMIN ONLY
+          <p className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-[#E11D48]">
+            {tab === "users" ? (
+              <>
+                <Users className="h-3.5 w-3.5" /> Quản trị Tài khoản · ADMIN ONLY
+              </>
+            ) : tab === "marketing" ? (
+              <>
+                <Megaphone className="h-3.5 w-3.5" /> Tiếp thị &amp; Tự động hóa · ADMIN ONLY
+              </>
+            ) : tab === "summary" ? (
+              <>
+                <Database className="h-3.5 w-3.5" /> Thống kê CSDL · ADMIN ONLY
+              </>
+            ) : (
+              <>
+                <BarChart3 className="h-3.5 w-3.5" /> Executive BI Dashboard · ADMIN ONLY
+              </>
+            )}
           </p>
           <h1 className="text-xl font-extrabold text-[#0F172A]">
-            Trung tâm Phân tích Kinh doanh — {adminName}
+            {tab === "users"
+              ? "Quản lý Tài khoản & Phân quyền 3 Role"
+              : tab === "marketing"
+                ? "Chiến dịch UTM, Voucher & Email Cron"
+                : tab === "summary"
+                  ? "Data Summary (19 bảng vật lý MySQL)"
+                  : `Trung tâm Phân tích Kinh doanh — ${adminName}`}
           </h1>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
-          <select value={days} onChange={(e) => setDays(e.target.value)} aria-label="Khoảng thời gian" className="rounded-lg border border-slate-200 bg-[#F8FAFC] px-2.5 py-1.5 text-xs font-semibold">
-            <option value="30">30 ngày gần nhất</option>
-            <option value="90">90 ngày gần nhất</option>
-            <option value="180">6 tháng gần nhất</option>
-            <option value="9999">Toàn thời gian</option>
-          </select>
-          <select value={category} onChange={(e) => setCategory(e.target.value)} aria-label="Lọc danh mục" className="rounded-lg border border-slate-200 bg-[#F8FAFC] px-2.5 py-1.5 text-xs font-semibold">
-            <option value="ALL">Tất cả danh mục</option>
-            {["CPU", "MAINBOARD", "RAM", "VGA", "SSD", "PSU", "CASE", "COOLER", "MONITOR", "KEYBOARD", "MOUSE"].map((c) => (
-              <option key={c} value={c}>{c}</option>
-            ))}
-          </select>
-          <select value={utm} onChange={(e) => setUtm(e.target.value)} aria-label="Lọc nguồn UTM" className="rounded-lg border border-slate-200 bg-[#F8FAFC] px-2.5 py-1.5 text-xs font-semibold">
-            <option value="ALL">Tất cả UTM</option>
-            {["facebook", "tiktok", "google", "youtube", "direct"].map((u) => (
-              <option key={u} value={u}>{u}</option>
-            ))}
-          </select>
-          <button
-            type="button"
-            onClick={() => void loadBiData()}
-            className="inline-flex items-center gap-1 rounded-lg bg-slate-900 px-3 py-1.5 text-xs font-bold text-white hover:bg-[#E11D48]"
-          >
-            <RefreshCw className={`h-3.5 w-3.5 ${loading ? "animate-spin" : ""}`} />
-            Làm mới
-          </button>
-        </div>
+        {tab === "bi" && (
+          <div className="flex flex-wrap items-center gap-2">
+            <select value={days} onChange={(e) => setDays(e.target.value)} aria-label="Khoảng thời gian" className="rounded-lg border border-slate-200 bg-[#F8FAFC] px-2.5 py-1.5 text-xs font-semibold">
+              <option value="30">30 ngày gần nhất</option>
+              <option value="90">90 ngày gần nhất</option>
+              <option value="180">6 tháng gần nhất</option>
+              <option value="9999">Toàn thời gian</option>
+            </select>
+            <select value={category} onChange={(e) => setCategory(e.target.value)} aria-label="Lọc danh mục" className="rounded-lg border border-slate-200 bg-[#F8FAFC] px-2.5 py-1.5 text-xs font-semibold">
+              <option value="ALL">Tất cả danh mục</option>
+              {["CPU", "MAINBOARD", "RAM", "VGA", "SSD", "PSU", "CASE", "COOLER", "MONITOR", "KEYBOARD", "MOUSE"].map((c) => (
+                <option key={c} value={c}>{c}</option>
+              ))}
+            </select>
+            <select value={utm} onChange={(e) => setUtm(e.target.value)} aria-label="Lọc nguồn UTM" className="rounded-lg border border-slate-200 bg-[#F8FAFC] px-2.5 py-1.5 text-xs font-semibold">
+              <option value="ALL">Tất cả UTM</option>
+              {["facebook", "tiktok", "google", "youtube", "direct"].map((u) => (
+                <option key={u} value={u}>{u}</option>
+              ))}
+            </select>
+            <button
+              type="button"
+              onClick={() => void loadBiData()}
+              className="inline-flex items-center gap-1 rounded-lg bg-slate-900 px-3 py-1.5 text-xs font-bold text-white hover:bg-[#E11D48]"
+            >
+              <RefreshCw className={`h-3.5 w-3.5 ${loading ? "animate-spin" : ""}`} />
+              Làm mới
+            </button>
+          </div>
+        )}
       </div>
 
-      {/* Navigation Tabs */}
-      <div className="flex flex-wrap gap-2">
+      {/* Navigation Tabs (chỉ hiện trên mobile/tablet nhỏ — Desktop điều hướng bằng Sidebar trái) */}
+      <div className="flex flex-wrap gap-2 lg:hidden">
         {[
           { id: "bi" as const, label: "Tổng quan BI (5 biểu đồ)", icon: TrendingUp },
           { id: "users" as const, label: "Quản lý User / Role", icon: Users },
@@ -786,67 +782,10 @@ export function BiDashboardClient({ adminName }: { adminName: string }) {
 
       {/* === TAB 2: USERS / ROLE === */}
       {tab === "users" && (
-        <div className="overflow-x-auto rounded-2xl border border-[#E2E8F0] bg-white p-5 shadow-xs">
-          <h2 className="mb-3 text-base font-extrabold text-[#0F172A]">Quản lý Tài khoản &amp; Phân quyền 3 Role</h2>
-          <table className="w-full min-w-[680px] text-left text-xs">
-            <thead className="border-b border-slate-200 bg-[#F8FAFC] text-[10px] uppercase text-[#475569]">
-              <tr>
-                <th className="px-3 py-2">Họ tên / Email</th>
-                <th className="px-3 py-2">Role</th>
-                <th className="px-3 py-2">Đơn / Build</th>
-                <th className="px-3 py-2">Trạng thái bảo mật</th>
-                <th className="px-3 py-2 text-right">Hành động</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-slate-100">
-              {users.map((u) => (
-                <tr key={u.id}>
-                  <td className="px-3 py-2.5">
-                    <p className="font-bold text-[#0F172A]">{u.fullName}</p>
-                    <p className="font-mono text-[10px] text-[#475569]">{u.email}</p>
-                  </td>
-                  <td className="px-3 py-2.5">
-                    <select
-                      value={u.role}
-                      onChange={(e) => void handleUserUpdate(u.id, { role: e.target.value as AdminUserRow["role"] })}
-                      className="rounded border border-slate-300 bg-white px-2 py-1 font-mono text-[11px] font-bold"
-                    >
-                      <option value="CUSTOMER">CUSTOMER</option>
-                      <option value="STAFF">STAFF</option>
-                      <option value="ADMIN">ADMIN</option>
-                    </select>
-                  </td>
-                  <td className="px-3 py-2.5 font-mono">
-                    {u.ordersCount} đơn / {u.buildsCount} build
-                  </td>
-                  <td className="px-3 py-2.5">
-                    {u.failedLoginAttempts >= 5 ? (
-                      <span className="rounded bg-rose-100 px-2 py-0.5 font-mono text-[10px] font-bold text-[#E11D48]">
-                        Bị khóa ({u.failedLoginAttempts} lần sai)
-                      </span>
-                    ) : (
-                      <span className="rounded bg-emerald-50 px-2 py-0.5 font-mono text-[10px] font-bold text-emerald-700">
-                        Bình thường
-                      </span>
-                    )}
-                  </td>
-                  <td className="px-3 py-2.5 text-right">
-                    {u.failedLoginAttempts >= 5 && (
-                      <button
-                        type="button"
-                        onClick={() => void handleUserUpdate(u.id, { unlock: true })}
-                        className="inline-flex items-center gap-1 rounded-lg bg-[#10B981] px-2.5 py-1 text-[10px] font-bold text-white"
-                      >
-                        <Unlock className="h-3 w-3" />
-                        Mở khóa
-                      </button>
-                    )}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+        <UserManagementPanel
+          currentAdminId={currentAdminId}
+          onMutated={() => void loadBiData()}
+        />
       )}
 
       {/* === TAB 3: MARKETING / UTM / EMAIL CRON === */}
