@@ -108,7 +108,7 @@ function LoginForm() {
 
   return (
     <div className="relative flex min-h-[calc(100svh-4rem)] w-full items-center justify-center overflow-hidden bg-slate-950 px-4 py-10 sm:py-12">
-      {/* Full-bleed twilight alpine sunset backdrop */}
+      {/* Full-bleed dark moody mechanical keyboard / PC desk backdrop */}
       <Image
         src="/images/banners/login-glass-bg.jpg"
         alt=""
@@ -116,20 +116,20 @@ function LoginForm() {
         priority
         sizes="100vw"
         aria-hidden="true"
-        className="pointer-events-none scale-[1.02] object-cover object-center"
+        className="pointer-events-none scale-[1.03] object-cover object-center"
       />
 
-      {/* Cinematic atmospheric vignette for high glass readability */}
+      {/* Cinematic dual-tone blue/rose tech vignette for crisp frosted glass */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 bg-gradient-to-b from-slate-950/35 via-slate-950/15 to-slate-950/60"
+        className="pointer-events-none absolute inset-0 bg-gradient-to-b from-slate-950/45 via-slate-950/25 to-slate-950/65"
       />
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0"
         style={{
           background:
-            "radial-gradient(circle at 25% 20%, rgba(148,163,184,0.18), transparent 45%), radial-gradient(circle at 80% 55%, rgba(225,29,72,0.18), transparent 48%)",
+            "radial-gradient(circle at 22% 28%, rgba(56,189,248,0.28), transparent 46%), radial-gradient(circle at 80% 62%, rgba(225,29,72,0.30), transparent 48%)",
         }}
       />
 

@@ -53,7 +53,7 @@ export default function RegisterPage() {
 
   return (
     <div className="relative flex min-h-[calc(100svh-4rem)] w-full items-center justify-center overflow-hidden bg-slate-950 px-4 py-10 sm:py-12">
-      {/* Full-bleed alpine sunset backdrop */}
+      {/* Full-bleed custom RGB gaming PC backdrop (softly blurred into aurora glass glow) */}
       <Image
         src="/images/banners/register-glass-bg.jpg"
         alt=""
@@ -61,11 +61,19 @@ export default function RegisterPage() {
         priority
         sizes="100vw"
         aria-hidden="true"
-        className="pointer-events-none scale-[1.02] object-cover object-center"
+        className="pointer-events-none scale-[1.06] object-cover object-center blur-[2px] brightness-[0.82]"
       />
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 bg-gradient-to-b from-slate-950/35 via-slate-950/20 to-slate-950/65"
+        className="pointer-events-none absolute inset-0 bg-gradient-to-b from-slate-950/50 via-slate-950/30 to-slate-950/70"
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0"
+        style={{
+          background:
+            "radial-gradient(circle at 20% 25%, rgba(56,189,248,0.22), transparent 45%), radial-gradient(circle at 82% 70%, rgba(225,29,72,0.26), transparent 48%)",
+        }}
       />
 
       <Link
