@@ -124,20 +124,21 @@ button.rounded-2xl.ring-1:hover {
 html.dark body {
   background:
     radial-gradient(960px circle at 18% -6%, var(--accent-aura), transparent 58%),
-    #0b0f17 !important;
-  color: #e5e7eb !important;
+    #0a0e16 !important;
+  color: #f1f5f9 !important;
 }
 
-/* Bề mặt phân cấp nhẹ 3 tầng (#0b0f17 -> #111622 -> #161d2c) */
+/* Thang độ sáng đơn điệu 4 tầng (tránh bug nền phụ sáng hơn thẻ con!):
+   L0 #0a0e16 (canvas) < L1 #0f1522 (khay/rail) < L2 #151c2c (card/bảng) < L3 #1c2538 (chip/hover) */
 html.dark .bg-\[\#F8FAFC\],
 html.dark .bg-\[\#f8fafc\] {
-  background-color: #0e131e !important;
+  background-color: #0a0e16 !important;
 }
 
 html.dark .bg-white,
 html.dark .bg-white\/95,
 html.dark .bg-white\/90 {
-  background-color: #111622 !important;
+  background-color: #151c2c !important;
   backdrop-filter: none;
 }
 
@@ -148,60 +149,64 @@ html.dark .bg-white\/75,
 html.dark .bg-white\/70,
 html.dark .bg-white\/65,
 html.dark .bg-white\/60 {
-  background-color: #1a2234 !important;
-  color: #cbd5e1 !important;
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.07);
+  background-color: #1c2538 !important;
+  color: #dbe4f0 !important;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.09);
 }
 
 /* Khay nền chứa spec chips */
 html.dark .bg-\[\#F1F5F9\] {
-  background-color: #0c101a !important;
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.06);
+  background-color: #0d121d !important;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.07);
 }
 
+/* Vùng phụ/rail/header bảng PHẢI tối hơn thẻ .bg-white (#151c2c) để thẻ nổi rõ lên */
 html.dark .bg-slate-50,
 html.dark .bg-slate-50\/50,
 html.dark .bg-slate-50\/60,
 html.dark .bg-slate-50\/70,
 html.dark .bg-slate-50\/80 {
-  background-color: #141a28 !important;
+  background-color: #0f1522 !important;
 }
 
 html.dark .bg-slate-100,
 html.dark .bg-slate-100\/80 {
-  background-color: #192030 !important;
+  background-color: #1c2538 !important;
 }
 
 html.dark .bg-slate-200,
 html.dark .bg-slate-200\/70 {
-  background-color: #252e42 !important;
+  background-color: #263148 !important;
 }
 
-/* Chữ trung tính êm mắt (không bị chói gắt #fff toàn màn hình) */
+/* Phân tầng chữ rõ nét, đọc lâu không mỏi mắt */
 html.dark .text-\[\#0F172A\],
 html.dark .text-\[\#0f172a\],
 html.dark .text-\[\#1E293B\],
 html.dark .text-\[\#1e293b\],
 html.dark .text-slate-900,
 html.dark .text-slate-800 {
-  color: #e5e7eb !important;
+  color: #f1f5f9 !important;
+}
+
+html.dark .text-slate-700 {
+  color: #cbd5e1 !important;
 }
 
 html.dark .text-\[\#475569\],
-html.dark .text-slate-700,
 html.dark .text-slate-600 {
-  color: #9ca3af !important;
+  color: #a3b0c2 !important;
 }
 
 html.dark .text-slate-500,
 html.dark .text-slate-400 {
-  color: #8492a6 !important;
+  color: #8b9bb4 !important;
 }
 
 /* Giá & accent dịu, không loè loẹt */
 html.dark .text-\[\#E11D48\],
 html.dark .text-\[\#e11d48\] {
-  color: #f08d9e !important;
+  color: #f59aa8 !important;
 }
 
 html.dark .text-blue-600 {
@@ -243,6 +248,113 @@ html.dark section[aria-labelledby="flash-sale-heading"] {
   border-top-color: rgba(225, 29, 72, 0.45) !important;
   background: #101521 !important;
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 12px 32px -20px rgba(0, 0, 0, 0.75) !important;
+}
+
+/* ============================================================================
+   HERO CATEGORY SIDEBAR & MEGA MENU FLYOUT (DARK MODE READABILITY)
+   - Bỏ khối đỏ chói nguyên thanh khi hover; thay bằng pill trầm + vạch nhấn 3px.
+   - Nâng độ nổi flyout & tách rõ cột, nút thương hiệu, card SP nổi bật.
+   - Tiêu đề cột chuyển về trắng ngà sắc nét để tránh loang hồng khắp bảng.
+   ============================================================================ */
+html.dark section[aria-label="Banner nổi bật và danh mục nhanh"] > aside {
+  background-color: #111826 !important;
+  border-color: rgba(255, 255, 255, 0.1) !important;
+}
+
+html.dark section[aria-label="Banner nổi bật và danh mục nhanh"] > aside a.bg-\[\#E11D48\],
+html.dark section[aria-label="Banner nổi bật và danh mục nhanh"] > aside a:hover {
+  background-color: #1e283d !important;
+  color: #f8fafc !important;
+  box-shadow: inset 3px 0 0 var(--accent), inset 0 0 0 1px rgba(255, 255, 255, 0.08) !important;
+}
+
+html.dark section[aria-label="Banner nổi bật và danh mục nhanh"] > aside a.bg-\[\#E11D48\] svg,
+html.dark section[aria-label="Banner nổi bật và danh mục nhanh"] > aside a:hover svg {
+  color: var(--accent-text) !important;
+}
+
+html.dark section[aria-label="Banner nổi bật và danh mục nhanh"] > div.animate-flyout {
+  background-color: rgba(20, 27, 42, 0.98) !important;
+  backdrop-filter: blur(22px) saturate(135%);
+  -webkit-backdrop-filter: blur(22px) saturate(135%);
+  border-color: rgba(255, 255, 255, 0.14) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.12),
+    0 28px 64px -16px rgba(0, 0, 0, 0.88) !important;
+}
+
+/* Tiêu đề nhóm cột: trắng ngà + gạch mảnh, bỏ hồng loang */
+html.dark section[aria-label="Banner nổi bật và danh mục nhanh"] > div.animate-flyout div.grid > div > p.font-semibold.text-\[\#E11D48\] {
+  color: #f1f5f9 !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  padding-bottom: 5px;
+}
+
+/* Link mục con trong Mega Menu: rõ nét & sáng lên khi rê chuột */
+html.dark section[aria-label="Banner nổi bật và danh mục nhanh"] > div.animate-flyout ul a {
+  color: #c7d2e0 !important;
+}
+
+html.dark section[aria-label="Banner nổi bật và danh mục nhanh"] > div.animate-flyout ul a:hover {
+  color: #ffffff !important;
+}
+
+/* Nút "Xem tất cả" hover dịu */
+html.dark section[aria-label="Banner nổi bật và danh mục nhanh"] > div.animate-flyout a.hover\:bg-rose-50:hover {
+  background-color: rgba(244, 113, 133, 0.14) !important;
+}
+
+/* Cột Thương hiệu bên phải: rail chìm hơn (#0d1320), nút hãng nổi rõ (#1b2438) */
+html.dark section[aria-label="Banner nổi bật và danh mục nhanh"] > div.animate-flyout div.w-40 {
+  background-color: #0d1320 !important;
+  border-color: rgba(255, 255, 255, 0.08) !important;
+}
+
+html.dark section[aria-label="Banner nổi bật và danh mục nhanh"] > div.animate-flyout div.w-40 a {
+  background-color: #1b2438 !important;
+  border-color: rgba(255, 255, 255, 0.14) !important;
+  color: #edf2f7 !important;
+}
+
+html.dark section[aria-label="Banner nổi bật và danh mục nhanh"] > div.animate-flyout div.w-40 a:hover {
+  background-color: #24304a !important;
+  border-color: rgba(244, 113, 133, 0.48) !important;
+  color: #ffffff !important;
+}
+
+/* Dải Sản phẩm nổi bật đáy flyout: thẻ nổi rõ trên nền rail tối */
+html.dark section[aria-label="Banner nổi bật và danh mục nhanh"] > div.animate-flyout a.group {
+  background-color: #182236 !important;
+  border-color: rgba(255, 255, 255, 0.12) !important;
+}
+
+html.dark section[aria-label="Banner nổi bật và danh mục nhanh"] > div.animate-flyout a.group:hover {
+  background-color: #202c44 !important;
+  border-color: rgba(244, 113, 133, 0.45) !important;
+}
+
+html.dark section[aria-label="Banner nổi bật và danh mục nhanh"] > div.animate-flyout a.group p.text-slate-800 {
+  color: #edf2f7 !important;
+}
+
+html.dark section[aria-label="Banner nổi bật và danh mục nhanh"] > div.animate-flyout a.group p.text-\[\#E11D48\] {
+  color: #fda4af !important;
+}
+
+/* Panel Build PC trong Mega Menu: 4 thẻ Preset nổi sạch */
+html.dark section[aria-label="Banner nổi bật và danh mục nhanh"] > div.animate-flyout .mt-5 > a {
+  background-color: #182236 !important;
+  border-color: rgba(255, 255, 255, 0.12) !important;
+}
+
+html.dark section[aria-label="Banner nổi bật và danh mục nhanh"] > div.animate-flyout .mt-5 > a:hover {
+  background-color: #212e47 !important;
+  border-color: rgba(244, 113, 133, 0.48) !important;
+}
+
+html.dark section[aria-label="Banner nổi bật và danh mục nhanh"] > div.animate-flyout .grid-cols-3 > div {
+  background-color: #0e1422 !important;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08);
 }
 
 /* Nút carousel mũi tên tĩnh lặng */
