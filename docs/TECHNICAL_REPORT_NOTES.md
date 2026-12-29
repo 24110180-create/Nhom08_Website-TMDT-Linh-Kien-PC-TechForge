@@ -106,7 +106,7 @@ sequenceDiagram
 
 ## (c) Kịch bản Demo Đầu–Cuối (End-to-End Demo Script cho Buổi Bảo vệ)
 
-1. **Bắt nguồn UTM Marketing:** Mở `/campaign/gaming-fest-2026?utm_source=tiktok&utm_medium=short_video&utm_campaign=build_pc_viral` → Cookie `tf_utm_*` tự động lưu và ghi `page_view` vào bảng `event_logs`.
+1. **Bắt nguồn UTM Marketing:** Mở `/campaign/back-to-school-gaming-2026?utm_source=tiktok&utm_medium=short_video&utm_campaign=build_pc_viral` → Cookie `tf_utm_*` tự động lưu và ghi `page_view` vào bảng `event_logs`.
 2. **Duyệt danh mục & SEO:** Mở `/products?category=CPU&socket=AM5` và `/products/<slug>` → Kiểm tra JSON-LD (`Product`, `AggregateRating`, `BreadcrumbList`) và hệ thống Verified Purchase Review.
 3. **Build PC Tự động:** Vào `/build-pc`, thử chọn CPU Intel `LGA1700` + Mainboard `AM5` để trình diễn cảnh báo đỏ **xung đột Socket** → Bấm preset **Gaming 1080p Quốc dân** → Kiểm tra **Thanh đo PSU xanh** → Bấm **Chia sẻ link** & **Xuất PDF QR** (tải PDF có dấu tiếng Việt sắc nét).
 4. **Xác thực chứng từ PDF:** Quét QR trên PDF (hoặc mở `/verify-document?code=<docCode>`) → Hiện banner xanh **VERIFIED** đối chiếu khớp `SHA-256` & `HMAC-SHA256`. (Demo bổ sung: sửa 1 số trong `payload_json` trên MySQL Workbench rồi kiểm tra lại → hiện cảnh báo đỏ **TAMPERED**).

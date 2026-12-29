@@ -38,7 +38,7 @@ export async function POST(request: NextRequest) {
       orderBy: { discountValue: "desc" },
       select: { code: true },
     });
-    const voucherCode = activeVoucher?.code ?? "BUILDPC10";
+    const voucherCode = activeVoucher?.code ?? "COMEBACK300";
 
     const sentLogs: Array<{ toEmail: string; status: string; itemCount: number }> = [];
     for (const cart of abandonedCarts) {

@@ -166,7 +166,7 @@ export function BiDashboardClient({ adminName }: { adminName: string }) {
   const [scanningCart, setScanningCart] = useState(false);
 
   // UTM Link Builder
-  const [utmBuilderSlug, setUtmBuilderSlug] = useState("gaming-fest-2026");
+  const [utmBuilderSlug, setUtmBuilderSlug] = useState("back-to-school-gaming-2026");
   const [utmBuilderSource, setUtmBuilderSource] = useState("tiktok");
   const [utmBuilderMedium, setUtmBuilderMedium] = useState("short_video");
   const [utmBuilderCampaign, setUtmBuilderCampaign] = useState("build_pc_viral");

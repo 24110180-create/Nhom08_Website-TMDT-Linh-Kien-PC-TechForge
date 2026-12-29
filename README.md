@@ -1,99 +1,75 @@
-# Nhóm08_Website-TMDT-Linh-Kien-PC-TechForge
+# TechForge PC — Website TMĐT Linh kiện PC & Build PC Tự động
 
-Đồ án cuối kỳ môn Thương mại Điện tử — **Đề tài A-3: TechForge PC** (*Website TMĐT Linh kiện PC & Thiết bị Công nghệ tích hợp công cụ Build PC tự động*).  
-Ứng dụng Full-stack **Next.js 16 (App Router, TypeScript)** kết nối **MySQL 8.0 (Prisma ORM 7 + `@prisma/adapter-mariadb`)** tích hợp kiểm tra tương thích phần cứng thời gian thực, **AI Advisor**, xuất báo giá **PDF Tiếng Việt ký số RSA-2048 / SHA-256 + mã QR**, **Checkout bản đồ Leaflet/OSM + VNPay Sandbox + Trả góp**, **Email Resend**, và **Admin BI Dashboard (Apache ECharts)**.
+Đồ án cuối kỳ môn Thương mại Điện tử (**ECOM430984**) — Hệ thống Full-stack **Next.js 16 (App Router, TypeScript)** kết nối **MySQL 8.0 InnoDB + Prisma ORM 7 (`@prisma/adapter-mariadb`)** tích hợp công cụ **Build PC tự động**, **Báo giá / Hóa đơn PDF ký số QR (`SHA-256` + `HMAC-SHA256`)**, **Checkout bản đồ Leaflet/OpenStreetMap + VNPay Sandbox / VietQR / Trả góp**, **Tiếp thị số UTM / Voucher / Flash Sale / Email Cron**, và **Admin BI Dashboard (Apache ECharts + Leaflet Geo-map)**.
 
-> **Ghi chú nhánh phát triển:** Mã nguồn hoàn chỉnh đang được phát triển tại nhánh [`develop`](../../tree/develop).
-
----
-
-## 👥 Thành viên nhóm & Phân công công việc
-
-
+> **Nhánh phát triển hoàn chỉnh:** `AnhDuy` (tách từ `develop`).
 
 ---
 
-## 🛠 Công nghệ sử dụng
+## Tài liệu Kiến trúc & Báo cáo
 
-- **Frontend & Backend:** Next.js 16 (App Router, Turbopack, TypeScript), Tailwind CSS v4, `shadcn/ui`, Framer Motion, Zod.
-- **Cơ sở dữ liệu & ORM:** MySQL 8.0 + Prisma ORM 7 (`@prisma/adapter-mariadb`, 12 bảng chuẩn hóa, có sẵn file SQL dump trong `database/`).
-- **Bảo mật & Chống lạm dụng:** `bcryptjs`, `jsonwebtoken`, Upstash Redis Rate Limiter (fallback in-memory), RBAC (`CUSTOMER` / `STAFF` / `ADMIN`), `SecurityLog`.
-- **Tính năng chuyên biệt:** Apache ECharts (`echarts`), `pdf-lib` + `@pdf-lib/fontkit` + `qrcode` (RSA-2048 / SHA-256), VNPay Sandbox (`HMAC-SHA512`), Leaflet + OpenStreetMap (Haversine), Resend + React Email, Gemini API.
+- [docs/ARCHITECTURE_STEP1.md](docs/ARCHITECTURE_STEP1.md) — Sơ đồ ERD (17 nhóm / 19 bảng InnoDB) và Ma trận phân quyền 3 Role + Anonymous.
+- [docs/TECHNICAL_REPORT_NOTES.md](docs/TECHNICAL_REPORT_NOTES.md) — Bảng mô hình B2C & chuỗi giá trị, 3 sơ đồ Mermaid (ERD, Flowchart thuật toán Build PC, Sequence Diagram VNPay/PDF) và kịch bản Demo đầu–cuối.
 
 ---
 
-## 📁 Cấu trúc thư mục chính
+## Tài khoản Đăng nhập Demo (có sẵn nút điền nhanh tại `/login`)
 
-```text
-├── database/
-│   └── techforge_pc.sql     # File SQL duy nhất gồm cấu trúc 12 bảng + dữ liệu mẫu MySQL (152 KB)
-├── docs/
-│   ├── PROJECT_CONTEXT.md   # Tài liệu kiến trúc & quy ước API chuẩn hóa
-│   └── GUIDE.md             # Hướng dẫn kịch bản demo đầu-cuối & deploy Vercel
-├── prisma/
-│   ├── schema.prisma        # Định nghĩa 12 bảng MySQL chuẩn hóa
-│   └── seed/seed.ts         # Dữ liệu mẫu gọn nhẹ (10 users, 64 SP, 30 đơn, ~170 events, 20 security logs)
-├── public/
-│   ├── fonts/               # Font Unicode Roboto hỗ trợ Tiếng Việt cho PDF
-│   └── images/products/     # Ảnh chụp studio phần cứng cho 8 danh mục
-├── scripts/
-│   └── verify-system.ts     # Bộ kiểm thử tự động Chương 7 (12 ca test + độ trễ API)
-└── src/
-    ├── app/
-    │   ├── (store)/         # Giao diện cửa hàng, Build PC Studio, Cart, Checkout, Verify Quote
-    │   ├── admin/           # Khu vực quản trị & Admin BI Dashboard
-    │   └── api/             # REST API chuẩn hóa { success, data, error }
-    ├── components/          # UI components (shadcn/ui, ECharts, Leaflet Map, Emails)
-    ├── lib/                 # Prisma singleton, compatibility, auto-build, vnpay, signature, tracker
-    └── proxy.ts             # Bảo vệ RBAC cho /admin/* và /api/analytics/*
-```
+| Email | Mật khẩu | Vai trò | Phạm vi quyền hạn |
+| :--- | :---: | :---: | :--- |
+| `admin@pcstore.vn` | `123456` | **ADMIN** | Toàn quyền: BI Dashboard (`/admin/dashboard`), User/Role, UTM/Voucher/Email Cron, Data Summary 19 bảng, Vận hành & Storefront |
+| `staff@pcstore.vn` | `123456` | **STAFF** | Vận hành kho & đơn hàng (`/admin/operations`), thêm/sửa linh kiện chuẩn `specs`, duyệt đơn, tra cứu PDF (ẩn BI/Lợi nhuận, chặn `403`) |
+| `customer@pcstore.vn` | `123456` | **CUSTOMER** | Mua sắm, Build PC, Giỏ hàng, Checkout Leaflet Map + VNPay/VietQR/Trả góp, `/account` (4 tab), Đánh giá Verified Purchase |
 
 ---
 
-## 🔑 Tài khoản đăng nhập Demo (App Login Demo)
+## Cách cài đặt & Chạy nhanh (Chỉ cần 1–2 lệnh nếu đã seed DB)
 
-Khi chạy ứng dụng, sử dụng các tài khoản dưới đây tại màn hình **Đăng nhập (`/login`)** để kiểm thử phân quyền theo từng vai trò:
-
-| Email đăng nhập | Mật khẩu | Họ và tên | Vai trò (Role) | Chức năng được phép sử dụng |
-| :---: | :---: | :--- | :---: | :--- |
-| `admin@techforge.vn` | `123456` | Lê Anh Duy (Admin) | **ADMIN** | Toàn quyền hệ thống: Storefront, Build PC, truy cập **Admin BI Dashboard (`/admin/dashboard`)**, `/api/analytics/*` & Giám sát `SecurityLog` |
-| `staff@techforge.vn` | `123456` | Nguyễn Minh Tuấn | **STAFF** | Duyệt sản phẩm, Build PC, báo giá PDF và xử lý khu vực quản lý sản phẩm/đơn hàng (`/admin/products`, `/admin/orders`) |
-| `customer@techforge.vn` | `123456` | Trần Quốc Bảo | **CUSTOMER** | Mua hàng, Build PC Studio, AI Advisor, chia sẻ cấu hình, xuất & xác thực báo giá PDF, Checkout bản đồ & VNPay |
-
----
-
-## 🚀 Cách cài đặt và chạy chương trình
-
-### Bước 1: Tải mã nguồn & Cài đặt thư viện
+### Nếu chạy trực tiếp trên máy hiện tại (đã migrate & seed sẵn MySQL 8.0)
 ```powershell
-git clone https://github.com/24110180-create/Nhom08_Website-TMDT-Linh-Kien-PC-TechForge.git
-cd Nhom08_Website-TMDT-Linh-Kien-PC-TechForge
-git checkout develop
-npm install
+npm.cmd run dev
 ```
+Sau đó mở **http://localhost:3000** (nếu đã dừng server cũ).
 
-### Bước 2: Cấu hình biến môi trường (`.env`)
-1. Sao chép file mẫu `.env.example` thành `.env`:
+### Nếu cài đặt mới trên máy khác
+1. **Cài thư viện:**
+   ```powershell
+   npm.cmd install
+   ```
+2. **Tạo file `.env`** từ `.env.example` (lưu ý mã hóa ký tự `@` thành `%40` trong mật khẩu `DATABASE_URL`):
    ```powershell
    Copy-Item .env.example .env
+   # Cập nhật DATABASE_URL="mysql://root:<mat-khau>@localhost:3306/techforge_pc"
    ```
-2. Cập nhật `DATABASE_URL` trỏ tới **MySQL 8.0** của bạn (`mysql://root:matkhau@localhost:3306/techforge_pc`). Các khóa tùy chọn như `GEMINI_API_KEY`, `VNPAY_TMN_CODE`, `RESEND_API_KEY`, `UPSTASH_REDIS_*` đều có chế độ **Demo/Fallback** an toàn nếu chưa cấu hình.
+3. **Đồng bộ 19 bảng MySQL & Seed dữ liệu mẫu:**
+   - Cách 1 (Prisma CLI):
+     ```powershell
+     npx.cmd prisma migrate dev
+     npm.cmd run db:generate
+     npm.cmd run db:seed
+     ```
+   - Cách 2 (MySQL Workbench): mở và chạy [prisma/schema_workbench.sql](prisma/schema_workbench.sql) để tạo 19 bảng InnoDB (dùng **Database → Reverse Engineer** xem sơ đồ EER Diagram), sau đó chạy `npm.cmd run db:seed`.
+4. **Chạy ứng dụng:**
+   ```powershell
+   npm.cmd run dev
+   ```
 
-### Bước 3: Đồng bộ Cơ sở dữ liệu & Nạp dữ liệu mẫu
-- **Cách 1 (Khuyên dùng — Import 1 lần trong MySQL Workbench / phpMyAdmin / DBeaver):** mở và chạy trực tiếp file [database/techforge_pc.sql](database/techforge_pc.sql) để tạo sẵn database `techforge_pc` cùng toàn bộ 12 bảng và dữ liệu mẫu.
-- **Cách 2 (Dùng Prisma CLI sau khi đã tạo database `techforge_pc`):**
+---
+
+## Kiểm tra chất lượng & Đóng gói Production
+
 ```powershell
-npx prisma db push
-npx prisma generate
-npx tsx prisma/seed/seed.ts
+npm.cmd run typecheck   # TypeScript strict check
+npm.cmd run lint        # ESLint Next.js / React 19
+npm.cmd run build       # Production build (56 routes)
+npm.cmd run start       # Chạy bản production tại http://localhost:3000
 ```
 
-### Bước 4: Khởi chạy ứng dụng & Kiểm thử
-```powershell
-# Chạy kiểm thử tự động (12 ca test Build PC, PDF RSA, RBAC, VNPay & độ trễ API)
-npm run verify
+---
 
-# Khởi chạy server phát triển tại http://localhost:3000
-npm run dev
-```
-*(Nếu dùng PowerShell trên Windows bị chặn chạy script `.ps1`, hãy dùng Command Prompt `cmd`, Git Bash, hoặc chạy `npm.cmd` / `npx.cmd`.)*
+## Các route & tính năng chính (56 routes)
+
+- **Cửa hàng & SEO:** `/` (Bento Grid + Flash Sale Countdown), `/products` (Bộ lọc đa tiêu chí theo JSON `specs`), `/products/[slug]` (JSON-LD `Product` / `AggregateRating` / `BreadcrumbList` + Verified Purchase Review), `/campaign/[slug]` (UTM Landing Page), `/sitemap.xml`, `/robots.txt`.
+- **Build PC & Chứng từ số:** `/build-pc` (8 linh kiện lõi check 4 quy tắc + 3 ngoại vi, Thanh đo PSU đa màu, 4 Preset 1-Click, Slide-over Drawer lọc tương thích), `/build-pc?share=<code>`, `/verify-document?code=<code>` (xác thực `SHA-256` & `HMAC-SHA256`).
+- **Thương mại & Khách hàng:** `/cart`, `/checkout` (Leaflet/OpenStreetMap + VNPay Sandbox/Simulator + VietQR động + Trả góp 3–12 tháng + COD), `/account` (4 tab).
+- **Nội bộ & Phân tích:** `/admin/operations` (`STAFF` & `ADMIN`), `/admin/dashboard` (`ADMIN` only — 4 KPI, ECharts Time-series / Funnel / Network Top 20 mua kèm / Biên lợi nhuận cross-filter, Leaflet Vietnam Geo-map, Security Ops, User/Role, UTM Builder / Voucher / Abandoned Cart Cron, Data Summary 19 bảng).
