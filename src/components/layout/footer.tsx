@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { Cpu, ShieldCheck, Truck, Wrench } from "lucide-react";
+import { ShieldCheck, Truck, Wrench } from "lucide-react";
+import { TechForgeLogo } from "@/components/shared/techforge-logo";
 
 export function Footer() {
   return (
@@ -7,13 +8,8 @@ export function Footer() {
       <div className="mx-auto w-full max-w-[1600px] px-3 py-10 sm:px-5 lg:px-6">
         <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
           <div className="space-y-3">
-            <Link href="/" className="flex items-center gap-2">
-              <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#E11D48] text-white">
-                <Cpu className="h-4 w-4" />
-              </span>
-              <span className="text-sm font-extrabold tracking-tight text-[#0F172A]">
-                TECHFORGE <span className="text-[#E11D48]">PC</span>
-              </span>
+            <Link href="/" className="inline-flex items-center" aria-label="TechForge PC — Trang chủ">
+              <TechForgeLogo surface="light" badge="PC" subtitle="BUILD PC · HARDWARE" size={34} />
             </Link>
             <p className="text-xs leading-relaxed text-[#475569]">
               Chuyên linh kiện PC chính hãng &amp; công cụ Build PC tự động kiểm tra tương thích

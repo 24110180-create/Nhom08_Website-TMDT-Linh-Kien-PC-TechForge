@@ -15,7 +15,6 @@ import {
   ChevronLeft,
   ChevronRight,
   ClipboardList,
-  Cpu,
   Database,
   ExternalLink,
   FileCheck2,
@@ -35,6 +34,7 @@ import {
 import { useTheme } from "next-themes";
 import { toast } from "sonner";
 import { CommandPalette } from "@/components/admin/command-palette";
+import { TechForgeLogo, TechForgeMark } from "@/components/shared/techforge-logo";
 import {
   toggleThemeWithRipple,
   usePalettePreference,
@@ -515,41 +515,19 @@ export function AdminShell({
           <Link
             href={isAdmin ? "/admin/dashboard" : "/admin/operations"}
             onClick={() => isMobile && setMobileOpen(false)}
-            className="flex min-w-0 items-center gap-2.5"
+            className="flex min-w-0 items-center"
+            aria-label="TechForge OPS"
           >
-            <motion.span
-              whileHover={{ rotate: 8, scale: 1.06 }}
-              transition={{ type: "spring", stiffness: 400, damping: 18 }}
-              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[#E11D48] via-rose-500 to-orange-500 text-white shadow-lg shadow-rose-500/35 ring-1 ring-white/30"
-            >
-              <Cpu className="h-[18px] w-[18px]" />
-            </motion.span>
-            <AnimatePresence initial={false}>
-              {showText && (
-                <motion.div
-                  initial={{ opacity: 0, x: -8 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  exit={{ opacity: 0, x: -8 }}
-                  transition={{ duration: 0.16 }}
-                  className="min-w-0 leading-tight"
-                >
-                  <p
-                    className={`truncate text-sm font-extrabold tracking-tight ${
-                      isDark ? "text-white" : "text-[#0F172A]"
-                    }`}
-                  >
-                    TechForge <span className="text-[#E11D48]">OPS</span>
-                  </p>
-                  <p
-                    className={`truncate text-[10.5px] font-medium ${
-                      isDark ? "text-slate-400" : "text-slate-500"
-                    }`}
-                  >
-                    {isAdmin ? "Executive workspace" : "Staff workspace"}
-                  </p>
-                </motion.div>
-              )}
-            </AnimatePresence>
+            {showText ? (
+              <TechForgeLogo
+                surface={isDark ? "dark" : "light"}
+                badge="OPS"
+                subtitle={isAdmin ? "Executive workspace" : "Staff workspace"}
+                size={36}
+              />
+            ) : (
+              <TechForgeMark size={34} />
+            )}
           </Link>
           {isMobile && (
             <button

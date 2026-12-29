@@ -9,7 +9,6 @@ import {
   ArrowRight,
   Briefcase,
   Check,
-  Cpu,
   Eye,
   EyeOff,
   Loader2,
@@ -19,6 +18,7 @@ import {
   User,
 } from "lucide-react";
 import { toast } from "sonner";
+import { TechForgeMark } from "@/components/shared/techforge-logo";
 
 const DEMO_ACCOUNTS = [
   {
@@ -152,8 +152,8 @@ function LoginForm() {
 
         {/* Brand Mark & Greeting */}
         <div className="flex flex-col items-center text-center">
-          <div className="flex h-12 w-12 items-center justify-center rounded-2xl border border-white/35 bg-white/15 shadow-[inset_0_1px_0_rgba(255,255,255,0.45)] backdrop-blur-md">
-            <Cpu className="h-6 w-6 stroke-[1.9] text-white" />
+          <div className="flex h-14 w-14 items-center justify-center rounded-2xl border border-white/25 bg-white/10 shadow-[inset_0_1px_0_rgba(255,255,255,0.35)] backdrop-blur-md">
+            <TechForgeMark size={38} tone="glass" />
           </div>
           <h1 className="mt-4 text-[28px] font-bold tracking-[-0.025em] text-white drop-shadow-[0_2px_10px_rgba(0,0,0,0.22)] sm:text-[31px]">
             Welcome Back

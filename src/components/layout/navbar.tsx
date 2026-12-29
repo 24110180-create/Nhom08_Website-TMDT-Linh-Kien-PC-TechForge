@@ -33,6 +33,7 @@ import { useTheme } from "next-themes";
 import type { CategoryCode } from "@/generated/prisma/client";
 import { toggleThemeWithRipple } from "@/components/providers/theme-provider";
 import { ProductImage } from "@/components/shared/product-image";
+import { TechForgeLogo } from "@/components/shared/techforge-logo";
 import type { PublicProductDTO } from "@/lib/catalog";
 import { formatVnd } from "@/lib/security";
 import { CATEGORY_META } from "@/lib/specs-display";
@@ -261,18 +262,13 @@ export function Navbar() {
       <div className="mx-auto flex h-16 w-full max-w-[1600px] items-center justify-between gap-3 px-3 sm:px-5 lg:px-6">
         {/* Brand + Mega Menu Trigger */}
         <div className="flex shrink-0 items-center gap-3">
-          <Link href="/" className="flex items-center gap-2.5">
-            <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#E11D48] text-white shadow-sm">
-              <Cpu className="h-5 w-5" />
+          <Link href="/" className="flex shrink-0 items-center" aria-label="TechForge PC — Trang chủ">
+            <span className="hidden sm:inline-flex">
+              <TechForgeLogo surface="dark" badge="PC" subtitle="BUILD PC · HARDWARE" size={38} />
             </span>
-            <div className="hidden leading-tight sm:block">
-              <span className="block text-sm font-extrabold tracking-tight text-white">
-                TECHFORGE <span className="text-rose-400">PC</span>
-              </span>
-              <span className="block font-mono text-[9px] tracking-wider text-slate-400">
-                BUILD PC &amp; HARDWARE
-              </span>
-            </div>
+            <span className="inline-flex sm:hidden">
+              <TechForgeLogo surface="dark" badge="PC" size={34} showWordmark={false} />
+            </span>
           </Link>
 
           {/* Desktop Mega Menu — trên / chỉ hiện sau khi cuộn qua Hero (tránh trùng Sidebar trái) */}
@@ -661,10 +657,7 @@ export function Navbar() {
           />
           <aside className="flex h-[100dvh] w-80 max-w-[85vw] flex-col overflow-y-auto border-l border-slate-700 bg-slate-900 p-4 text-white shadow-2xl">
             <div className="mb-3 flex items-center justify-between border-b border-slate-800 pb-3">
-              <span className="flex items-center gap-2 text-sm font-extrabold text-white">
-                <Cpu className="h-4 w-4 text-rose-400" />
-                TECHFORGE PC
-              </span>
+              <TechForgeLogo surface="dark" badge="PC" size={28} />
               <button
                 type="button"
                 onClick={() => setDrawerOpen(false)}
