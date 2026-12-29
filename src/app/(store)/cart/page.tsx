@@ -9,7 +9,7 @@ export const metadata: Metadata = {
 
 export default function CartPage() {
   return (
-    <div className="mx-auto max-w-7xl space-y-5 px-4 py-6 sm:px-6">
+    <div className="mx-auto w-full max-w-[1600px] space-y-5 px-3 py-6 sm:px-5 lg:px-6">
       <CheckoutStepper active={1} />
       <h1 className="text-2xl font-extrabold tracking-tight text-[#0F172A]">
         Giỏ hàng của bạn

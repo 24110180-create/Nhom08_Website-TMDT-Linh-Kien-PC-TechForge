@@ -209,7 +209,7 @@ export function Navbar() {
   return (
     <>
       <header className="sticky top-0 z-40 border-b border-slate-800/80 bg-slate-900/95 text-white backdrop-blur-md">
-      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-3 px-4 sm:px-6">
+      <div className="mx-auto flex h-16 w-full max-w-[1600px] items-center justify-between gap-3 px-3 sm:px-5 lg:px-6">
         {/* Brand + Mega Menu Trigger */}
         <div className="flex shrink-0 items-center gap-3">
           <Link href="/" className="flex items-center gap-2.5">

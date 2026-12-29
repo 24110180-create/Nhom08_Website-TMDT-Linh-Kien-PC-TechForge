@@ -4,7 +4,7 @@ import { Cpu, ShieldCheck, Truck, Wrench } from "lucide-react";
 export function Footer() {
   return (
     <footer className="mt-14 border-t border-[#E2E8F0] bg-white text-[#475569]">
-      <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6">
+      <div className="mx-auto w-full max-w-[1600px] px-3 py-10 sm:px-5 lg:px-6">
         <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
           <div className="space-y-3">
             <Link href="/" className="flex items-center gap-2">
