@@ -1,22 +1,25 @@
-import Link from "next/link";
+import { Suspense } from "react";
+import { redirect } from "next/navigation";
 
-export default function VerifyQuotePage() {
+async function RedirectInner({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
+  const sp = await searchParams;
+  const code = typeof sp.code === "string" ? sp.code : "";
+  redirect(code ? `/verify-document?code=${encodeURIComponent(code)}` : "/verify-document");
+  return null;
+}
+
+export default function VerifyQuoteRedirect({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
   return (
-    <div className="mx-auto max-w-4xl px-4 py-10 sm:px-6">
-      <div className="rounded-xl border border-[#E2E8F0] bg-white p-8">
-        <span className="rounded-md bg-rose-50 px-2.5 py-1 font-mono text-[11px] font-bold text-[#E11D48]">
-          BƯỚC 3
-        </span>
-        <h1 className="mt-3 text-2xl font-extrabold text-[#0F172A]">
-          Xác thực Chứng từ Điện tử PDF / QR (SHA-256 &amp; HMAC-SHA256)
-        </h1>
-        <p className="mt-2 text-sm text-[#475569]">
-          Trang `/verify-document` &amp; `/verify-quote` kiểm chứng mã chứng từ sẽ được hoàn thiện ở Bước 3.
-        </p>
-        <Link href="/" className="mt-5 inline-block text-xs font-bold text-[#E11D48] hover:underline">
-          ← Về Trang chủ
-        </Link>
-      </div>
-    </div>
+    <Suspense fallback={<div className="p-8 text-center text-xs text-[#475569]">Đang chuyển tới trang xác thực...</div>}>
+      <RedirectInner searchParams={searchParams} />
+    </Suspense>
   );
 }

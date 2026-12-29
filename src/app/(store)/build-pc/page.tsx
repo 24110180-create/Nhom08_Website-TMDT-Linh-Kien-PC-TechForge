@@ -1,24 +1,105 @@
-import Link from "next/link";
+import { Suspense } from "react";
+import { connection } from "next/server";
+import type { Metadata } from "next";
+import { BuildPcStudio } from "@/components/build-pc/build-pc-studio";
+import { queryProducts, type PublicProductDTO } from "@/lib/catalog";
+import type { CategoryCode } from "@/generated/prisma/client";
+import prisma from "@/lib/prisma";
 
-export default function BuildPcPage() {
+export const metadata: Metadata = {
+  title: "Build PC Tự động — Kiểm tra tương thích & Xuất PDF ký số QR",
+  description:
+    "Tự lắp ráp 8 linh kiện PC cốt lõi kiểm tra tương thích CPU-Mainboard-RAM-Case-PSU thời gian thực, 1-Click Preset Builds, chia sẻ link và xuất báo giá PDF ký số SHA-256.",
+};
+
+async function BuildPcContent({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
+  await connection();
+  const sp = await searchParams;
+  const shareCode = typeof sp.share === "string" ? sp.share.trim().toUpperCase() : "";
+  const addSlug = typeof sp.add === "string" ? sp.add.trim() : "";
+
+  const allResult = await queryProducts({ limit: 48, page: 1 });
+  const page2Result =
+    allResult.pagination.totalPages > 1
+      ? await queryProducts({ limit: 48, page: 2 })
+      : null;
+  const allProducts: PublicProductDTO[] = [
+    ...allResult.items,
+    ...(page2Result?.items ?? []),
+  ];
+  const byId = new Map(allProducts.map((p) => [p.id, p]));
+
+  let initialBuildName: string | undefined;
+  let initialSelected:
+    | Partial<Record<CategoryCode, { product: PublicProductDTO; quantity: number }>>
+    | undefined;
+
+  if (shareCode) {
+    const shared = await prisma.pcBuild.findUnique({
+      where: { shareCode },
+      include: { items: true },
+    });
+    if (shared) {
+      initialBuildName = shared.name;
+      initialSelected = {};
+      for (const it of shared.items) {
+        const p = byId.get(it.productId);
+        if (p) {
+          initialSelected[it.slotCode] = { product: p, quantity: it.quantity };
+        }
+      }
+    }
+  }
+
+  const initialAddProduct = addSlug
+    ? allProducts.find((p) => p.slug === addSlug) ?? null
+    : null;
+
   return (
-    <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
-      <div className="rounded-xl border border-[#E2E8F0] bg-white p-8">
-        <span className="rounded-md bg-rose-50 px-2.5 py-1 font-mono text-[11px] font-bold text-[#E11D48]">
-          BƯỚC 3
-        </span>
-        <h1 className="mt-3 text-2xl font-extrabold text-[#0F172A]">
-          Công cụ Build PC Tự động (8 món lõi + 3 ngoại vi)
+    <BuildPcStudio
+      allProducts={allProducts}
+      initialBuildName={initialBuildName}
+      initialShareCode={shareCode || undefined}
+      initialSelected={initialSelected}
+      initialAddProduct={initialAddProduct}
+    />
+  );
+}
+
+export default function BuildPcPage({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
+  return (
+    <div className="mx-auto max-w-7xl space-y-5 px-4 py-6 sm:px-6">
+      <div>
+        <h1 className="text-2xl font-extrabold tracking-tight text-[#0F172A] sm:text-3xl">
+          Công cụ <span className="text-[#E11D48]">Build PC Tự động</span>
         </h1>
-        <p className="mt-2 text-sm text-[#475569]">
-          Bảng chọn PCPartPicker style, 4 quy tắc kiểm tra tương thích (`src/lib/compatibility.ts`),
-          Thanh đo PSU đa màu, 1-Click Preset Builds, Slide-over Drawer và Xuất PDF ký số QR sẽ được
-          triển khai ở Bước 3.
+        <p className="mt-1 text-xs text-[#475569] sm:text-sm">
+          Tự động kiểm tra 4 quy tắc Socket, Chuẩn/Khe RAM, Kích thước Main–Case và Thanh đo công
+          suất PSU. Xuất báo giá PDF có mã QR &amp; chữ ký số ngay không cần đăng nhập.
         </p>
-        <Link href="/" className="mt-5 inline-block rounded-lg bg-slate-900 px-4 py-2 text-xs font-bold text-white hover:bg-[#E11D48]">
-          ← Về Trang chủ
-        </Link>
       </div>
+
+      <Suspense
+        fallback={
+          <div className="space-y-4">
+            <div className="h-32 animate-pulse rounded-2xl bg-white" />
+            <div className="grid gap-6 lg:grid-cols-12">
+              <div className="h-96 animate-pulse rounded-2xl bg-white lg:col-span-8" />
+              <div className="h-96 animate-pulse rounded-2xl bg-white lg:col-span-4" />
+            </div>
+          </div>
+        }
+      >
+        <BuildPcContent searchParams={searchParams} />
+      </Suspense>
     </div>
   );
 }

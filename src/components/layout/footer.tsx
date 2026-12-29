@@ -45,7 +45,7 @@ export function Footer() {
                 </Link>
               </li>
               <li>
-                <Link href="/verify-quote" className="inline-flex items-center gap-1.5 hover:text-[#E11D48]">
+                <Link href="/verify-document" className="inline-flex items-center gap-1.5 hover:text-[#E11D48]">
                   <ShieldCheck className="h-3.5 w-3.5 text-[#10B981]" />
                   Xác thực chứng từ PDF / QR
                 </Link>
