@@ -60,6 +60,8 @@ interface NavItem {
   dotColor?: string;
 }
 
+const SPRING_LAYOUT = { type: "spring" as const, stiffness: 360, damping: 32, mass: 0.9 };
+
 function getBreadcrumb(pathname: string, tab: string | null): string {
   if (pathname === "/admin/profile") return "Hồ sơ cá nhân";
   if (pathname === "/admin/dashboard") {
@@ -99,12 +101,14 @@ export function AdminShell({
 
   const { resolvedTheme, setTheme } = useTheme();
   const [mounted, setMounted] = useState(false);
+  const [isDesktop, setIsDesktop] = useState(false);
   const isDark = mounted && resolvedTheme === "dark";
 
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [treeOpen, setTreeOpen] = useState(true);
+  const [hoveredId, setHoveredId] = useState<string | null>(null);
   const [counts, setCounts] = useState<NavCounts>({
     pendingOrders: 0,
     lowStockCount: 0,
@@ -116,8 +120,17 @@ export function AdminShell({
   const topThemeBtnRef = useRef<HTMLButtonElement | null>(null);
 
   useEffect(() => {
-    const t = setTimeout(() => setMounted(true), 0);
-    return () => clearTimeout(t);
+    const t = setTimeout(() => {
+      setMounted(true);
+      setIsDesktop(window.matchMedia("(min-width: 1024px)").matches);
+    }, 0);
+    const mq = window.matchMedia("(min-width: 1024px)");
+    const onChange = (e: MediaQueryListEvent) => setIsDesktop(e.matches);
+    mq.addEventListener("change", onChange);
+    return () => {
+      clearTimeout(t);
+      mq.removeEventListener("change", onChange);
+    };
   }, []);
 
   // Phím tắt Ctrl+K / Cmd+K mở Command Palette
@@ -343,56 +356,96 @@ export function AdminShell({
   function renderNavItem(item: NavItem, showText: boolean, isMobile: boolean) {
     const Icon = item.icon;
     const active = item.match(pathname, activeTab);
-    const pillTone = isDark
-      ? "bg-white/14 ring-1 ring-white/15 shadow-sm"
-      : "bg-slate-900 text-white shadow-sm";
+    const isHovered = !isMobile && hoveredId === item.id;
+
+    // Frosted Glass active pill (giống hệt kính mờ phát sáng trong video Glassy V5!)
+    const activePillCls = isDark
+      ? "bg-gradient-to-r from-white/22 via-white/15 to-white/10 ring-1 ring-white/28 shadow-[inset_0_1px_0_rgba(255,255,255,0.45),0_8px_20px_-8px_rgba(0,0,0,0.5)]"
+      : "bg-gradient-to-r from-slate-900 via-slate-800 to-slate-900 ring-1 ring-slate-900/20 shadow-[inset_0_1px_0_rgba(255,255,255,0.22),0_10px_22px_-10px_rgba(15,23,42,0.55)]";
+
+    const hoverPillCls = isDark
+      ? "bg-white/10 ring-1 ring-white/12"
+      : "bg-slate-900/7 ring-1 ring-slate-900/8";
+
     const textCls = active
       ? "text-white"
       : isDark
-        ? "text-slate-300 hover:bg-white/8 hover:text-white"
-        : "text-slate-600 hover:bg-slate-900/6 hover:text-[#0F172A]";
+        ? "text-slate-300/95 hover:text-white"
+        : "text-slate-700 hover:text-[#0F172A]";
 
     const linkContent = (
       <Link
         href={item.href}
         onClick={() => isMobile && setMobileOpen(false)}
-        className={`relative flex items-center gap-2.5 rounded-xl px-2.5 py-2 text-[12.5px] font-medium transition-colors ${
+        onMouseEnter={() => !isMobile && setHoveredId(item.id)}
+        className={`group relative flex items-center gap-2.5 rounded-[14px] px-2.5 py-2.5 text-[12.5px] font-medium transition-colors ${
           !showText ? "justify-center" : "justify-between"
         } ${textCls}`}
       >
+        {/* Sliding liquid hover pill (glides Wallet -> Schedule như video!) */}
+        {isHovered && !active && (
+          <motion.span
+            layoutId="glassHoverDesktop"
+            transition={{ type: "spring", stiffness: 520, damping: 36 }}
+            className={`absolute inset-0 rounded-[14px] ${hoverPillCls}`}
+          />
+        )}
+
+        {/* Active frosted glass pill */}
         {active && (
           <motion.span
             layoutId={isMobile ? "glassActiveMobile" : "glassActiveDesktop"}
             transition={{ type: "spring", stiffness: 420, damping: 34 }}
-            className={`absolute inset-0 rounded-xl ${pillTone}`}
+            className={`absolute inset-0 rounded-[14px] ${activePillCls}`}
           />
         )}
+
         <span className="relative z-10 flex min-w-0 items-center gap-2.5">
-          <span className="relative shrink-0">
+          <motion.span
+            whileHover={{ scale: 1.12 }}
+            transition={{ type: "spring", stiffness: 450, damping: 20 }}
+            className="relative shrink-0"
+          >
             <Icon className="h-[17px] w-[17px]" />
             {!showText && item.count !== undefined && item.count > 0 && (
               <span
-                className={`absolute -top-1.5 -right-2 flex h-4 min-w-4 items-center justify-center rounded-full px-1 text-[9px] font-extrabold text-white tabular-nums ${
-                  item.countTone === "amber" ? "bg-amber-500" : "bg-[#E11D48]"
-                }`}
+                className={`absolute -top-1.5 -right-2 flex h-4 min-w-4 items-center justify-center rounded-full px-1 text-[9px] font-extrabold text-white shadow-sm tabular-nums ring-2 ${
+                  isDark ? "ring-[#0F172A]" : "ring-white"
+                } ${item.countTone === "amber" ? "bg-amber-500" : "bg-[#E11D48]"}`}
               >
                 {item.count > 99 ? "99+" : item.count}
               </span>
             )}
-          </span>
-          {showText && <span className="truncate">{item.label}</span>}
+          </motion.span>
+          <AnimatePresence initial={false}>
+            {showText && (
+              <motion.span
+                initial={{ opacity: 0, x: -6 }}
+                animate={{ opacity: 1, x: 0 }}
+                exit={{ opacity: 0, x: -6 }}
+                transition={{ duration: 0.14 }}
+                className="truncate"
+              >
+                {item.label}
+              </motion.span>
+            )}
+          </AnimatePresence>
         </span>
 
         {showText && (
-          <span className="relative z-10 flex shrink-0 items-center gap-1">
+          <motion.span
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            className="relative z-10 flex shrink-0 items-center gap-1"
+          >
             {item.badge && (
               <span
                 className={`rounded-md px-1.5 py-0.5 text-[9.5px] font-semibold ${
                   active
                     ? "bg-white/20 text-white"
                     : isDark
-                      ? "bg-amber-500/20 text-amber-300"
-                      : "bg-amber-100 text-amber-800"
+                      ? "bg-amber-500/20 text-amber-300 ring-1 ring-amber-400/25"
+                      : "bg-amber-100 text-amber-800 ring-1 ring-amber-300/60"
                 }`}
               >
                 {item.badge}
@@ -405,19 +458,19 @@ export function AdminShell({
                     ? active
                       ? "bg-amber-400 text-slate-950"
                       : isDark
-                        ? "bg-amber-500/20 text-amber-300"
-                        : "bg-amber-100 text-amber-800"
+                        ? "bg-amber-500/22 text-amber-200 ring-1 ring-amber-400/30"
+                        : "bg-amber-100 text-amber-800 ring-1 ring-amber-300/70"
                     : active
                       ? "bg-[#E11D48] text-white"
                       : isDark
-                        ? "bg-rose-500/25 text-rose-200"
-                        : "bg-rose-100 text-[#E11D48]"
+                        ? "bg-rose-500/25 text-rose-200 ring-1 ring-rose-400/35"
+                        : "bg-rose-100 text-[#E11D48] ring-1 ring-rose-300/70"
                 }`}
               >
                 {item.count}
               </span>
             )}
-          </span>
+          </motion.span>
         )}
       </Link>
     );
@@ -430,10 +483,10 @@ export function AdminShell({
             <Tooltip.Portal>
               <Tooltip.Content
                 side="right"
-                sideOffset={14}
-                className={`no-print z-[70] flex items-center gap-2 rounded-xl px-3 py-1.5 text-xs font-semibold shadow-xl ${
+                sideOffset={16}
+                className={`no-print z-[70] flex items-center gap-2 rounded-xl px-3 py-1.5 text-xs font-semibold shadow-2xl ${
                   isDark
-                    ? "border border-white/15 bg-white text-[#0F172A]"
+                    ? "border border-white/30 bg-white text-[#0F172A]"
                     : "border border-slate-800 bg-[#0F172A] text-white"
                 }`}
               >
@@ -460,11 +513,11 @@ export function AdminShell({
 
   function renderSidebarContent(isMobile = false) {
     const showText = isMobile || !collapsed;
-    const dividerCls = isDark ? "border-white/10" : "border-slate-900/10";
-    const sectionLabelCls = isDark ? "text-slate-400/80" : "text-slate-500";
+    const dividerCls = isDark ? "border-white/12" : "border-slate-900/10";
+    const sectionLabelCls = isDark ? "text-slate-400/90" : "text-slate-500";
 
     return (
-      <div className="flex h-full flex-col p-2.5">
+      <div className="relative z-10 flex h-full flex-col p-2.5">
         {/* Brand Header */}
         <div
           className={`flex h-12 shrink-0 items-center ${
@@ -476,27 +529,39 @@ export function AdminShell({
             onClick={() => isMobile && setMobileOpen(false)}
             className="flex min-w-0 items-center gap-2.5"
           >
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[#E11D48] to-orange-500 text-white shadow-lg shadow-rose-500/25">
+            <motion.span
+              whileHover={{ rotate: 8, scale: 1.06 }}
+              transition={{ type: "spring", stiffness: 400, damping: 18 }}
+              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[#E11D48] via-rose-500 to-orange-500 text-white shadow-lg shadow-rose-500/35 ring-1 ring-white/30"
+            >
               <Cpu className="h-[18px] w-[18px]" />
-            </span>
-            {showText && (
-              <div className="min-w-0 leading-tight">
-                <p
-                  className={`truncate text-sm font-extrabold tracking-tight ${
-                    isDark ? "text-white" : "text-[#0F172A]"
-                  }`}
+            </motion.span>
+            <AnimatePresence initial={false}>
+              {showText && (
+                <motion.div
+                  initial={{ opacity: 0, x: -8 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  exit={{ opacity: 0, x: -8 }}
+                  transition={{ duration: 0.16 }}
+                  className="min-w-0 leading-tight"
                 >
-                  TechForge <span className="text-[#E11D48]">OPS</span>
-                </p>
-                <p
-                  className={`truncate text-[10.5px] font-medium ${
-                    isDark ? "text-slate-400" : "text-slate-500"
-                  }`}
-                >
-                  {isAdmin ? "Executive workspace" : "Staff workspace"}
-                </p>
-              </div>
-            )}
+                  <p
+                    className={`truncate text-sm font-extrabold tracking-tight ${
+                      isDark ? "text-white" : "text-[#0F172A]"
+                    }`}
+                  >
+                    TechForge <span className="text-[#E11D48]">OPS</span>
+                  </p>
+                  <p
+                    className={`truncate text-[10.5px] font-medium ${
+                      isDark ? "text-slate-400" : "text-slate-500"
+                    }`}
+                  >
+                    {isAdmin ? "Executive workspace" : "Staff workspace"}
+                  </p>
+                </motion.div>
+              )}
+            </AnimatePresence>
           </Link>
           {isMobile && (
             <button
@@ -521,10 +586,10 @@ export function AdminShell({
                 setMobileOpen(false);
                 setPaletteOpen(true);
               }}
-              className={`flex h-9 w-full items-center justify-between gap-2 rounded-xl px-2.5 text-xs font-medium transition-colors ${
+              className={`flex h-9 w-full items-center justify-between gap-2 rounded-xl px-2.5 text-xs font-medium transition-all ${
                 isDark
-                  ? "bg-white/8 text-slate-300 ring-1 ring-white/10 hover:bg-white/12"
-                  : "bg-slate-900/5 text-slate-600 ring-1 ring-slate-900/10 hover:bg-slate-900/8"
+                  ? "bg-white/8 text-slate-300 ring-1 ring-white/14 shadow-[inset_0_1px_0_rgba(255,255,255,0.12)] hover:bg-white/14"
+                  : "bg-white/65 text-slate-600 ring-1 ring-slate-900/10 shadow-[inset_0_1px_0_rgba(255,255,255,0.9)] hover:bg-white/90"
               }`}
             >
               <span className="flex items-center gap-2 truncate">
@@ -533,7 +598,9 @@ export function AdminShell({
               </span>
               <kbd
                 className={`shrink-0 rounded-md px-1.5 py-0.5 text-[9.5px] font-bold ${
-                  isDark ? "bg-white/10 text-slate-300" : "bg-white text-slate-600 shadow-2xs"
+                  isDark
+                    ? "bg-white/12 text-slate-200 ring-1 ring-white/10"
+                    : "bg-slate-100 text-slate-600 ring-1 ring-slate-200"
                 }`}
               >
                 Ctrl K
@@ -546,10 +613,10 @@ export function AdminShell({
                   type="button"
                   onClick={() => setPaletteOpen(true)}
                   aria-label="Tìm nhanh Ctrl+K"
-                  className={`mx-auto flex h-9 w-9 items-center justify-center rounded-xl transition-colors ${
+                  className={`mx-auto flex h-9 w-9 items-center justify-center rounded-xl transition-all hover:scale-105 ${
                     isDark
-                      ? "bg-white/8 text-slate-300 hover:bg-white/14 hover:text-white"
-                      : "bg-slate-900/5 text-slate-600 hover:bg-slate-900/10 hover:text-[#0F172A]"
+                      ? "bg-white/10 text-slate-200 ring-1 ring-white/15 hover:bg-white/16"
+                      : "bg-white/70 text-slate-700 ring-1 ring-slate-900/10 hover:bg-white"
                   }`}
                 >
                   <Search className="h-4 w-4" />
@@ -558,8 +625,8 @@ export function AdminShell({
               <Tooltip.Portal>
                 <Tooltip.Content
                   side="right"
-                  sideOffset={14}
-                  className={`z-[70] rounded-xl px-3 py-1.5 text-xs font-semibold shadow-xl ${
+                  sideOffset={16}
+                  className={`z-[70] rounded-xl px-3 py-1.5 text-xs font-semibold shadow-2xl ${
                     isDark ? "bg-white text-[#0F172A]" : "bg-[#0F172A] text-white"
                   }`}
                 >
@@ -572,7 +639,10 @@ export function AdminShell({
         </div>
 
         {/* Navigation Groups */}
-        <nav className="mt-4 flex-1 space-y-4 overflow-y-auto pr-0.5">
+        <nav
+          onMouseLeave={() => setHoveredId(null)}
+          className="mt-4 flex-1 space-y-4 overflow-y-auto pr-0.5"
+        >
           {/* Group 1: Main */}
           <div>
             {showText && (
@@ -594,9 +664,9 @@ export function AdminShell({
                 <button
                   type="button"
                   onClick={() => setTreeOpen((v) => !v)}
-                  className={`mb-1 flex w-full items-center justify-between rounded-lg px-2.5 py-1.5 text-[11px] font-bold uppercase tracking-wider transition-colors ${
+                  className={`mb-1 flex w-full items-center justify-between rounded-xl px-2.5 py-1.5 text-[11px] font-bold uppercase tracking-wider transition-colors ${
                     isDark
-                      ? "text-slate-300 hover:bg-white/6"
+                      ? "text-slate-300 hover:bg-white/8"
                       : "text-slate-600 hover:bg-slate-900/5"
                   }`}
                 >
@@ -616,34 +686,45 @@ export function AdminShell({
                       initial={{ height: 0, opacity: 0 }}
                       animate={{ height: "auto", opacity: 1 }}
                       exit={{ height: 0, opacity: 0 }}
-                      transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
+                      transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
                       className="overflow-hidden"
                     >
                       <ul
                         className={`ml-4 space-y-0.5 border-l pl-3 ${
-                          isDark ? "border-white/15" : "border-slate-300"
+                          isDark ? "border-white/20" : "border-slate-400/45"
                         }`}
                       >
                         {treeItems.map((sub) => {
                           const active = sub.match(pathname, activeTab);
+                          const subHovered = !isMobile && hoveredId === sub.id;
                           return (
                             <li key={sub.id}>
                               <Link
                                 href={sub.href}
                                 onClick={() => isMobile && setMobileOpen(false)}
-                                className={`flex items-center justify-between gap-2 rounded-lg px-2 py-1.5 text-[12px] font-medium transition-colors ${
+                                onMouseEnter={() => !isMobile && setHoveredId(sub.id)}
+                                className={`relative flex items-center justify-between gap-2 rounded-lg px-2 py-1.5 text-[12px] font-medium transition-colors ${
                                   active
                                     ? isDark
-                                      ? "bg-white/12 text-white"
-                                      : "bg-slate-900/8 text-[#0F172A] font-semibold"
+                                      ? "bg-white/14 text-white ring-1 ring-white/20"
+                                      : "bg-slate-900/10 font-semibold text-[#0F172A] ring-1 ring-slate-900/10"
                                     : isDark
-                                      ? "text-slate-300 hover:bg-white/6 hover:text-white"
-                                      : "text-slate-600 hover:bg-slate-900/5 hover:text-[#0F172A]"
+                                      ? "text-slate-300 hover:text-white"
+                                      : "text-slate-600 hover:text-[#0F172A]"
                                 }`}
                               >
-                                <span className="flex min-w-0 items-center gap-2">
+                                {subHovered && !active && (
+                                  <motion.span
+                                    layoutId="glassHoverDesktop"
+                                    transition={{ type: "spring", stiffness: 520, damping: 36 }}
+                                    className={`absolute inset-0 rounded-lg ${
+                                      isDark ? "bg-white/8" : "bg-slate-900/6"
+                                    }`}
+                                  />
+                                )}
+                                <span className="relative z-10 flex min-w-0 items-center gap-2">
                                   <span
-                                    className={`h-2 w-2 shrink-0 rounded-full ${
+                                    className={`h-2 w-2 shrink-0 rounded-full shadow-xs ${
                                       sub.dotColor ?? "bg-slate-400"
                                     }`}
                                   />
@@ -651,8 +732,8 @@ export function AdminShell({
                                 </span>
                                 {sub.count !== undefined && sub.count > 0 && (
                                   <span
-                                    className={`shrink-0 text-[10.5px] font-bold tabular-nums ${
-                                      isDark ? "text-slate-300" : "text-slate-700"
+                                    className={`relative z-10 shrink-0 text-[10.5px] font-bold tabular-nums ${
+                                      isDark ? "text-slate-200" : "text-slate-700"
                                     }`}
                                   >
                                     {sub.count}
@@ -660,7 +741,7 @@ export function AdminShell({
                                 )}
                                 {sub.badge && (
                                   <span
-                                    className={`shrink-0 rounded px-1 py-0.5 text-[9px] font-semibold ${
+                                    className={`relative z-10 shrink-0 rounded px-1 py-0.5 text-[9px] font-semibold ${
                                       isDark
                                         ? "bg-amber-500/20 text-amber-300"
                                         : "bg-amber-100 text-amber-800"
@@ -694,7 +775,9 @@ export function AdminShell({
           {showText ? (
             <div
               className={`flex items-center justify-between rounded-xl px-2.5 py-2 text-xs font-medium ${
-                isDark ? "bg-white/6 text-slate-200" : "bg-slate-900/5 text-slate-700"
+                isDark
+                  ? "bg-white/8 text-slate-200 ring-1 ring-white/12 shadow-[inset_0_1px_0_rgba(255,255,255,0.12)]"
+                  : "bg-white/65 text-slate-700 ring-1 ring-slate-900/10 shadow-[inset_0_1px_0_rgba(255,255,255,0.9)]"
               }`}
             >
               <span className="flex items-center gap-2">
@@ -711,10 +794,10 @@ export function AdminShell({
                 onCheckedChange={() => handleToggleTheme(themeBtnRef.current)}
                 aria-label="Chuyển giao diện Dark / Light toàn dự án"
                 className={`relative h-5 w-9 cursor-pointer rounded-full transition-colors ${
-                  isDark ? "bg-[#E11D48]" : "bg-slate-300"
+                  isDark ? "bg-[#E11D48] ring-1 ring-rose-300/40" : "bg-slate-300 ring-1 ring-slate-400/30"
                 }`}
               >
-                <Switch.Thumb className="block h-4 w-4 translate-x-0.5 rounded-full bg-white shadow-xs transition-transform data-[state=checked]:translate-x-[18px]" />
+                <Switch.Thumb className="block h-4 w-4 translate-x-0.5 rounded-full bg-white shadow-sm transition-transform data-[state=checked]:translate-x-[18px]" />
               </Switch.Root>
             </div>
           ) : (
@@ -725,10 +808,10 @@ export function AdminShell({
                   type="button"
                   onClick={() => handleToggleTheme(themeBtnRef.current)}
                   aria-label="Chuyển giao diện Dark / Light"
-                  className={`mx-auto flex h-9 w-9 items-center justify-center rounded-xl transition-colors ${
+                  className={`mx-auto flex h-9 w-9 items-center justify-center rounded-xl transition-all hover:scale-105 ${
                     isDark
-                      ? "bg-white/8 text-sky-300 hover:bg-white/15"
-                      : "bg-slate-900/5 text-amber-500 hover:bg-slate-900/10"
+                      ? "bg-white/10 text-sky-300 ring-1 ring-white/15 hover:bg-white/18"
+                      : "bg-white/70 text-amber-500 ring-1 ring-slate-900/10 hover:bg-white"
                   }`}
                 >
                   {isDark ? <Moon className="h-4 w-4" /> : <Sun className="h-4 w-4" />}
@@ -737,8 +820,8 @@ export function AdminShell({
               <Tooltip.Portal>
                 <Tooltip.Content
                   side="right"
-                  sideOffset={14}
-                  className={`z-[70] rounded-xl px-3 py-1.5 text-xs font-semibold shadow-xl ${
+                  sideOffset={16}
+                  className={`z-[70] rounded-xl px-3 py-1.5 text-xs font-semibold shadow-2xl ${
                     isDark ? "bg-white text-[#0F172A]" : "bg-[#0F172A] text-white"
                   }`}
                 >
@@ -752,10 +835,10 @@ export function AdminShell({
           {/* Bottom User Card (giống Alex Morgan trong video!) */}
           {showText ? (
             <div
-              className={`flex items-center justify-between gap-2 rounded-xl p-2 ${
+              className={`flex items-center justify-between gap-2 rounded-2xl p-2 ${
                 isDark
-                  ? "bg-white/6 ring-1 ring-white/10"
-                  : "bg-white/75 ring-1 ring-slate-200/80"
+                  ? "bg-white/8 ring-1 ring-white/14 shadow-[inset_0_1px_0_rgba(255,255,255,0.12)]"
+                  : "bg-white/75 ring-1 ring-slate-900/10 shadow-[inset_0_1px_0_rgba(255,255,255,0.95)]"
               }`}
             >
               <Link
@@ -763,7 +846,7 @@ export function AdminShell({
                 onClick={() => isMobile && setMobileOpen(false)}
                 className="flex min-w-0 flex-1 items-center gap-2.5"
               >
-                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#E11D48] to-slate-800 text-[11px] font-extrabold text-white">
+                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#E11D48] to-slate-800 text-[11px] font-extrabold text-white ring-2 ring-white/25">
                   {getInitials(user.fullName)}
                 </span>
                 <div className="min-w-0 leading-tight">
@@ -803,7 +886,7 @@ export function AdminShell({
                 <Tooltip.Trigger asChild>
                   <Link
                     href="/admin/profile"
-                    className="flex h-9 w-9 items-center justify-center rounded-full bg-gradient-to-br from-[#E11D48] to-slate-800 text-[11px] font-extrabold text-white shadow-sm"
+                    className="flex h-9 w-9 items-center justify-center rounded-full bg-gradient-to-br from-[#E11D48] to-slate-800 text-[11px] font-extrabold text-white shadow-md ring-2 ring-white/30 transition-transform hover:scale-105"
                   >
                     {getInitials(user.fullName)}
                   </Link>
@@ -811,8 +894,8 @@ export function AdminShell({
                 <Tooltip.Portal>
                   <Tooltip.Content
                     side="right"
-                    sideOffset={14}
-                    className={`z-[70] rounded-xl px-3 py-1.5 text-xs font-semibold shadow-xl ${
+                    sideOffset={16}
+                    className={`z-[70] rounded-xl px-3 py-1.5 text-xs font-semibold shadow-2xl ${
                       isDark ? "bg-white text-[#0F172A]" : "bg-[#0F172A] text-white"
                     }`}
                   >
@@ -832,13 +915,14 @@ export function AdminShell({
   const topbarGlassClass = isDark ? "glass-topbar-dark" : "glass-topbar-light";
 
   return (
-    <Tooltip.Provider delayDuration={120}>
-      <div className="min-h-screen bg-[#F8FAFC] text-[#0F172A]">
-        {/* Floating Rounded Glass Sidebar (Desktop) */}
-        <aside
-          className={`no-print fixed top-3 bottom-3 left-3 z-30 hidden rounded-2xl transition-all duration-200 lg:block ${sidebarGlassClass} ${
-            collapsed ? "w-[68px]" : "w-[260px]"
-          }`}
+    <Tooltip.Provider delayDuration={110}>
+      <div className="admin-glass-canvas min-h-screen text-[#0F172A]">
+        {/* Floating Rounded Glass Sidebar (Desktop — spring width morph!) */}
+        <motion.aside
+          initial={false}
+          animate={{ width: collapsed ? 70 : 262 }}
+          transition={SPRING_LAYOUT}
+          className={`no-print glass-rim fixed top-3 bottom-3 left-3 z-30 hidden rounded-[26px] lg:block ${sidebarGlassClass}`}
         >
           {/* Edge Collapse Chevron Pill (giống video Glassy V5!) */}
           <button
@@ -846,10 +930,10 @@ export function AdminShell({
             onClick={() => setCollapsed((v) => !v)}
             title={collapsed ? "Mở rộng thanh điều hướng" : "Thu gọn thanh điều hướng"}
             aria-label={collapsed ? "Mở rộng thanh điều hướng" : "Thu gọn thanh điều hướng"}
-            className={`absolute top-7 -right-3 z-40 flex h-6 w-6 items-center justify-center rounded-full border shadow-md transition-transform hover:scale-110 ${
+            className={`absolute top-7 -right-3 z-40 flex h-6 w-6 items-center justify-center rounded-full border shadow-lg transition-transform hover:scale-110 active:scale-95 ${
               isDark
-                ? "border-white/20 bg-[#0F172A] text-slate-200 hover:text-white"
-                : "border-slate-200 bg-white text-slate-700 hover:text-[#0F172A]"
+                ? "border-white/30 bg-[#0F172A] text-white hover:bg-[#1E293B]"
+                : "border-slate-300 bg-white text-slate-800 hover:bg-slate-50"
             }`}
           >
             {collapsed ? (
@@ -860,7 +944,7 @@ export function AdminShell({
           </button>
 
           {renderSidebarContent(false)}
-        </aside>
+        </motion.aside>
 
         {/* Mobile Glass Drawer */}
         <AnimatePresence>
@@ -877,8 +961,8 @@ export function AdminShell({
                 initial={{ x: "-105%" }}
                 animate={{ x: 0 }}
                 exit={{ x: "-105%" }}
-                transition={{ type: "spring", stiffness: 360, damping: 34 }}
-                className={`fixed top-2.5 bottom-2.5 left-2.5 z-50 w-[272px] rounded-2xl ${sidebarGlassClass}`}
+                transition={SPRING_LAYOUT}
+                className={`glass-rim fixed top-2.5 bottom-2.5 left-2.5 z-50 w-[274px] rounded-[26px] ${sidebarGlassClass}`}
               >
                 {renderSidebarContent(true)}
               </motion.aside>
@@ -886,54 +970,55 @@ export function AdminShell({
           )}
         </AnimatePresence>
 
-        {/* Main Column */}
-        <div
-          className={`flex min-h-screen flex-col transition-all duration-200 ${
-            collapsed ? "lg:pl-[92px]" : "lg:pl-[284px]"
-          }`}
+        {/* Main Column (spring synced ONLY on Desktop lg:+) */}
+        <motion.div
+          initial={false}
+          animate={{ paddingLeft: isDesktop ? (collapsed ? 94 : 286) : 0 }}
+          transition={SPRING_LAYOUT}
+          className="flex min-h-screen flex-col"
         >
           {/* Floating Rounded Glass Topbar */}
           <header
-            className={`no-print sticky top-3 z-20 mx-3 mt-3 flex h-14 items-center justify-between gap-3 rounded-2xl px-3.5 sm:mx-5 lg:mx-6 ${topbarGlassClass}`}
+            className={`no-print glass-rim sticky top-3 z-20 mx-3 mt-3 flex h-14 items-center justify-between gap-3 rounded-[20px] px-3.5 sm:mx-5 lg:mx-6 ${topbarGlassClass}`}
           >
-            <div className="flex min-w-0 items-center gap-2.5">
+            <div className="relative z-10 flex min-w-0 items-center gap-2.5">
               <button
                 type="button"
                 onClick={() => setMobileOpen(true)}
                 aria-label="Mở menu quản trị"
                 className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border lg:hidden ${
                   isDark
-                    ? "border-white/15 bg-white/6 text-slate-100"
-                    : "border-slate-200 bg-white text-slate-700"
+                    ? "border-white/15 bg-white/8 text-slate-100"
+                    : "border-slate-300/80 bg-white/80 text-slate-700"
                 }`}
               >
                 <Menu className="h-4 w-4" />
               </button>
               <p
                 className={`truncate text-xs font-semibold sm:text-[13px] ${
-                  isDark ? "text-slate-200" : "text-slate-600"
+                  isDark ? "text-slate-100" : "text-slate-700"
                 }`}
               >
                 {breadcrumb}
               </p>
             </div>
 
-            <div className="flex shrink-0 items-center gap-2">
+            <div className="relative z-10 flex shrink-0 items-center gap-2">
               {/* Compact Ctrl+K trigger */}
               <button
                 type="button"
                 onClick={() => setPaletteOpen(true)}
-                className={`hidden h-8 items-center gap-2 rounded-xl px-2.5 text-xs font-medium transition-colors sm:inline-flex ${
+                className={`hidden h-8 items-center gap-2 rounded-xl px-2.5 text-xs font-medium transition-all hover:scale-[1.02] sm:inline-flex ${
                   isDark
-                    ? "bg-white/8 text-slate-300 ring-1 ring-white/10 hover:bg-white/14"
-                    : "bg-slate-900/5 text-slate-600 ring-1 ring-slate-900/10 hover:bg-slate-900/8"
+                    ? "bg-white/10 text-slate-200 ring-1 ring-white/14 hover:bg-white/16"
+                    : "bg-white/70 text-slate-600 ring-1 ring-slate-900/10 hover:bg-white"
                 }`}
               >
                 <Search className="h-3.5 w-3.5" />
                 <span className="hidden xl:inline">Tìm nhanh TFO / SKU...</span>
                 <kbd
                   className={`rounded px-1 py-0.5 text-[9.5px] font-bold ${
-                    isDark ? "bg-white/10 text-slate-300" : "bg-white text-slate-500"
+                    isDark ? "bg-white/14 text-slate-200" : "bg-slate-100 text-slate-600"
                   }`}
                 >
                   Ctrl K
@@ -947,10 +1032,10 @@ export function AdminShell({
                 onClick={() => handleToggleTheme(topThemeBtnRef.current)}
                 title={isDark ? "Chuyển sang Light Glass" : "Chuyển sang Dark Glass"}
                 aria-label="Đổi giao diện Sáng / Tối"
-                className={`flex h-8 w-8 items-center justify-center rounded-xl transition-colors ${
+                className={`flex h-8 w-8 items-center justify-center rounded-xl transition-all hover:scale-105 active:scale-95 ${
                   isDark
-                    ? "bg-white/8 text-sky-300 ring-1 ring-white/10 hover:bg-white/15"
-                    : "bg-slate-900/5 text-amber-500 ring-1 ring-slate-900/10 hover:bg-slate-900/10"
+                    ? "bg-white/10 text-sky-300 ring-1 ring-white/15 hover:bg-white/18"
+                    : "bg-white/70 text-amber-500 ring-1 ring-slate-900/10 hover:bg-white"
                 }`}
               >
                 {isDark ? <Moon className="h-3.5 w-3.5" /> : <Sun className="h-3.5 w-3.5" />}
@@ -958,10 +1043,10 @@ export function AdminShell({
 
               <Link
                 href="/"
-                className={`hidden items-center gap-1 rounded-xl px-2.5 py-1.5 text-[11.5px] font-semibold transition-colors sm:inline-flex ${
+                className={`hidden items-center gap-1 rounded-xl px-2.5 py-1.5 text-[11.5px] font-semibold transition-all hover:scale-[1.02] sm:inline-flex ${
                   isDark
-                    ? "bg-white/8 text-slate-200 ring-1 ring-white/10 hover:bg-white/15"
-                    : "bg-slate-900/5 text-slate-700 ring-1 ring-slate-900/10 hover:bg-slate-900/10"
+                    ? "bg-white/10 text-slate-100 ring-1 ring-white/14 hover:bg-white/16"
+                    : "bg-white/70 text-slate-700 ring-1 ring-slate-900/10 hover:bg-white"
                 }`}
               >
                 <ExternalLink className="h-3 w-3" />
@@ -971,8 +1056,8 @@ export function AdminShell({
               <span
                 className={`hidden rounded-lg px-2 py-1 text-[10px] font-extrabold tracking-wide md:inline ${
                   isAdmin
-                    ? "bg-rose-500/15 text-[#E11D48] ring-1 ring-rose-500/30"
-                    : "bg-amber-500/15 text-amber-600 ring-1 ring-amber-500/30"
+                    ? "bg-rose-500/18 text-[#E11D48] ring-1 ring-rose-500/35"
+                    : "bg-amber-500/18 text-amber-600 ring-1 ring-amber-500/35"
                 }`}
               >
                 {user.role}
@@ -982,7 +1067,7 @@ export function AdminShell({
 
           {/* Page Content */}
           <div className="flex-1 p-3 sm:p-5 lg:p-6">{children}</div>
-        </div>
+        </motion.div>
 
         {/* Command Palette (Ctrl+K) */}
         <CommandPalette

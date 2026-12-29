@@ -10,6 +10,11 @@
   --primary-hover: #be123c;
   --success: #10b981;
   --warning: #a08965;
+  --frame-highlight: rgba(255, 255, 255, 0.95);
+  --frame-edge: rgba(15, 23, 42, 0.085);
+  --frame-edge-hover: rgba(225, 29, 72, 0.34);
+  --frame-shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 8px 24px -16px rgba(15, 23, 42, 0.14);
+  --frame-shadow-hover: 0 2px 6px rgba(15, 23, 42, 0.06), 0 16px 32px -18px rgba(225, 29, 72, 0.18);
 }
 
 /* ============================================================================
@@ -23,6 +28,11 @@ html.dark {
   --border: #1e293b;
   --foreground: #f1f5f9;
   --muted: #94a3b8;
+  --frame-highlight: rgba(255, 255, 255, 0.09);
+  --frame-edge: rgba(148, 163, 184, 0.2);
+  --frame-edge-hover: rgba(244, 63, 94, 0.45);
+  --frame-shadow: 0 1px 0 rgba(255, 255, 255, 0.06) inset, 0 14px 36px -20px rgba(2, 6, 23, 0.8);
+  --frame-shadow-hover: 0 1px 0 rgba(255, 255, 255, 0.12) inset, 0 18px 42px -18px rgba(225, 29, 72, 0.28);
 }
 
 /* Hiệu ứng lan tròn (View Transitions API) khi gạt Light <-> Dark */
@@ -36,10 +46,42 @@ html.dark {
   z-index: 9999;
 }
 
+/* ============================================================================
+   VIỀN KHUNG ĐA LỚP SẮC NÉT TRÊN TOÀN DỰ ÁN (Light & Dark Mode)
+   Tạo đường viền kính mảnh, ánh sáng cạnh trên (specular top edge) & chiều sâu.
+   ============================================================================ */
+.rounded-2xl.bg-white,
+.rounded-xl.bg-white,
+article.rounded-xl,
+section.rounded-2xl,
+section.rounded-xl {
+  box-shadow: inset 0 1px 0 var(--frame-highlight), var(--frame-shadow);
+  transition: border-color 180ms ease, box-shadow 220ms cubic-bezier(0.22, 1, 0.36, 1), background-color 180ms ease;
+}
+
+.rounded-2xl.ring-1,
+.rounded-xl.ring-1 {
+  border: 1px solid var(--frame-edge);
+  box-shadow: inset 0 1px 0 var(--frame-highlight), var(--frame-shadow);
+  transition: border-color 180ms ease, box-shadow 220ms cubic-bezier(0.22, 1, 0.36, 1), background-color 180ms ease;
+}
+
+.rounded-2xl.border,
+.rounded-xl.border {
+  box-shadow: inset 0 1px 0 var(--frame-highlight), 0 1px 2px rgba(15, 23, 42, 0.03);
+}
+
+article.rounded-xl:hover,
+button.rounded-2xl.ring-1:hover {
+  border-color: var(--frame-edge-hover);
+  box-shadow: inset 0 1px 0 var(--frame-highlight), var(--frame-shadow-hover);
+}
+
 /* Nền trang & bề mặt toàn dự án khi Dark Mode bật */
 html.dark body {
-  background: radial-gradient(circle at 12% 0%, rgba(225, 29, 72, 0.08), transparent 36%),
-    radial-gradient(circle at 88% 10%, rgba(56, 189, 248, 0.08), transparent 40%),
+  background: radial-gradient(circle at 10% 0%, rgba(225, 29, 72, 0.14), transparent 36%),
+    radial-gradient(circle at 90% 8%, rgba(56, 189, 248, 0.12), transparent 38%),
+    radial-gradient(circle at 50% 100%, rgba(99, 102, 241, 0.1), transparent 44%),
     #060b16 !important;
   color: #f1f5f9 !important;
 }
@@ -52,8 +94,8 @@ html.dark .bg-\[\#f8fafc\] {
 html.dark .bg-white,
 html.dark .bg-white\/95,
 html.dark .bg-white\/90 {
-  background-color: rgba(15, 23, 42, 0.86) !important;
-  backdrop-filter: blur(12px);
+  background-color: rgba(15, 23, 42, 0.84) !important;
+  backdrop-filter: blur(14px);
 }
 
 html.dark .bg-slate-50,
@@ -90,31 +132,38 @@ html.dark .text-slate-500 {
   color: #94a3b8 !important;
 }
 
-/* Viền mảnh & ring */
+/* Viền mảnh & ring sắc nét trong Dark Mode */
 html.dark .border-\[\#E2E8F0\],
 html.dark .border-slate-200,
 html.dark .border-slate-200\/80,
 html.dark .border-slate-300,
 html.dark .border-slate-100 {
-  border-color: rgba(148, 163, 184, 0.18) !important;
+  border-color: rgba(148, 163, 184, 0.22) !important;
 }
 
 html.dark .divide-slate-100 > :not([hidden]) ~ :not([hidden]) {
-  border-color: rgba(148, 163, 184, 0.14) !important;
+  border-color: rgba(148, 163, 184, 0.16) !important;
 }
 
 html.dark .ring-slate-200\/80,
 html.dark .ring-slate-200 {
-  --tw-ring-color: rgba(148, 163, 184, 0.2) !important;
+  --tw-ring-color: rgba(255, 255, 255, 0.12) !important;
 }
 
-/* Input, Select, Textarea trong Dark Mode */
+/* Input, Select, Textarea có viền bevel rõ nét */
+input:not([type="checkbox"]):not([type="radio"]),
+select,
+textarea {
+  box-shadow: inset 0 1px 1px rgba(15, 23, 42, 0.03);
+}
+
 html.dark input:not([type="checkbox"]):not([type="radio"]),
 html.dark select,
 html.dark textarea {
   background-color: rgba(15, 23, 42, 0.92) !important;
   color: #f1f5f9 !important;
-  border-color: rgba(148, 163, 184, 0.25) !important;
+  border-color: rgba(148, 163, 184, 0.28) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
 }
 
 html.dark input::placeholder,
@@ -208,33 +257,129 @@ html.dark .leaflet-control-attribution a {
   color: #fda4af !important;
 }
 
-/* Helper classes cho 2 thanh Glassy V5 (AdminShell) */
+/* ============================================================================
+   ADMIN / STAFF GLASSY V5 CANVAS + SPECULAR GRADIENT RIM SHADERS
+   ============================================================================ */
+.admin-glass-canvas {
+  background:
+    radial-gradient(640px circle at 6% 4%, rgba(225, 29, 72, 0.08), transparent 60%),
+    radial-gradient(560px circle at 92% 6%, rgba(56, 189, 248, 0.1), transparent 58%),
+    radial-gradient(680px circle at 18% 96%, rgba(99, 102, 241, 0.08), transparent 62%),
+    #f1f5f9;
+}
+
+html.dark .admin-glass-canvas {
+  background:
+    radial-gradient(720px circle at 6% 4%, rgba(225, 29, 72, 0.18), transparent 58%),
+    radial-gradient(620px circle at 92% 8%, rgba(56, 189, 248, 0.15), transparent 56%),
+    radial-gradient(760px circle at 14% 94%, rgba(168, 85, 247, 0.14), transparent 60%),
+    #050a14;
+}
+
+/* Pseudo-element specular rim light (sáng mạnh ở góc trên-trái, tan dần xuống dưới-phải)
+   KHÔNG đặt position: relative ở đây để không ghi đè class fixed / sticky của Tailwind v4! */
+@layer components {
+  .glass-rim {
+    isolation: isolate;
+  }
+}
+
+.glass-rim::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  pointer-events: none;
+  z-index: 1;
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  mask-composite: exclude;
+}
+
 .glass-sidebar-dark {
-  background: linear-gradient(165deg, rgba(15, 23, 42, 0.94) 0%, rgba(9, 14, 26, 0.92) 100%);
-  backdrop-filter: blur(22px) saturate(140%);
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  box-shadow: 0 24px 50px -18px rgba(2, 6, 23, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  background:
+    linear-gradient(155deg, rgba(255, 255, 255, 0.12) 0%, rgba(15, 23, 42, 0.84) 30%, rgba(7, 11, 22, 0.9) 100%);
+  backdrop-filter: blur(28px) saturate(165%);
+  -webkit-backdrop-filter: blur(28px) saturate(165%);
+  box-shadow:
+    0 32px 64px -20px rgba(0, 0, 0, 0.72),
+    0 0 0 0.5px rgba(255, 255, 255, 0.08),
+    inset 0 1px 0 rgba(255, 255, 255, 0.24),
+    inset 1px 0 0 rgba(255, 255, 255, 0.1),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.35);
+}
+
+.glass-sidebar-dark::before {
+  background: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, 0.48) 0%,
+    rgba(255, 255, 255, 0.12) 32%,
+    rgba(255, 255, 255, 0.04) 68%,
+    rgba(244, 63, 94, 0.32) 100%
+  );
 }
 
 .glass-sidebar-light {
-  background: linear-gradient(165deg, rgba(255, 255, 255, 0.86) 0%, rgba(241, 245, 249, 0.82) 100%);
-  backdrop-filter: blur(22px) saturate(150%);
-  border: 1px solid rgba(15, 23, 42, 0.1);
-  box-shadow: 0 20px 44px -18px rgba(15, 23, 42, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  background:
+    linear-gradient(155deg, rgba(255, 255, 255, 0.88) 0%, rgba(248, 250, 252, 0.74) 48%, rgba(241, 245, 249, 0.72) 100%);
+  backdrop-filter: blur(28px) saturate(170%);
+  -webkit-backdrop-filter: blur(28px) saturate(170%);
+  box-shadow:
+    0 26px 54px -20px rgba(15, 23, 42, 0.2),
+    0 0 0 0.5px rgba(15, 23, 42, 0.08),
+    inset 0 1px 0 rgba(255, 255, 255, 1),
+    inset 1px 0 0 rgba(255, 255, 255, 0.8),
+    inset 0 -1px 0 rgba(15, 23, 42, 0.06);
+}
+
+.glass-sidebar-light::before {
+  background: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, 0.98) 0%,
+    rgba(15, 23, 42, 0.12) 45%,
+    rgba(15, 23, 42, 0.08) 72%,
+    rgba(225, 29, 72, 0.26) 100%
+  );
 }
 
 .glass-topbar-dark {
-  background: rgba(15, 23, 42, 0.86);
-  backdrop-filter: blur(20px) saturate(140%);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  box-shadow: 0 12px 30px -16px rgba(2, 6, 23, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  background: linear-gradient(180deg, rgba(22, 32, 56, 0.82) 0%, rgba(10, 15, 29, 0.82) 100%);
+  backdrop-filter: blur(24px) saturate(160%);
+  -webkit-backdrop-filter: blur(24px) saturate(160%);
+  box-shadow:
+    0 18px 36px -18px rgba(0, 0, 0, 0.65),
+    inset 0 1px 0 rgba(255, 255, 255, 0.2),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.28);
+}
+
+.glass-topbar-dark::before {
+  background: linear-gradient(
+    120deg,
+    rgba(255, 255, 255, 0.36) 0%,
+    rgba(255, 255, 255, 0.08) 45%,
+    rgba(56, 189, 248, 0.22) 100%
+  );
 }
 
 .glass-topbar-light {
-  background: rgba(255, 255, 255, 0.82);
-  backdrop-filter: blur(20px) saturate(150%);
-  border: 1px solid rgba(15, 23, 42, 0.08);
-  box-shadow: 0 10px 28px -16px rgba(15, 23, 42, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.92);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.88) 0%, rgba(248, 250, 252, 0.74) 100%);
+  backdrop-filter: blur(24px) saturate(165%);
+  -webkit-backdrop-filter: blur(24px) saturate(165%);
+  box-shadow:
+    0 14px 30px -18px rgba(15, 23, 42, 0.16),
+    inset 0 1px 0 rgba(255, 255, 255, 1),
+    inset 0 -1px 0 rgba(15, 23, 42, 0.06);
+}
+
+.glass-topbar-light::before {
+  background: linear-gradient(
+    120deg,
+    rgba(255, 255, 255, 0.96) 0%,
+    rgba(15, 23, 42, 0.1) 50%,
+    rgba(225, 29, 72, 0.18) 100%
+  );
 }
 
 @theme inline {
@@ -284,19 +429,17 @@ body {
 @media print {
   html.dark,
   html.dark body,
-  body {
+  body,
+  .admin-glass-canvas {
     background: #ffffff !important;
     color: #000000 !important;
   }
-
   .no-print {
     display: none !important;
   }
-
   .print-only {
     display: block !important;
   }
-
   .print-sheet {
     position: static !important;
     width: 100% !important;
@@ -308,7 +451,6 @@ body {
     background: #ffffff !important;
     color: #000000 !important;
   }
-
   @page {
     size: A5 portrait;
     margin: 8mm;
