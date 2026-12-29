@@ -32,7 +32,11 @@ import {
 import { useTheme } from "next-themes";
 import { toast } from "sonner";
 import { CommandPalette } from "@/components/admin/command-palette";
-import { toggleThemeWithRipple } from "@/components/providers/theme-provider";
+import {
+  toggleThemeWithRipple,
+  usePalettePreference,
+  type PaletteKey,
+} from "@/components/providers/theme-provider";
 
 interface AdminUserInfo {
   id: string;
@@ -100,6 +104,7 @@ export function AdminShell({
   const activeTab = searchParams.get("tab");
 
   const { resolvedTheme, setTheme } = useTheme();
+  const [palette, setPalette] = usePalettePreference();
   const [mounted, setMounted] = useState(false);
   const [isDesktop, setIsDesktop] = useState(false);
   const isDark = mounted && resolvedTheme === "dark";
@@ -794,11 +799,58 @@ export function AdminShell({
                 onCheckedChange={() => handleToggleTheme(themeBtnRef.current)}
                 aria-label="Chuyển giao diện Dark / Light toàn dự án"
                 className={`relative h-5 w-9 cursor-pointer rounded-full transition-colors ${
-                  isDark ? "bg-[#E11D48] ring-1 ring-rose-300/40" : "bg-slate-300 ring-1 ring-slate-400/30"
+                  isDark ? "bg-[var(--accent)] ring-1 ring-white/20" : "bg-slate-300 ring-1 ring-slate-400/30"
                 }`}
               >
                 <Switch.Thumb className="block h-4 w-4 translate-x-0.5 rounded-full bg-white shadow-sm transition-transform data-[state=checked]:translate-x-[18px]" />
               </Switch.Root>
+            </div>
+          ) : null}
+
+          {/* Role / Context Accent Palette Selector (Auto theo Role · Rose · Teal · Indigo · Minimal) */}
+          {showText ? (
+            <div
+              className={`flex items-center justify-between gap-2 rounded-xl px-2.5 py-1.5 text-[10.5px] font-medium ${
+                isDark ? "bg-white/6 text-slate-300" : "bg-slate-900/4 text-slate-600"
+              }`}
+            >
+              <span>
+                {palette === "auto"
+                  ? "Màu: Tự động"
+                  : palette === "emerald"
+                    ? "Màu: Staff Teal"
+                    : palette === "indigo"
+                      ? "Màu: Admin Indigo"
+                      : palette === "neutral"
+                        ? "Màu: Tối giản"
+                        : "Màu: Tech Rose"}
+              </span>
+              <div className="flex items-center gap-1.5">
+                {(
+                  [
+                    { k: "auto", label: "Tự động theo vai trò", dot: "bg-gradient-to-tr from-[#e11d48] via-[#10b981] to-[#6366f1]" },
+                    { k: "rose", label: "TechForge Rose (Store/Customer)", dot: "bg-[#e11d48]" },
+                    { k: "emerald", label: "Calm Teal (Staff Ops)", dot: "bg-[#10b981]" },
+                    { k: "indigo", label: "Executive Indigo (Admin BI)", dot: "bg-[#6366f1]" },
+                    { k: "neutral", label: "Minimal Slate (Dịu mắt nhất)", dot: "bg-slate-400" },
+                  ] as Array<{ k: PaletteKey; label: string; dot: string }>
+                ).map((opt) => (
+                  <button
+                    key={opt.k}
+                    type="button"
+                    title={opt.label}
+                    aria-label={opt.label}
+                    onClick={() => setPalette(opt.k)}
+                    className={`h-3.5 w-3.5 rounded-full transition-transform hover:scale-125 ${opt.dot} ${
+                      palette === opt.k
+                        ? isDark
+                          ? "ring-2 ring-white ring-offset-1 ring-offset-[#111622]"
+                          : "ring-2 ring-slate-900 ring-offset-1 ring-offset-white"
+                        : "opacity-75"
+                    }`}
+                  />
+                ))}
+              </div>
             </div>
           ) : (
             <Tooltip.Root>

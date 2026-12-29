@@ -1,5 +1,9 @@
 @import "tailwindcss";
 
+/* ============================================================================
+   DESIGN TOKENS — 90 / 8 / 2 CALM SYSTEM
+   90% neutral surface · 8% calm typography · 2% single contextual accent
+   ============================================================================ */
 :root {
   --background: #f8fafc;
   --surface: #ffffff;
@@ -10,32 +14,74 @@
   --primary-hover: #be123c;
   --success: #10b981;
   --warning: #a08965;
-  --frame-highlight: rgba(255, 255, 255, 0.95);
-  --frame-edge: rgba(15, 23, 42, 0.085);
-  --frame-edge-hover: rgba(225, 29, 72, 0.34);
-  --frame-shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 8px 24px -16px rgba(15, 23, 42, 0.14);
-  --frame-shadow-hover: 0 2px 6px rgba(15, 23, 42, 0.06), 0 16px 32px -18px rgba(225, 29, 72, 0.18);
+
+  /* Frame depth (Light Mode) */
+  --frame-highlight: rgba(255, 255, 255, 0.96);
+  --frame-edge: rgba(15, 23, 42, 0.08);
+  --frame-edge-hover: rgba(15, 23, 42, 0.16);
+  --frame-shadow: 0 1px 2px rgba(15, 23, 42, 0.03), 0 6px 20px -16px rgba(15, 23, 42, 0.12);
+  --frame-shadow-hover: 0 2px 6px rgba(15, 23, 42, 0.05), 0 14px 28px -18px rgba(15, 23, 42, 0.18);
+
+  /* Default contextual accent (Rose — Storefront / Customer) */
+  --accent: #e11d48;
+  --accent-soft: rgba(225, 29, 72, 0.12);
+  --accent-ring: rgba(225, 29, 72, 0.28);
+  --accent-text: #f48c9d;
+  --accent-aura: rgba(225, 29, 72, 0.05);
+}
+
+/* Adaptive Role / Context Palettes (tự động đổi theo trang & role hoặc chọn tay) */
+html[data-theme-mode="rose"] {
+  --accent: #e11d48;
+  --accent-soft: rgba(225, 29, 72, 0.14);
+  --accent-ring: rgba(244, 113, 133, 0.34);
+  --accent-text: #f08d9e;
+  --accent-aura: rgba(225, 29, 72, 0.06);
+}
+
+html[data-theme-mode="emerald"] {
+  --accent: #10b981;
+  --accent-soft: rgba(16, 185, 129, 0.14);
+  --accent-ring: rgba(52, 211, 153, 0.32);
+  --accent-text: #6ee7b7;
+  --accent-aura: rgba(16, 185, 129, 0.06);
+}
+
+html[data-theme-mode="indigo"] {
+  --accent: #6366f1;
+  --accent-soft: rgba(99, 102, 241, 0.15);
+  --accent-ring: rgba(129, 140, 248, 0.34);
+  --accent-text: #a5b4fc;
+  --accent-aura: rgba(99, 102, 241, 0.07);
+}
+
+html[data-theme-mode="neutral"] {
+  --accent: #94a3b8;
+  --accent-soft: rgba(148, 163, 184, 0.14);
+  --accent-ring: rgba(203, 213, 225, 0.28);
+  --accent-text: #e2e8f0;
+  --accent-aura: rgba(148, 163, 184, 0.04);
 }
 
 /* ============================================================================
-   PROJECT-WIDE CYBER-OBSIDIAN DARK GLASS THEME (html.dark via next-themes)
-   Light Mode vẫn giữ nguyên 100% làm mặc định cho Trang chủ & đồ án.
+   CALM OBSIDIAN-SLATE DARK MODE (Linear / Vercel / Raycast style)
+   Loại bỏ hoàn toàn nền cầu vồng nhiều màu & bóng neon gây rối mắt.
    ============================================================================ */
 html.dark {
   color-scheme: dark;
-  --background: #040711;
-  --surface: #0c1324;
-  --border: #1e293b;
-  --foreground: #f1f5f9;
+  --background: #0b0f17;
+  --surface: #111622;
+  --border: rgba(255, 255, 255, 0.08);
+  --foreground: #e5e7eb;
   --muted: #94a3b8;
-  --frame-highlight: rgba(255, 255, 255, 0.11);
-  --frame-edge: rgba(148, 163, 184, 0.22);
-  --frame-edge-hover: rgba(251, 113, 133, 0.55);
-  --frame-shadow: 0 1px 0 rgba(255, 255, 255, 0.07) inset, 0 16px 40px -20px rgba(0, 0, 0, 0.85);
-  --frame-shadow-hover: 0 1px 0 rgba(255, 255, 255, 0.14) inset, 0 20px 44px -16px rgba(244, 63, 94, 0.32), 0 0 0 1px rgba(251, 113, 133, 0.28);
+  --frame-highlight: rgba(255, 255, 255, 0.06);
+  --frame-edge: rgba(255, 255, 255, 0.08);
+  --frame-edge-hover: rgba(255, 255, 255, 0.18);
+  --frame-shadow: 0 1px 0 rgba(255, 255, 255, 0.04) inset, 0 12px 32px -22px rgba(0, 0, 0, 0.75);
+  --frame-shadow-hover: 0 1px 0 rgba(255, 255, 255, 0.08) inset, 0 16px 36px -20px rgba(0, 0, 0, 0.85);
 }
 
-/* Hiệu ứng lan tròn (View Transitions API) khi gạt Light <-> Dark */
+/* View Transitions circular ripple */
 ::view-transition-old(root),
 ::view-transition-new(root) {
   animation: none;
@@ -46,9 +92,7 @@ html.dark {
   z-index: 9999;
 }
 
-/* ============================================================================
-   VIỀN KHUNG ĐA LỚP SẮC NÉT TRÊN TOÀN DỰ ÁN (Light & Dark Mode)
-   ============================================================================ */
+/* Viền khung tinh tế đa lớp trên toàn dự án */
 .rounded-2xl.bg-white,
 .rounded-xl.bg-white,
 article.rounded-xl,
@@ -76,45 +120,43 @@ button.rounded-2xl.ring-1:hover {
   box-shadow: inset 0 1px 0 var(--frame-highlight), var(--frame-shadow-hover);
 }
 
-/* Nền trang Cyber-Obsidian với aura Crimson + Electric Cyan + Indigo */
+/* Nền trang tối cực dịu: duy nhất 1 vầng sáng 5% theo palette hiện hành */
 html.dark body {
   background:
-    radial-gradient(900px circle at 8% -4%, rgba(225, 29, 72, 0.16), transparent 55%),
-    radial-gradient(760px circle at 94% 4%, rgba(6, 182, 212, 0.13), transparent 50%),
-    radial-gradient(880px circle at 50% 96%, rgba(99, 102, 241, 0.12), transparent 58%),
-    #040711 !important;
-  color: #f1f5f9 !important;
+    radial-gradient(960px circle at 18% -6%, var(--accent-aura), transparent 58%),
+    #0b0f17 !important;
+  color: #e5e7eb !important;
 }
 
-/* Các nền trắng & trắng trong suốt (fix sạch chip specs trắng-trên-trắng!) */
+/* Bề mặt phân cấp nhẹ 3 tầng (#0b0f17 -> #111622 -> #161d2c) */
 html.dark .bg-\[\#F8FAFC\],
 html.dark .bg-\[\#f8fafc\] {
-  background-color: #070d1b !important;
+  background-color: #0e131e !important;
 }
 
 html.dark .bg-white,
 html.dark .bg-white\/95,
 html.dark .bg-white\/90 {
-  background-color: rgba(12, 19, 36, 0.88) !important;
-  backdrop-filter: blur(14px);
+  background-color: #111622 !important;
+  backdrop-filter: none;
 }
 
-/* Chip thông số kỹ thuật bên trong Product Card & nút kính nhỏ */
+/* Chip specs bên trong Product Card — sạch, dịu mắt, tương phản rõ */
 html.dark .bg-white\/85,
 html.dark .bg-white\/80,
 html.dark .bg-white\/75,
 html.dark .bg-white\/70,
 html.dark .bg-white\/65,
 html.dark .bg-white\/60 {
-  background-color: rgba(30, 41, 59, 0.9) !important;
-  color: #e2e8f0 !important;
-  box-shadow: inset 0 0 0 1px rgba(148, 163, 184, 0.22);
+  background-color: #1a2234 !important;
+  color: #cbd5e1 !important;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.07);
 }
 
-/* Hộp nền chứa nhóm spec chips bên trong Product Card (hiệu ứng khay chìm) */
+/* Khay nền chứa spec chips */
 html.dark .bg-\[\#F1F5F9\] {
-  background-color: rgba(4, 9, 20, 0.72) !important;
-  box-shadow: inset 0 0 0 1px rgba(148, 163, 184, 0.14);
+  background-color: #0c101a !important;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.06);
 }
 
 html.dark .bg-slate-50,
@@ -122,134 +164,128 @@ html.dark .bg-slate-50\/50,
 html.dark .bg-slate-50\/60,
 html.dark .bg-slate-50\/70,
 html.dark .bg-slate-50\/80 {
-  background-color: rgba(17, 26, 46, 0.78) !important;
+  background-color: #141a28 !important;
 }
 
 html.dark .bg-slate-100,
 html.dark .bg-slate-100\/80 {
-  background-color: rgba(30, 41, 59, 0.88) !important;
+  background-color: #192030 !important;
 }
 
 html.dark .bg-slate-200,
 html.dark .bg-slate-200\/70 {
-  background-color: rgba(51, 65, 85, 0.85) !important;
+  background-color: #252e42 !important;
 }
 
-/* Chữ tương phản cao trên nền tối (fix sạch menu danh mục Hero Sidebar!) */
+/* Chữ trung tính êm mắt (không bị chói gắt #fff toàn màn hình) */
 html.dark .text-\[\#0F172A\],
 html.dark .text-\[\#0f172a\],
 html.dark .text-\[\#1E293B\],
 html.dark .text-\[\#1e293b\],
 html.dark .text-slate-900,
 html.dark .text-slate-800 {
-  color: #f1f5f9 !important;
+  color: #e5e7eb !important;
 }
 
 html.dark .text-\[\#475569\],
 html.dark .text-slate-700,
 html.dark .text-slate-600 {
-  color: #cbd5e1 !important;
+  color: #9ca3af !important;
 }
 
-html.dark .text-slate-500 {
-  color: #94a3b8 !important;
-}
-
+html.dark .text-slate-500,
 html.dark .text-slate-400 {
-  color: #94a3b8 !important;
+  color: #8492a6 !important;
 }
 
-/* Accent màu sáng rực rỡ trên nền tối: giá đỏ san hô neon & link xanh cyan */
+/* Giá & accent dịu, không loè loẹt */
 html.dark .text-\[\#E11D48\],
 html.dark .text-\[\#e11d48\] {
-  color: #fb7185 !important;
+  color: #f08d9e !important;
 }
 
 html.dark .text-blue-600 {
-  color: #38bdf8 !important;
+  color: #93c5fd !important;
 }
 
 html.dark .text-blue-700 {
-  color: #7dd3fc !important;
+  color: #bfdbfe !important;
 }
 
-/* Nút CTA đỏ vẫn giữ chữ trắng sắc nét */
+/* Nút CTA đỏ trầm tinh tế, không phát sáng neon */
 html.dark .bg-\[\#E11D48\] {
-  background: linear-gradient(135deg, #f43f5e 0%, #e11d48 100%) !important;
-  color: #ffffff !important;
-  box-shadow: 0 6px 18px -6px rgba(244, 63, 94, 0.55);
+  background-color: #d6284d !important;
+  background-image: none !important;
+  color: #f8fafc !important;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
 }
 
 html.dark .hover\:bg-\[\#BE123C\]:hover {
-  background: linear-gradient(135deg, #e11d48 0%, #be123c 100%) !important;
+  background-color: #be1f41 !important;
+  background-image: none !important;
 }
 
-/* Badge Giảm % (solid ruby obsidian glass — nổi rõ trên CẢ ảnh sáng lẫn ảnh tối!) */
+/* Badge Giảm % (obsidian gọn, sạch, dễ đọc trên mọi ảnh SP) */
 html.dark .bg-rose-50\/95 {
-  background-color: rgba(15, 23, 42, 0.88) !important;
-  color: #fb7185 !important;
+  background-color: rgba(15, 20, 32, 0.88) !important;
+  color: #f59aa8 !important;
   backdrop-filter: blur(8px);
-  box-shadow: inset 0 0 0 1px rgba(251, 113, 133, 0.5), 0 4px 12px -4px rgba(0, 0, 0, 0.6) !important;
+  box-shadow: inset 0 0 0 1px rgba(244, 113, 133, 0.32) !important;
 }
 
-/* Thanh tiến trình Flash Sale glowing */
+/* Khung Flash Sale tối giản: viền mảnh + 1 đường accent nhẹ ở trên */
 html.dark .bg-rose-100 {
-  background-color: rgba(255, 255, 255, 0.12) !important;
+  background-color: rgba(255, 255, 255, 0.1) !important;
 }
 
-/* Khung Flash Sale có viền phát sáng ruby nhẹ */
 html.dark section[aria-labelledby="flash-sale-heading"] {
-  border-color: rgba(251, 113, 133, 0.35) !important;
-  background:
-    radial-gradient(600px circle at 10% 0%, rgba(225, 29, 72, 0.22), transparent 55%),
-    radial-gradient(500px circle at 95% 100%, rgba(245, 158, 11, 0.14), transparent 52%),
-    #0b1120 !important;
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.14),
-    0 20px 50px -22px rgba(225, 29, 72, 0.38) !important;
+  border-color: rgba(255, 255, 255, 0.08) !important;
+  border-top-color: rgba(225, 29, 72, 0.45) !important;
+  background: #101521 !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 12px 32px -20px rgba(0, 0, 0, 0.75) !important;
 }
 
-/* Nút carousel mũi tên nổi rõ dạng Dark Glass */
+/* Nút carousel mũi tên tĩnh lặng */
 html.dark button[aria-label^="Trượt "] {
-  background-color: rgba(15, 23, 42, 0.92) !important;
-  border-color: rgba(255, 255, 255, 0.25) !important;
-  color: #f8fafc !important;
-  box-shadow: 0 10px 24px -6px rgba(0, 0, 0, 0.75) !important;
+  background-color: rgba(17, 22, 34, 0.94) !important;
+  border-color: rgba(255, 255, 255, 0.16) !important;
+  color: #e5e7eb !important;
+  box-shadow: 0 8px 20px -8px rgba(0, 0, 0, 0.75) !important;
 }
 
-/* Viền mảnh & ring sắc nét trong Dark Mode */
+/* Viền hairline dịu mắt */
 html.dark .border-\[\#E2E8F0\],
 html.dark .border-slate-200,
 html.dark .border-slate-200\/80,
 html.dark .border-slate-300,
 html.dark .border-slate-100 {
-  border-color: rgba(148, 163, 184, 0.22) !important;
+  border-color: rgba(255, 255, 255, 0.09) !important;
 }
 
 html.dark .border-rose-200,
 html.dark .border-rose-200\/90 {
-  border-color: rgba(251, 113, 133, 0.38) !important;
+  border-color: rgba(244, 113, 133, 0.24) !important;
 }
 
 html.dark .border-blue-200 {
-  border-color: rgba(56, 189, 248, 0.38) !important;
+  border-color: rgba(147, 197, 253, 0.22) !important;
 }
 
 html.dark .divide-slate-100 > :not([hidden]) ~ :not([hidden]) {
-  border-color: rgba(148, 163, 184, 0.16) !important;
+  border-color: rgba(255, 255, 255, 0.07) !important;
 }
 
 html.dark .ring-slate-200\/80,
 html.dark .ring-slate-200 {
-  --tw-ring-color: rgba(255, 255, 255, 0.13) !important;
+  --tw-ring-color: rgba(255, 255, 255, 0.09) !important;
 }
 
 html.dark .ring-rose-200\/90,
 html.dark .ring-rose-200 {
-  --tw-ring-color: rgba(251, 113, 133, 0.42) !important;
+  --tw-ring-color: rgba(244, 113, 133, 0.28) !important;
 }
 
-/* Input, Select, Textarea có viền bevel rõ nét */
+/* Input / Select / Textarea */
 input:not([type="checkbox"]):not([type="radio"]),
 select,
 textarea {
@@ -259,10 +295,10 @@ textarea {
 html.dark input:not([type="checkbox"]):not([type="radio"]),
 html.dark select,
 html.dark textarea {
-  background-color: rgba(15, 23, 42, 0.92) !important;
-  color: #f1f5f9 !important;
-  border-color: rgba(148, 163, 184, 0.28) !important;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  background-color: #0e131e !important;
+  color: #e5e7eb !important;
+  border-color: rgba(255, 255, 255, 0.12) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
 }
 
 html.dark input::placeholder,
@@ -270,21 +306,21 @@ html.dark textarea::placeholder {
   color: #64748b !important;
 }
 
-/* Hover rows mượt */
+/* Hover rows mượt dịu */
 html.dark .hover\:bg-slate-50:hover,
 html.dark .hover\:bg-slate-50\/70:hover,
 html.dark .hover\:bg-slate-50\/80:hover,
 html.dark .hover\:bg-slate-100:hover {
-  background-color: rgba(51, 65, 85, 0.55) !important;
+  background-color: rgba(255, 255, 255, 0.05) !important;
 }
 
-/* Giữ các thẻ thông báo pastel dịu dễ đọc trong Dark Mode */
+/* Semantic badges dịu, độ bão hòa thấp */
 html.dark .bg-rose-50,
 html.dark .bg-rose-50\/40,
 html.dark .bg-rose-50\/60,
 html.dark .bg-rose-50\/70,
 html.dark .bg-rose-50\/80 {
-  background-color: rgba(225, 29, 72, 0.16) !important;
+  background-color: rgba(225, 29, 72, 0.11) !important;
 }
 
 html.dark .bg-emerald-50,
@@ -292,48 +328,48 @@ html.dark .bg-emerald-50\/40,
 html.dark .bg-emerald-50\/50,
 html.dark .bg-emerald-50\/70,
 html.dark .bg-emerald-50\/80 {
-  background-color: rgba(16, 185, 129, 0.16) !important;
+  background-color: rgba(16, 185, 129, 0.11) !important;
 }
 
 html.dark .bg-amber-50,
 html.dark .bg-amber-50\/40,
 html.dark .bg-amber-50\/60,
 html.dark .bg-amber-50\/70 {
-  background-color: rgba(245, 158, 11, 0.16) !important;
+  background-color: rgba(245, 158, 11, 0.1) !important;
 }
 
 html.dark .bg-blue-50,
 html.dark .bg-blue-50\/70 {
-  background-color: rgba(56, 189, 248, 0.15) !important;
+  background-color: rgba(96, 165, 250, 0.1) !important;
 }
 
 html.dark .bg-violet-50 {
-  background-color: rgba(139, 92, 246, 0.16) !important;
+  background-color: rgba(167, 139, 250, 0.1) !important;
 }
 
 html.dark .bg-orange-50 {
-  background-color: rgba(249, 115, 22, 0.16) !important;
+  background-color: rgba(251, 146, 60, 0.1) !important;
 }
 
 html.dark .text-amber-800,
 html.dark .text-amber-900 {
-  color: #fde68a !important;
+  color: #f3d28f !important;
 }
 
 html.dark .text-emerald-700,
 html.dark .text-emerald-800,
 html.dark .text-emerald-900 {
-  color: #6ee7b7 !important;
+  color: #7cdbb8 !important;
 }
 
 html.dark .text-rose-700,
 html.dark .text-rose-800,
 html.dark .text-rose-900 {
-  color: #fda4af !important;
+  color: #f2a2b0 !important;
 }
 
 html.dark .text-blue-900 {
-  color: #bae6fd !important;
+  color: #bfdbfe !important;
 }
 
 html.dark .text-violet-700 {
@@ -342,38 +378,33 @@ html.dark .text-violet-700 {
 
 /* Dark Mode cho bản đồ OpenStreetMap (Leaflet) */
 html.dark .leaflet-tile-pane {
-  filter: brightness(0.86) contrast(1.06) invert(0.92) hue-rotate(180deg);
+  filter: brightness(0.84) contrast(1.04) invert(0.92) hue-rotate(180deg) saturate(0.75);
 }
 
 html.dark .leaflet-control-attribution {
-  background: rgba(15, 23, 42, 0.78) !important;
-  color: #cbd5e1 !important;
+  background: rgba(15, 20, 32, 0.8) !important;
+  color: #94a3b8 !important;
 }
 
 html.dark .leaflet-control-attribution a {
-  color: #fda4af !important;
+  color: var(--accent-text) !important;
 }
 
 /* ============================================================================
-   ADMIN / STAFF GLASSY V5 CANVAS + SPECULAR GRADIENT RIM SHADERS
+   ADMIN / STAFF GLASSY V5 CANVAS + SPECULAR GRADIENT RIM (calm adaptive aura)
    ============================================================================ */
 .admin-glass-canvas {
   background:
-    radial-gradient(640px circle at 6% 4%, rgba(225, 29, 72, 0.08), transparent 60%),
-    radial-gradient(560px circle at 92% 6%, rgba(56, 189, 248, 0.1), transparent 58%),
-    radial-gradient(680px circle at 18% 96%, rgba(99, 102, 241, 0.08), transparent 62%),
+    radial-gradient(680px circle at 6% 4%, var(--accent-aura), transparent 60%),
     #f1f5f9;
 }
 
 html.dark .admin-glass-canvas {
   background:
-    radial-gradient(720px circle at 6% 4%, rgba(225, 29, 72, 0.18), transparent 58%),
-    radial-gradient(620px circle at 92% 8%, rgba(56, 189, 248, 0.15), transparent 56%),
-    radial-gradient(760px circle at 14% 94%, rgba(168, 85, 247, 0.14), transparent 60%),
-    #040711;
+    radial-gradient(760px circle at 6% 4%, var(--accent-aura), transparent 58%),
+    #0b0f17;
 }
 
-/* KHÔNG đặt position: relative ở đây để không ghi đè class fixed / sticky của Tailwind v4! */
 @layer components {
   .glass-rim {
     isolation: isolate;
@@ -395,86 +426,76 @@ html.dark .admin-glass-canvas {
 }
 
 .glass-sidebar-dark {
-  background:
-    linear-gradient(155deg, rgba(255, 255, 255, 0.12) 0%, rgba(15, 23, 42, 0.84) 30%, rgba(7, 11, 22, 0.9) 100%);
-  backdrop-filter: blur(28px) saturate(165%);
-  -webkit-backdrop-filter: blur(28px) saturate(165%);
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.08) 0%, rgba(17, 22, 34, 0.88) 32%, rgba(11, 15, 23, 0.92) 100%);
+  backdrop-filter: blur(28px) saturate(140%);
+  -webkit-backdrop-filter: blur(28px) saturate(140%);
   box-shadow:
-    0 32px 64px -20px rgba(0, 0, 0, 0.72),
-    0 0 0 0.5px rgba(255, 255, 255, 0.08),
-    inset 0 1px 0 rgba(255, 255, 255, 0.24),
-    inset 1px 0 0 rgba(255, 255, 255, 0.1),
-    inset 0 -1px 0 rgba(0, 0, 0, 0.35);
+    0 28px 56px -22px rgba(0, 0, 0, 0.7),
+    inset 0 1px 0 rgba(255, 255, 255, 0.16),
+    inset 1px 0 0 rgba(255, 255, 255, 0.08);
 }
 
 .glass-sidebar-dark::before {
   background: linear-gradient(
     145deg,
-    rgba(255, 255, 255, 0.48) 0%,
-    rgba(255, 255, 255, 0.12) 32%,
-    rgba(255, 255, 255, 0.04) 68%,
-    rgba(244, 63, 94, 0.32) 100%
+    rgba(255, 255, 255, 0.34) 0%,
+    rgba(255, 255, 255, 0.08) 38%,
+    var(--accent-ring) 100%
   );
 }
 
 .glass-sidebar-light {
-  background:
-    linear-gradient(155deg, rgba(255, 255, 255, 0.88) 0%, rgba(248, 250, 252, 0.74) 48%, rgba(241, 245, 249, 0.72) 100%);
-  backdrop-filter: blur(28px) saturate(170%);
-  -webkit-backdrop-filter: blur(28px) saturate(170%);
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.9) 0%, rgba(248, 250, 252, 0.78) 55%, rgba(241, 245, 249, 0.76) 100%);
+  backdrop-filter: blur(26px) saturate(145%);
+  -webkit-backdrop-filter: blur(26px) saturate(145%);
   box-shadow:
-    0 26px 54px -20px rgba(15, 23, 42, 0.2),
-    0 0 0 0.5px rgba(15, 23, 42, 0.08),
-    inset 0 1px 0 rgba(255, 255, 255, 1),
-    inset 1px 0 0 rgba(255, 255, 255, 0.8),
-    inset 0 -1px 0 rgba(15, 23, 42, 0.06);
+    0 24px 48px -22px rgba(15, 23, 42, 0.18),
+    inset 0 1px 0 rgba(255, 255, 255, 0.98),
+    inset 1px 0 0 rgba(255, 255, 255, 0.72);
 }
 
 .glass-sidebar-light::before {
   background: linear-gradient(
     145deg,
-    rgba(255, 255, 255, 0.98) 0%,
-    rgba(15, 23, 42, 0.12) 45%,
-    rgba(15, 23, 42, 0.08) 72%,
-    rgba(225, 29, 72, 0.26) 100%
+    rgba(255, 255, 255, 0.95) 0%,
+    rgba(15, 23, 42, 0.1) 55%,
+    var(--accent-ring) 100%
   );
 }
 
 .glass-topbar-dark {
-  background: linear-gradient(180deg, rgba(22, 32, 56, 0.82) 0%, rgba(10, 15, 29, 0.82) 100%);
-  backdrop-filter: blur(24px) saturate(160%);
-  -webkit-backdrop-filter: blur(24px) saturate(160%);
+  background: rgba(17, 22, 34, 0.84);
+  backdrop-filter: blur(22px) saturate(135%);
+  -webkit-backdrop-filter: blur(22px) saturate(135%);
   box-shadow:
-    0 18px 36px -18px rgba(0, 0, 0, 0.65),
-    inset 0 1px 0 rgba(255, 255, 255, 0.2),
-    inset 0 -1px 0 rgba(0, 0, 0, 0.28);
+    0 14px 30px -18px rgba(0, 0, 0, 0.6),
+    inset 0 1px 0 rgba(255, 255, 255, 0.14);
 }
 
 .glass-topbar-dark::before {
   background: linear-gradient(
     120deg,
-    rgba(255, 255, 255, 0.36) 0%,
-    rgba(255, 255, 255, 0.08) 45%,
-    rgba(56, 189, 248, 0.22) 100%
+    rgba(255, 255, 255, 0.24) 0%,
+    rgba(255, 255, 255, 0.05) 55%,
+    var(--accent-ring) 100%
   );
 }
 
 .glass-topbar-light {
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.88) 0%, rgba(248, 250, 252, 0.74) 100%);
-  backdrop-filter: blur(24px) saturate(165%);
-  -webkit-backdrop-filter: blur(24px) saturate(165%);
+  background: rgba(255, 255, 255, 0.86);
+  backdrop-filter: blur(22px) saturate(145%);
+  -webkit-backdrop-filter: blur(22px) saturate(145%);
   box-shadow:
-    0 14px 30px -18px rgba(15, 23, 42, 0.16),
-    inset 0 1px 0 rgba(255, 255, 255, 1),
-    inset 0 -1px 0 rgba(15, 23, 42, 0.06);
+    0 12px 26px -18px rgba(15, 23, 42, 0.14),
+    inset 0 1px 0 rgba(255, 255, 255, 0.96);
 }
 
 .glass-topbar-light::before {
   background: linear-gradient(
     120deg,
-    rgba(255, 255, 255, 0.96) 0%,
-    rgba(15, 23, 42, 0.1) 50%,
-    rgba(225, 29, 72, 0.18) 100%
+    rgba(255, 255, 255, 0.94) 0%,
+    rgba(15, 23, 42, 0.08) 60%,
+    var(--accent-ring) 100%
   );
 }
 
@@ -521,7 +542,7 @@ body {
   animation: flyoutIn 140ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-/* Packing Slip & Invoice A5/A4 Print Styles — luôn ép nền trắng chữ đen khi in */
+/* Packing Slip & Invoice A5/A4 Print Styles */
 @media print {
   html.dark,
   html.dark body,
@@ -568,7 +589,7 @@ body {
 }
 
 html.dark ::-webkit-scrollbar-thumb {
-  background: #334155;
+  background: #273043;
 }
 
 ::-webkit-scrollbar-thumb:hover {
