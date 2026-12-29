@@ -3,12 +3,14 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import * as Popover from "@radix-ui/react-popover";
 import * as Switch from "@radix-ui/react-switch";
 import * as Tooltip from "@radix-ui/react-tooltip";
 import { AnimatePresence, motion } from "framer-motion";
 import {
   BarChart3,
   Boxes,
+  Check,
   ChevronDown,
   ChevronLeft,
   ChevronRight,
@@ -23,6 +25,7 @@ import {
   Megaphone,
   Menu,
   Moon,
+  Palette,
   Search,
   Sun,
   Tag,
@@ -363,10 +366,10 @@ export function AdminShell({
     const active = item.match(pathname, activeTab);
     const isHovered = !isMobile && hoveredId === item.id;
 
-    // Frosted Glass active pill (giống hệt kính mờ phát sáng trong video Glassy V5!)
+    // Active pill đồng bộ trực tiếp theo bảng màu nhấn (Rose / Teal / Indigo / Slate)
     const activePillCls = isDark
-      ? "bg-gradient-to-r from-white/22 via-white/15 to-white/10 ring-1 ring-white/28 shadow-[inset_0_1px_0_rgba(255,255,255,0.45),0_8px_20px_-8px_rgba(0,0,0,0.5)]"
-      : "bg-gradient-to-r from-slate-900 via-slate-800 to-slate-900 ring-1 ring-slate-900/20 shadow-[inset_0_1px_0_rgba(255,255,255,0.22),0_10px_22px_-10px_rgba(15,23,42,0.55)]";
+      ? "bg-[var(--accent-soft)] ring-1 ring-[var(--accent-ring)] shadow-[inset_3px_0_0_var(--accent),inset_0_1px_0_rgba(255,255,255,0.16),0_8px_20px_-10px_rgba(0,0,0,0.55)]"
+      : "bg-[var(--accent)] ring-1 ring-black/10 shadow-[inset_0_1px_0_rgba(255,255,255,0.22),0_8px_20px_-10px_var(--accent-ring)]";
 
     const hoverPillCls = isDark
       ? "bg-white/10 ring-1 ring-white/12"
@@ -805,53 +808,6 @@ export function AdminShell({
                 <Switch.Thumb className="block h-4 w-4 translate-x-0.5 rounded-full bg-white shadow-sm transition-transform data-[state=checked]:translate-x-[18px]" />
               </Switch.Root>
             </div>
-          ) : null}
-
-          {/* Role / Context Accent Palette Selector (Auto theo Role · Rose · Teal · Indigo · Minimal) */}
-          {showText ? (
-            <div
-              className={`flex items-center justify-between gap-2 rounded-xl px-2.5 py-1.5 text-[10.5px] font-medium ${
-                isDark ? "bg-white/6 text-slate-300" : "bg-slate-900/4 text-slate-600"
-              }`}
-            >
-              <span>
-                {palette === "auto"
-                  ? "Màu: Tự động"
-                  : palette === "emerald"
-                    ? "Màu: Staff Teal"
-                    : palette === "indigo"
-                      ? "Màu: Admin Indigo"
-                      : palette === "neutral"
-                        ? "Màu: Tối giản"
-                        : "Màu: Tech Rose"}
-              </span>
-              <div className="flex items-center gap-1.5">
-                {(
-                  [
-                    { k: "auto", label: "Tự động theo vai trò", dot: "bg-gradient-to-tr from-[#e11d48] via-[#10b981] to-[#6366f1]" },
-                    { k: "rose", label: "TechForge Rose (Store/Customer)", dot: "bg-[#e11d48]" },
-                    { k: "emerald", label: "Calm Teal (Staff Ops)", dot: "bg-[#10b981]" },
-                    { k: "indigo", label: "Executive Indigo (Admin BI)", dot: "bg-[#6366f1]" },
-                    { k: "neutral", label: "Minimal Slate (Dịu mắt nhất)", dot: "bg-slate-400" },
-                  ] as Array<{ k: PaletteKey; label: string; dot: string }>
-                ).map((opt) => (
-                  <button
-                    key={opt.k}
-                    type="button"
-                    title={opt.label}
-                    aria-label={opt.label}
-                    onClick={() => setPalette(opt.k)}
-                    className={`h-3.5 w-3.5 rounded-full transition-transform hover:scale-125 ${opt.dot} ${
-                      palette === opt.k
-                        ? isDark
-                          ? "ring-2 ring-white ring-offset-1 ring-offset-[#111622]"
-                          : "ring-2 ring-slate-900 ring-offset-1 ring-offset-white"
-                        : "opacity-75"
-                    }`}
-                  />
-                ))}
-              </div>
-            </div>
           ) : (
             <Tooltip.Root>
               <Tooltip.Trigger asChild>
@@ -1077,6 +1033,133 @@ export function AdminShell({
                 </kbd>
               </button>
 
+              {/* Accent Palette Popover (gọn gàng trong Topbar thay vì chật đáy Sidebar) */}
+              <Popover.Root>
+                <Popover.Trigger asChild>
+                  <button
+                    type="button"
+                    title="Chọn bảng màu nhấn"
+                    aria-label="Chọn bảng màu nhấn"
+                    className={`relative flex h-8 w-8 items-center justify-center rounded-xl transition-all hover:scale-105 active:scale-95 ${
+                      isDark
+                        ? "bg-white/10 text-slate-200 ring-1 ring-white/15 hover:bg-white/18"
+                        : "bg-white/70 text-slate-700 ring-1 ring-slate-900/10 hover:bg-white"
+                    }`}
+                  >
+                    <Palette className="h-3.5 w-3.5" />
+                    <span
+                      className={`absolute right-1 bottom-1 h-2 w-2 rounded-full bg-[var(--accent)] ring-1 ${
+                        isDark ? "ring-[#111622]" : "ring-white"
+                      }`}
+                      aria-hidden="true"
+                    />
+                  </button>
+                </Popover.Trigger>
+                <Popover.Portal>
+                  <Popover.Content
+                    align="end"
+                    sideOffset={8}
+                    className={`no-print z-[80] w-64 rounded-2xl border p-2 shadow-2xl backdrop-blur-xl ${
+                      isDark
+                        ? "border-white/14 bg-[#141b2a]/95 text-slate-100"
+                        : "border-slate-200 bg-white/95 text-[#0F172A]"
+                    }`}
+                  >
+                    <div
+                      className={`mb-1.5 border-b px-2.5 pb-2 pt-1 ${
+                        isDark ? "border-white/10" : "border-slate-100"
+                      }`}
+                    >
+                      <p className="text-xs font-bold">Bảng màu nhấn</p>
+                      <p
+                        className={`text-[10.5px] ${
+                          isDark ? "text-slate-400" : "text-slate-500"
+                        }`}
+                      >
+                        Đổi màu nút chính, tab đang chọn &amp; viền kính
+                      </p>
+                    </div>
+                    <div className="space-y-0.5">
+                      {(
+                        [
+                          {
+                            k: "auto",
+                            label: "Tự động theo trang",
+                            desc: "Store: Rose · Ops: Teal · BI: Indigo",
+                            dot: "bg-gradient-to-tr from-[#e11d48] via-[#10b981] to-[#6366f1]",
+                          },
+                          {
+                            k: "rose",
+                            label: "TechForge Rose",
+                            desc: "Đỏ hồng thương hiệu",
+                            dot: "bg-[#e11d48]",
+                          },
+                          {
+                            k: "emerald",
+                            label: "Calm Teal",
+                            desc: "Xanh ngọc dịu mắt (Kho / Vận hành)",
+                            dot: "bg-[#059669]",
+                          },
+                          {
+                            k: "indigo",
+                            label: "Executive Indigo",
+                            desc: "Xanh tím dữ liệu (BI / Báo cáo)",
+                            dot: "bg-[#4f46e5]",
+                          },
+                          {
+                            k: "neutral",
+                            label: "Minimal Slate",
+                            desc: "Xám tối giản, ít phân tâm nhất",
+                            dot: "bg-slate-500",
+                          },
+                        ] as Array<{ k: PaletteKey; label: string; desc: string; dot: string }>
+                      ).map((opt) => {
+                        const selected = palette === opt.k;
+                        return (
+                          <button
+                            key={opt.k}
+                            type="button"
+                            onClick={() => setPalette(opt.k)}
+                            className={`flex w-full items-center gap-2.5 rounded-xl px-2.5 py-2 text-left transition-colors ${
+                              selected
+                                ? isDark
+                                  ? "bg-[var(--accent-soft)] ring-1 ring-[var(--accent-ring)]"
+                                  : "bg-[var(--accent-soft)] ring-1 ring-[var(--accent-ring)]"
+                                : isDark
+                                  ? "hover:bg-white/8"
+                                  : "hover:bg-slate-100"
+                            }`}
+                          >
+                            <span
+                              className={`h-4 w-4 shrink-0 rounded-full ring-1 ring-black/10 ${opt.dot}`}
+                            />
+                            <span className="min-w-0 flex-1">
+                              <span className="block text-[11.5px] font-semibold">
+                                {opt.label}
+                              </span>
+                              <span
+                                className={`block truncate text-[10px] ${
+                                  isDark ? "text-slate-400" : "text-slate-500"
+                                }`}
+                              >
+                                {opt.desc}
+                              </span>
+                            </span>
+                            {selected && (
+                              <Check
+                                className={`h-3.5 w-3.5 shrink-0 ${
+                                  isDark ? "text-[var(--accent-text)]" : "text-[var(--accent-ink)]"
+                                }`}
+                              />
+                            )}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </Popover.Content>
+                </Popover.Portal>
+              </Popover.Root>
+
               {/* Quick Theme Ripple Button */}
               <button
                 ref={topThemeBtnRef}
@@ -1106,10 +1189,12 @@ export function AdminShell({
               </Link>
 
               <span
-                className={`hidden rounded-lg px-2 py-1 text-[10px] font-extrabold tracking-wide md:inline ${
+                className={`hidden rounded-lg px-2 py-1 text-[10px] font-extrabold tracking-wide ring-1 md:inline ${
                   isAdmin
-                    ? "bg-rose-500/18 text-[#E11D48] ring-1 ring-rose-500/35"
-                    : "bg-amber-500/18 text-amber-600 ring-1 ring-amber-500/35"
+                    ? isDark
+                      ? "bg-[var(--accent-soft)] text-[var(--accent-text)] ring-[var(--accent-ring)]"
+                      : "bg-[var(--accent-soft)] text-[var(--accent-ink)] ring-[var(--accent-ring)]"
+                    : "bg-amber-500/18 text-amber-600 ring-amber-500/35"
                 }`}
               >
                 {user.role}

@@ -279,10 +279,10 @@ export function CommandPalette({
                     <button
                       type="button"
                       onClick={runSmartLookup}
-                      className={`mb-1 flex w-full items-center justify-between gap-2 rounded-xl px-3 py-2.5 text-left text-xs font-semibold transition-colors ${
+                      className={`mb-1 flex w-full items-center justify-between gap-2 rounded-xl px-3 py-2.5 text-left text-xs font-semibold ring-1 transition-all hover:brightness-95 ${
                         isDark
-                          ? "bg-rose-500/20 text-rose-100 hover:bg-rose-500/30"
-                          : "bg-rose-50 text-[#E11D48] hover:bg-rose-100"
+                          ? "bg-[var(--accent-soft)] text-[var(--accent-text)] ring-[var(--accent-ring)]"
+                          : "bg-[var(--accent-soft)] text-[var(--accent-ink)] ring-[var(--accent-ring)]"
                       }`}
                     >
                       <span className="truncate">

@@ -24,43 +24,53 @@
 
   /* Default contextual accent (Rose — Storefront / Customer) */
   --accent: #e11d48;
+  --accent-ink: #be123c;
   --accent-soft: rgba(225, 29, 72, 0.12);
-  --accent-ring: rgba(225, 29, 72, 0.28);
-  --accent-text: #f48c9d;
-  --accent-aura: rgba(225, 29, 72, 0.05);
+  --accent-ring: rgba(225, 29, 72, 0.34);
+  --accent-text: #f59aa8;
+  --accent-aura: rgba(225, 29, 72, 0.08);
 }
 
-/* Adaptive Role / Context Palettes (tự động đổi theo trang & role hoặc chọn tay) */
+/* Adaptive Role / Context Palettes (tự động đổi theo trang & role hoặc chọn trong Topbar) */
 html[data-theme-mode="rose"] {
   --accent: #e11d48;
-  --accent-soft: rgba(225, 29, 72, 0.14);
-  --accent-ring: rgba(244, 113, 133, 0.34);
-  --accent-text: #f08d9e;
-  --accent-aura: rgba(225, 29, 72, 0.06);
+  --accent-ink: #be123c;
+  --accent-soft: rgba(225, 29, 72, 0.13);
+  --accent-ring: rgba(225, 29, 72, 0.36);
+  --accent-text: #f59aa8;
+  --accent-aura: rgba(225, 29, 72, 0.09);
 }
 
 html[data-theme-mode="emerald"] {
-  --accent: #10b981;
+  --accent: #059669;
+  --accent-ink: #047857;
   --accent-soft: rgba(16, 185, 129, 0.14);
-  --accent-ring: rgba(52, 211, 153, 0.32);
+  --accent-ring: rgba(16, 185, 129, 0.38);
   --accent-text: #6ee7b7;
-  --accent-aura: rgba(16, 185, 129, 0.06);
+  --accent-aura: rgba(16, 185, 129, 0.09);
 }
 
 html[data-theme-mode="indigo"] {
-  --accent: #6366f1;
-  --accent-soft: rgba(99, 102, 241, 0.15);
-  --accent-ring: rgba(129, 140, 248, 0.34);
+  --accent: #4f46e5;
+  --accent-ink: #4338ca;
+  --accent-soft: rgba(99, 102, 241, 0.14);
+  --accent-ring: rgba(99, 102, 241, 0.38);
   --accent-text: #a5b4fc;
-  --accent-aura: rgba(99, 102, 241, 0.07);
+  --accent-aura: rgba(99, 102, 241, 0.1);
 }
 
 html[data-theme-mode="neutral"] {
-  --accent: #94a3b8;
-  --accent-soft: rgba(148, 163, 184, 0.14);
+  --accent: #334155;
+  --accent-ink: #1e293b;
+  --accent-soft: rgba(100, 116, 139, 0.14);
+  --accent-ring: rgba(100, 116, 139, 0.32);
+  --accent-text: #cbd5e1;
+  --accent-aura: rgba(100, 116, 139, 0.05);
+}
+
+html.dark[data-theme-mode="neutral"] {
+  --accent: #475569;
   --accent-ring: rgba(203, 213, 225, 0.28);
-  --accent-text: #e2e8f0;
-  --accent-aura: rgba(148, 163, 184, 0.04);
 }
 
 /* ============================================================================
@@ -515,6 +525,44 @@ html.dark .admin-glass-canvas {
   background:
     radial-gradient(760px circle at 6% 4%, var(--accent-aura), transparent 58%),
     #0b0f17;
+}
+
+/* Đồng bộ bảng màu nhấn thực tế trên toàn khu vực Admin / Staff (cả Light & Dark) */
+.admin-glass-canvas .bg-\[\#E11D48\],
+.admin-glass-canvas .bg-\[\#e11d48\],
+html.dark .admin-glass-canvas .bg-\[\#E11D48\],
+html.dark .admin-glass-canvas .bg-\[\#e11d48\] {
+  background-color: var(--accent) !important;
+  color: #f8fafc !important;
+}
+
+.admin-glass-canvas .bg-\[\#E11D48\]:hover,
+.admin-glass-canvas .hover\:bg-\[\#BE123C\]:hover,
+html.dark .admin-glass-canvas .bg-\[\#E11D48\]:hover,
+html.dark .admin-glass-canvas .hover\:bg-\[\#BE123C\]:hover {
+  filter: brightness(0.9);
+}
+
+.admin-glass-canvas .text-\[\#E11D48\],
+.admin-glass-canvas .text-\[\#e11d48\] {
+  color: var(--accent-ink) !important;
+}
+
+html.dark .admin-glass-canvas .text-\[\#E11D48\],
+html.dark .admin-glass-canvas .text-\[\#e11d48\] {
+  color: var(--accent-text) !important;
+}
+
+.admin-glass-canvas .border-\[\#E11D48\],
+html.dark .admin-glass-canvas .border-\[\#E11D48\] {
+  border-color: var(--accent) !important;
+}
+
+.admin-glass-canvas .bg-rose-50,
+.admin-glass-canvas .bg-rose-50\/60,
+html.dark .admin-glass-canvas .bg-rose-50,
+html.dark .admin-glass-canvas .bg-rose-50\/60 {
+  background-color: var(--accent-soft) !important;
 }
 
 @layer components {
