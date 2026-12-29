@@ -65,21 +65,36 @@ export function verifyAuthToken(token: string): AuthTokenPayload | null {
   }
 }
 
-export function setAuthCookie(response: NextResponse, token: string): void {
+function shouldUseSecureCookie(request?: Request): boolean {
+  if (process.env.COOKIE_SECURE === "true") return true;
+  if (process.env.COOKIE_SECURE === "false") return false;
+  if (request) {
+    const proto = request.headers.get("x-forwarded-proto");
+    if (proto) return proto.split(",")[0].trim() === "https";
+    try {
+      return new URL(request.url).protocol === "https:";
+    } catch {
+      return false;
+    }
+  }
+  return Boolean(process.env.NEXT_PUBLIC_APP_URL?.startsWith("https://"));
+}
+
+export function setAuthCookie(response: NextResponse, token: string, request?: Request): void {
   response.cookies.set(AUTH_COOKIE_NAME, token, {
     httpOnly: true,
     sameSite: "lax",
-    secure: process.env.NODE_ENV === "production",
+    secure: shouldUseSecureCookie(request),
     path: "/",
     maxAge: 60 * 60 * 24 * 7,
   });
 }
 
-export function clearAuthCookie(response: NextResponse): void {
+export function clearAuthCookie(response: NextResponse, request?: Request): void {
   response.cookies.set(AUTH_COOKIE_NAME, "", {
     httpOnly: true,
     sameSite: "lax",
-    secure: process.env.NODE_ENV === "production",
+    secure: shouldUseSecureCookie(request),
     path: "/",
     maxAge: 0,
   });

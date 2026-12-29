@@ -147,7 +147,7 @@ export async function POST(request: NextRequest) {
         role: user.role,
       },
     });
-    setAuthCookie(response, token);
+    setAuthCookie(response, token, request);
     return response;
   } catch {
     return apiServerError("Không thể đăng nhập lúc này.");

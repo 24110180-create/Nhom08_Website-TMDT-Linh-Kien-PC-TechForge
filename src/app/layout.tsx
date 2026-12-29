@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { JetBrains_Mono, Plus_Jakarta_Sans } from "next/font/google";
 import { Footer } from "@/components/layout/footer";
 import { Navbar } from "@/components/layout/navbar";
+import { TrackingProvider } from "@/components/providers/tracking-provider";
 import { Toaster } from "@/components/ui/sonner";
 import "./globals.css";
 
@@ -40,6 +41,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         >
           Chuyển đến nội dung chính
         </a>
+        <Suspense fallback={null}>
+          <TrackingProvider />
+        </Suspense>
         <Suspense
           fallback={
             <header className="sticky top-0 z-40 h-16 border-b border-slate-800 bg-slate-900/90 backdrop-blur-md" />

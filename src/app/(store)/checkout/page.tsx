@@ -1,20 +1,40 @@
-import Link from "next/link";
+import { Suspense } from "react";
+import type { Metadata } from "next";
+import { CheckoutClient } from "@/components/checkout/checkout-client";
 
-export default function CheckoutPage() {
+export const metadata: Metadata = {
+  title: "Thanh toán — Leaflet Map, VNPay, VietQR & Trả góp",
+  description: "Tính phí vận chuyển theo khoảng cách thực tế qua Leaflet Map và thanh toán điện tử an toàn.",
+};
+
+async function CheckoutContent({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
+  const sp = await searchParams;
   return (
-    <div className="mx-auto max-w-5xl px-4 py-10 sm:px-6">
-      <div className="rounded-xl border border-[#E2E8F0] bg-white p-8">
-        <span className="rounded-md bg-rose-50 px-2.5 py-1 font-mono text-[11px] font-bold text-[#E11D48]">
-          BƯỚC 4
-        </span>
-        <h1 className="mt-3 text-2xl font-extrabold text-[#0F172A]">
-          Thanh toán — Leaflet Map, VNPay Sandbox, VietQR &amp; Trả góp
-        </h1>
-        <p className="mt-2 text-sm text-[#475569]">Hoàn thiện đầy đủ ở Bước 4.</p>
-        <Link href="/cart" className="mt-5 inline-block text-xs font-bold text-[#E11D48] hover:underline">
-          ← Quay lại Giỏ hàng
-        </Link>
-      </div>
+    <CheckoutClient
+      initialVoucher={typeof sp.voucher === "string" ? sp.voucher : ""}
+      returnOrderCode={typeof sp.order === "string" ? sp.order : ""}
+      returnPaymentStatus={typeof sp.paymentStatus === "string" ? sp.paymentStatus : ""}
+    />
+  );
+}
+
+export default function CheckoutPage({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
+  return (
+    <div className="mx-auto max-w-7xl space-y-5 px-4 py-6 sm:px-6">
+      <h1 className="text-2xl font-extrabold tracking-tight text-[#0F172A]">
+        Thanh toán &amp; Vận chuyển
+      </h1>
+      <Suspense fallback={<div className="h-96 animate-pulse rounded-2xl bg-white" />}>
+        <CheckoutContent searchParams={searchParams} />
+      </Suspense>
     </div>
   );
 }

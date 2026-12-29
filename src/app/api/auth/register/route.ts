@@ -79,7 +79,7 @@ export async function POST(request: NextRequest) {
       role: user.role,
     });
     const response = apiSuccess({ user }, 201);
-    setAuthCookie(response, token);
+    setAuthCookie(response, token, request);
     return response;
   } catch {
     return apiServerError("Không thể đăng ký tài khoản lúc này.");

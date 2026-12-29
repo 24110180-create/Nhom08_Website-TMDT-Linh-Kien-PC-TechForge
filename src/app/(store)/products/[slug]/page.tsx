@@ -8,12 +8,12 @@ import {
   ChevronRight,
   Flame,
   ShieldCheck,
-  ShoppingCart,
   Star,
   Truck,
   Wrench,
 } from "lucide-react";
 import { ProductImage } from "@/components/shared/product-image";
+import { AddToCartButton } from "@/components/store/add-to-cart-button";
 import { ProductCard } from "@/components/store/product-card";
 import { ProductReviews } from "@/components/store/product-reviews";
 import { getProductDetailBySlug } from "@/lib/catalog";
@@ -319,13 +319,11 @@ async function ProductDetailContent({ params }: { params: Promise<{ slug: string
               <Wrench className="h-4 w-4" />
               Đưa vào Build PC
             </Link>
-            <Link
-              href="/cart"
-              className="inline-flex flex-1 items-center justify-center gap-2 rounded-lg bg-slate-900 px-5 py-3 text-sm font-bold text-white transition-all hover:bg-slate-800 active:scale-95 sm:flex-none"
-            >
-              <ShoppingCart className="h-4 w-4" />
-              Xem Giỏ hàng (Bước 4)
-            </Link>
+            <AddToCartButton
+              productId={product.id}
+              productName={product.name}
+              disabled={product.stock <= 0}
+            />
           </div>
 
           {/* Guarantees */}
