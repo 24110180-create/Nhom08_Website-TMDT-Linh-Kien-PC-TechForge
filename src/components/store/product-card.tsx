@@ -45,15 +45,15 @@ export function ProductCard({
           className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
         />
 
-        {/* Discount badge top-left (GearVN style) */}
+        {/* Discount badge top-left (GearVN soft rose pill style) */}
         <div className="absolute top-2 left-2 flex flex-wrap gap-1">
           {discountPct > 0 && (
-            <span className="rounded-md bg-[#E11D48] px-2 py-0.5 font-mono text-[10px] font-bold text-white shadow-xs">
+            <span className="rounded-md bg-rose-50/95 px-2 py-0.5 text-[10.5px] font-semibold leading-tight text-[#E11D48] shadow-2xs ring-1 ring-rose-200/90 tabular-nums">
               Giảm {discountPct}%
             </span>
           )}
           {product.flashSale && (
-            <span className="inline-flex items-center gap-0.5 rounded-md bg-amber-400 px-1.5 py-0.5 font-mono text-[10px] font-bold text-slate-950 shadow-xs">
+            <span className="inline-flex items-center gap-0.5 rounded-md bg-amber-400 px-1.5 py-0.5 text-[10px] font-bold leading-tight text-slate-950 shadow-xs">
               <Flame className="h-2.5 w-2.5" />
               FLASH
             </span>
@@ -88,18 +88,18 @@ export function ProductCard({
         </div>
 
         <Link href={`/products/${product.slug}`} className="mt-1 block">
-          <h3 className="line-clamp-2 min-h-[2.25rem] text-xs font-bold leading-snug text-[#0F172A] transition-colors group-hover:text-[#E11D48] sm:min-h-[2.5rem] sm:text-[13px]">
+          <h3 className="line-clamp-2 min-h-[2.25rem] text-xs font-semibold leading-snug tracking-[-0.01em] text-[#0F172A] transition-colors group-hover:text-[#E11D48] sm:min-h-[2.5rem] sm:text-[13px]">
             {product.name}
           </h3>
         </Link>
 
-        {/* 3–4 Spec Highlights (GearVN gray box) */}
+        {/* 3–4 Spec Highlights (GearVN clean sans gray box) */}
         {specChips.length > 0 && (
-          <div className="mt-2 flex flex-wrap gap-1 rounded-lg bg-[#F1F5F9] p-1.5">
+          <div className="mt-2 flex flex-wrap gap-1 rounded-lg bg-[#F1F5F9] px-2 py-1.5">
             {specChips.map((chip) => (
               <span
                 key={chip}
-                className="rounded bg-white/80 px-1.5 py-0.5 font-mono text-[9px] font-medium text-[#334155] sm:text-[10px]"
+                className="rounded bg-white/85 px-1.5 py-0.5 text-[10px] font-normal text-[#475569] sm:text-[10.5px]"
               >
                 {chip}
               </span>
@@ -127,17 +127,17 @@ export function ProductCard({
         <div className="mt-auto pt-2.5">
           {product.originalPrice > effectivePrice && (
             <div className="flex items-center gap-1.5">
-              <span className="font-mono text-[10px] tabular-nums text-slate-400 line-through sm:text-[11px]">
+              <span className="text-[11px] font-normal tabular-nums text-slate-400 line-through sm:text-[11.5px]">
                 {formatVnd(product.originalPrice)}
               </span>
               {discountPct > 0 && (
-                <span className="rounded border border-rose-200 bg-rose-50 px-1 font-mono text-[9px] font-bold text-[#E11D48]">
+                <span className="rounded border border-rose-200 bg-rose-50 px-1 py-0.5 text-[9.5px] font-semibold leading-none tabular-nums text-[#E11D48]">
                   -{discountPct}%
                 </span>
               )}
             </div>
           )}
-          <p className="font-mono text-sm font-extrabold tabular-nums text-[#E11D48] sm:text-base">
+          <p className="mt-0.5 text-[15px] font-bold tracking-[-0.02em] tabular-nums text-[#E11D48] sm:text-[17px]">
             {formatVnd(effectivePrice)}
           </p>
 
