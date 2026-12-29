@@ -1,5 +1,5 @@
 {
-    "updatedAt":  "2026-12-29T04:42:28.3815690Z",
+    "updatedAt":  "2026-12-29T05:10:07.1354722Z",
     "productCount":  75,
     "uniqueProductImages":  75,
     "duplicateCount":  0,
@@ -21,8 +21,8 @@
                     },
                     {
                         "file":  "/images/banners/banner-hero.jpg",
-                        "bytes":  363979,
-                        "md5":  "3a7ccf2471900c0b38eae25243c8e537"
+                        "bytes":  113323,
+                        "md5":  "5565069691bbf09d3cce2dd991f14754"
                     },
                     {
                         "file":  "/images/banners/login-glass-bg.jpg",
