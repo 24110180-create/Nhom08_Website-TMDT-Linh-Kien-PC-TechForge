@@ -1,0 +1,218 @@
+﻿{
+    "generatedAt":  "2026-12-29T00:14:59.8391058Z",
+    "totalAssets":  42,
+    "zeroByte":  0,
+    "note":  "Verified local PC hardware assets (Wikimedia Commons verified hardware photos + repo studio hardware assets; all off-topic search hits replaced and visually checked).",
+    "items":  [
+                  {
+                      "target":  "products/case.jpg",
+                      "bytes":  469666,
+                      "valid":  true
+                  },
+                  {
+                      "target":  "products/case-fishtank.jpg",
+                      "bytes":  469666,
+                      "valid":  true
+                  },
+                  {
+                      "target":  "products/case-mesh.jpg",
+                      "bytes":  469666,
+                      "valid":  true
+                  },
+                  {
+                      "target":  "products/case-pc.jpg",
+                      "bytes":  469666,
+                      "valid":  true
+                  },
+                  {
+                      "target":  "products/cooler.jpg",
+                      "bytes":  597296,
+                      "valid":  true
+                  },
+                  {
+                      "target":  "products/cooler-aio.jpg",
+                      "bytes":  597296,
+                      "valid":  true
+                  },
+                  {
+                      "target":  "products/cooler-air.jpg",
+                      "bytes":  587311,
+                      "valid":  true
+                  },
+                  {
+                      "target":  "products/cpu.jpg",
+                      "bytes":  612396,
+                      "valid":  true
+                  },
+                  {
+                      "target":  "products/cpu-amd.jpg",
+                      "bytes":  205630,
+                      "valid":  true
+                  },
+                  {
+                      "target":  "products/cpu-intel.jpg",
+                      "bytes":  612396,
+                      "valid":  true
+                  },
+                  {
+                      "target":  "products/cpu-ryzen-x3d.jpg",
+                      "bytes":  205630,
+                      "valid":  true
+                  },
+                  {
+                      "target":  "products/cpu-ultra.jpg",
+                      "bytes":  612396,
+                      "valid":  true
+                  },
+                  {
+                      "target":  "products/keyboard.jpg",
+                      "bytes":  267228,
+                      "valid":  true
+                  },
+                  {
+                      "target":  "products/keyboard-custom.jpg",
+                      "bytes":  267228,
+                      "valid":  true
+                  },
+                  {
+                      "target":  "products/main-asus.jpg",
+                      "bytes":  316185,
+                      "valid":  true
+                  },
+                  {
+                      "target":  "products/main-b650.jpg",
+                      "bytes":  544433,
+                      "valid":  true
+                  },
+                  {
+                      "target":  "products/mainboard.jpg",
+                      "bytes":  544433,
+                      "valid":  true
+                  },
+                  {
+                      "target":  "products/main-gigabyte.jpg",
+                      "bytes":  544433,
+                      "valid":  true
+                  },
+                  {
+                      "target":  "products/main-msi.jpg",
+                      "bytes":  544433,
+                      "valid":  true
+                  },
+                  {
+                      "target":  "products/monitor.jpg",
+                      "bytes":  345279,
+                      "valid":  true
+                  },
+                  {
+                      "target":  "products/monitor-ultragear.jpg",
+                      "bytes":  345279,
+                      "valid":  true
+                  },
+                  {
+                      "target":  "products/mouse.jpg",
+                      "bytes":  39470,
+                      "valid":  true
+                  },
+                  {
+                      "target":  "products/mouse-wireless.jpg",
+                      "bytes":  39470,
+                      "valid":  true
+                  },
+                  {
+                      "target":  "products/psu.jpg",
+                      "bytes":  516175,
+                      "valid":  true
+                  },
+                  {
+                      "target":  "products/psu-modular.jpg",
+                      "bytes":  516175,
+                      "valid":  true
+                  },
+                  {
+                      "target":  "products/ram.jpg",
+                      "bytes":  548422,
+                      "valid":  true
+                  },
+                  {
+                      "target":  "products/ram-ddr4.jpg",
+                      "bytes":  548422,
+                      "valid":  true
+                  },
+                  {
+                      "target":  "products/ram-ddr5.jpg",
+                      "bytes":  548422,
+                      "valid":  true
+                  },
+                  {
+                      "target":  "products/ram-rgb.jpg",
+                      "bytes":  548422,
+                      "valid":  true
+                  },
+                  {
+                      "target":  "products/ssd.jpg",
+                      "bytes":  605937,
+                      "valid":  true
+                  },
+                  {
+                      "target":  "products/ssd-nvme.jpg",
+                      "bytes":  605937,
+                      "valid":  true
+                  },
+                  {
+                      "target":  "products/ssd-samsung.jpg",
+                      "bytes":  605937,
+                      "valid":  true
+                  },
+                  {
+                      "target":  "products/ssd-wd.jpg",
+                      "bytes":  100390,
+                      "valid":  true
+                  },
+                  {
+                      "target":  "products/vga.jpg",
+                      "bytes":  500041,
+                      "valid":  true
+                  },
+                  {
+                      "target":  "products/vga-amd.jpg",
+                      "bytes":  100324,
+                      "valid":  true
+                  },
+                  {
+                      "target":  "products/vga-rtx.jpg",
+                      "bytes":  230103,
+                      "valid":  true
+                  },
+                  {
+                      "target":  "products/vga-rtx-pro.jpg",
+                      "bytes":  175658,
+                      "valid":  true
+                  },
+                  {
+                      "target":  "products/vga-white.jpg",
+                      "bytes":  304118,
+                      "valid":  true
+                  },
+                  {
+                      "target":  "banners/banner-build-pc.jpg",
+                      "bytes":  995994,
+                      "valid":  true
+                  },
+                  {
+                      "target":  "banners/banner-campaign-gaming.jpg",
+                      "bytes":  500041,
+                      "valid":  true
+                  },
+                  {
+                      "target":  "banners/banner-flash-sale.jpg",
+                      "bytes":  500041,
+                      "valid":  true
+                  },
+                  {
+                      "target":  "banners/banner-hero.jpg",
+                      "bytes":  2669832,
+                      "valid":  true
+                  }
+              ]
+}
