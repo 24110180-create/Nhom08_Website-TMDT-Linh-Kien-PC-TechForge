@@ -94,7 +94,7 @@ export function QuickRestockPopover({
         {trigger ?? (
           <button
             type="button"
-            className="inline-flex items-center gap-1 rounded-lg border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-[11px] font-semibold text-emerald-700 transition-colors hover:bg-emerald-100 active:scale-95"
+            className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-emerald-200 bg-emerald-50 px-3 text-xs font-semibold text-emerald-700 transition-all hover:bg-emerald-100 active:scale-95"
           >
             <PackagePlus className="h-3.5 w-3.5" />
             Nhập nhanh
@@ -194,7 +194,7 @@ export function QuickRestockPopover({
               type="button"
               disabled={saving}
               onClick={() => void submitRestock()}
-              className="h-9 w-full rounded-lg bg-[#0F172A] text-xs font-bold text-white transition-colors hover:bg-slate-800 disabled:opacity-50"
+              className="h-9 w-full rounded-lg bg-[#E11D48] text-xs font-bold text-white transition-all hover:bg-[#BE123C] disabled:opacity-50"
             >
               {saving ? "Đang cập nhật..." : "Xác nhận nhập kho"}
             </button>

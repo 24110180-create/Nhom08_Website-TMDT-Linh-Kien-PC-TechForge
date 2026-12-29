@@ -522,7 +522,7 @@ export function BiDashboardClient({
             <button
               type="button"
               onClick={() => void loadBiData()}
-              className="inline-flex items-center gap-1 rounded-lg bg-slate-900 px-3 py-1.5 text-xs font-bold text-white hover:bg-[#E11D48]"
+              className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-[#E11D48] px-3.5 text-xs font-bold text-white transition-all hover:bg-[#BE123C] active:scale-95"
             >
               <RefreshCw className={`h-3.5 w-3.5 ${loading ? "animate-spin" : ""}`} />
               Làm mới
@@ -567,43 +567,63 @@ export function BiDashboardClient({
       {/* === TAB 1: BI DASHBOARD (4 TIERS) === */}
       {tab === "bi" && (
         <div className="space-y-5">
-          {/* Hàng 1: 4 Thẻ KPI lớn */}
+          {/* Hàng 1: 4 Thẻ KPI lớn (SaaS icon chip + hover lift) */}
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            <div className="rounded-xl border border-[#E2E8F0] bg-white p-5 shadow-xs">
-              <p className="text-xs font-semibold text-[#475569]">Tổng doanh thu hợp lệ</p>
-              <p className="mt-1 font-mono text-2xl font-extrabold tabular-nums text-[#0F172A]">
-                {formatVnd(overview?.kpis.totalRevenue ?? 0)}
-              </p>
-              <p className="mt-1 text-[11px] text-[#10B981]">
-                {overview?.kpis.validOrders ?? 0} đơn hoàn tất/xử lý · {overview?.kpis.cancelledOrders ?? 0} hủy
-              </p>
+            <div className="flex items-start justify-between gap-3 rounded-2xl border border-[#E2E8F0] bg-white p-5 shadow-xs transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lg">
+              <div>
+                <p className="text-xs font-semibold text-[#475569]">Tổng doanh thu hợp lệ</p>
+                <p className="mt-1.5 font-mono text-2xl font-extrabold tabular-nums text-[#0F172A]">
+                  {formatVnd(overview?.kpis.totalRevenue ?? 0)}
+                </p>
+                <p className="mt-1.5 text-[11.5px] font-medium text-emerald-700">
+                  {overview?.kpis.validOrders ?? 0} đơn hoàn tất/xử lý · {overview?.kpis.cancelledOrders ?? 0} hủy
+                </p>
+              </div>
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-blue-600 ring-1 ring-blue-200">
+                <BarChart3 className="h-5 w-5" />
+              </span>
             </div>
-            <div className="rounded-xl border border-[#E2E8F0] bg-white p-5 shadow-xs">
-              <p className="text-xs font-semibold text-[#475569]">Biên lợi nhuận ròng</p>
-              <p className="mt-1 font-mono text-2xl font-extrabold tabular-nums text-[#10B981]">
-                {overview?.kpis.netMarginPct ?? 0}%
-              </p>
-              <p className="mt-1 font-mono text-[11px] text-[#475569]">
-                Lãi gộp: {formatVnd(overview?.kpis.netProfit ?? 0)}
-              </p>
+            <div className="flex items-start justify-between gap-3 rounded-2xl border border-[#E2E8F0] bg-white p-5 shadow-xs transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lg">
+              <div>
+                <p className="text-xs font-semibold text-[#475569]">Biên lợi nhuận ròng</p>
+                <p className="mt-1.5 font-mono text-2xl font-extrabold tabular-nums text-emerald-700">
+                  {overview?.kpis.netMarginPct ?? 0}%
+                </p>
+                <p className="mt-1.5 font-mono text-[11.5px] text-[#475569]">
+                  Lãi gộp: {formatVnd(overview?.kpis.netProfit ?? 0)}
+                </p>
+              </div>
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200">
+                <TrendingUp className="h-5 w-5" />
+              </span>
             </div>
-            <div className="rounded-xl border border-[#E2E8F0] bg-white p-5 shadow-xs">
-              <p className="text-xs font-semibold text-[#475569]">Tỷ lệ chuyển đổi Build PC</p>
-              <p className="mt-1 font-mono text-2xl font-extrabold tabular-nums text-[#E11D48]">
-                {overview?.kpis.buildConversionPct ?? 0}%
-              </p>
-              <p className="mt-1 text-[11px] text-[#475569]">
-                {overview?.kpis.purchases ?? 0} mua / {overview?.kpis.buildStarts ?? 0} mở Build PC
-              </p>
+            <div className="flex items-start justify-between gap-3 rounded-2xl border border-[#E2E8F0] bg-white p-5 shadow-xs transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lg">
+              <div>
+                <p className="text-xs font-semibold text-[#475569]">Tỷ lệ chuyển đổi Build PC</p>
+                <p className="mt-1.5 font-mono text-2xl font-extrabold tabular-nums text-[#E11D48]">
+                  {overview?.kpis.buildConversionPct ?? 0}%
+                </p>
+                <p className="mt-1.5 text-[11.5px] text-[#475569]">
+                  {overview?.kpis.purchases ?? 0} mua / {overview?.kpis.buildStarts ?? 0} mở Build PC
+                </p>
+              </div>
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-violet-50 text-violet-700 ring-1 ring-violet-200">
+                <Megaphone className="h-5 w-5" />
+              </span>
             </div>
-            <div className="rounded-xl border border-rose-200 bg-rose-50/60 p-5 shadow-xs">
-              <p className="text-xs font-semibold text-rose-800">Cảnh báo an toàn vận hành</p>
-              <p className="mt-1 font-mono text-2xl font-extrabold tabular-nums text-[#E11D48]">
-                {overview?.kpis.securityAlertCount ?? 0}
-              </p>
-              <p className="mt-1 text-[11px] text-rose-700">
-                {overview?.kpis.lockedUsers ?? 0} TK khóa brute-force · {security?.metrics.suspiciousClickFraudIps.length ?? 0} IP click ảo
-              </p>
+            <div className="flex items-start justify-between gap-3 rounded-2xl border border-rose-200 bg-rose-50/60 p-5 shadow-xs transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lg">
+              <div>
+                <p className="text-xs font-semibold text-rose-800">Cảnh báo an toàn vận hành</p>
+                <p className="mt-1.5 font-mono text-2xl font-extrabold tabular-nums text-[#E11D48]">
+                  {overview?.kpis.securityAlertCount ?? 0}
+                </p>
+                <p className="mt-1.5 text-[11.5px] text-rose-700">
+                  {overview?.kpis.lockedUsers ?? 0} TK khóa brute-force · {security?.metrics.suspiciousClickFraudIps.length ?? 0} IP click ảo
+                </p>
+              </div>
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-rose-100 text-rose-700 ring-1 ring-rose-200">
+                <ShieldAlert className="h-5 w-5" />
+              </span>
             </div>
           </div>
 
@@ -815,7 +835,7 @@ export function BiDashboardClient({
                     void navigator.clipboard?.writeText(builtUtmLink);
                     toast.success("Đã sao chép link UTM!");
                   }}
-                  className="rounded bg-slate-900 px-2.5 py-1 text-[10px] font-bold text-white"
+                  className="rounded-lg bg-[#E11D48] px-2.5 py-1 text-[10px] font-bold text-white transition-all hover:bg-[#BE123C]"
                 >
                   <Copy className="h-3 w-3" />
                 </button>

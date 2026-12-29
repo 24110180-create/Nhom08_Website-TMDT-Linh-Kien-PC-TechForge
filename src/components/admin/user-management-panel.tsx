@@ -324,7 +324,7 @@ export function UserManagementPanel({
                   {u.fullName}
                 </button>
                 {isSelf && (
-                  <span className="rounded bg-[#0F172A] px-1.5 py-0.5 text-[9.5px] font-bold text-white">
+                  <span className="rounded bg-[#E11D48] px-1.5 py-0.5 text-[9.5px] font-bold text-white">
                     Bạn
                   </span>
                 )}
@@ -580,7 +580,7 @@ export function UserManagementPanel({
                   <motion.span
                     layoutId="userFilterPill"
                     transition={{ type: "spring", stiffness: 420, damping: 32 }}
-                    className="absolute inset-0 rounded-lg bg-[#0F172A]"
+                    className="absolute inset-0 rounded-lg bg-[#E11D48]"
                   />
                 )}
                 <span className="relative z-10 whitespace-nowrap">{t.label}</span>
@@ -875,7 +875,7 @@ export function UserManagementPanel({
                     onClick={() => setNextRole(r)}
                     className={`rounded-lg border py-2 font-bold ${
                       nextRole === r
-                        ? "border-[#0F172A] bg-[#0F172A] text-white"
+                        ? "border-[#E11D48] bg-[#E11D48] text-white"
                         : "border-slate-200 text-slate-600 hover:bg-slate-50"
                     }`}
                   >
@@ -902,7 +902,7 @@ export function UserManagementPanel({
                 <button
                   type="submit"
                   disabled={busy || nextRole === roleTarget?.role}
-                  className="h-9 rounded-lg bg-[#0F172A] px-4 text-xs font-bold text-white hover:bg-slate-800 disabled:opacity-50"
+                  className="h-9 rounded-lg bg-[#E11D48] px-4 text-xs font-bold text-white transition-all hover:bg-[#BE123C] disabled:opacity-50"
                 >
                   {busy ? "Đang lưu..." : "Xác nhận đổi quyền"}
                 </button>
@@ -943,7 +943,7 @@ export function UserManagementPanel({
                   </button>
                 </div>
                 <div className="flex justify-end">
-                  <Dialog.Close className="h-9 rounded-lg bg-[#0F172A] px-4 text-xs font-bold text-white">
+                  <Dialog.Close className="h-9 rounded-lg bg-[#E11D48] px-4 text-xs font-bold text-white transition-all hover:bg-[#BE123C]">
                     Đóng
                   </Dialog.Close>
                 </div>
@@ -1015,7 +1015,7 @@ export function UserManagementPanel({
                   >
                     Copy thông tin
                   </button>
-                  <Dialog.Close className="h-9 rounded-lg bg-[#0F172A] px-4 font-bold text-white">
+                  <Dialog.Close className="h-9 rounded-lg bg-[#E11D48] px-4 font-bold text-white transition-all hover:bg-[#BE123C]">
                     Xong
                   </Dialog.Close>
                 </div>

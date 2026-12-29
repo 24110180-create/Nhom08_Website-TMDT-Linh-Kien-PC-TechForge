@@ -337,7 +337,7 @@ export function AdminShell({
         },
         {
           id: "quick-promo",
-          label: "Khuyến mãi & Voucher",
+          label: "Khuyến mãi",
           href: "/admin/operations?tab=promotions",
           match: (p, t) => p === "/admin/operations" && t === "promotions",
           icon: Tag,

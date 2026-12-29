@@ -23,6 +23,11 @@ export function resolveRoutePalette(pathname: string | null): ResolvedPalette {
 
 function applyPalette(choice: PaletteKey, pathname: string | null) {
   if (typeof document === "undefined") return;
+  // Khóa cứng màu thương hiệu Rose ngoài khu vực /admin/* để không rò màu Admin/Staff sang Trang chủ
+  if (!pathname || !pathname.startsWith("/admin")) {
+    document.documentElement.dataset.themeMode = "rose";
+    return;
+  }
   const resolved = choice === "auto" ? resolveRoutePalette(pathname) : choice;
   document.documentElement.dataset.themeMode = resolved;
 }

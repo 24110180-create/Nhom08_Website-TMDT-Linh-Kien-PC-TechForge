@@ -958,7 +958,7 @@ export function OperationsConsole({
         </div>
 
         {/* Animated Top Tabs */}
-        <div className="flex gap-1 overflow-x-auto rounded-xl bg-white p-1 ring-1 ring-slate-200/80 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+        <div className="flex gap-1.5 overflow-x-auto rounded-2xl bg-white p-1.5 ring-1 ring-slate-200/80 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
           {tabs.map((t) => {
             const Icon = t.icon;
             const active = tab === t.key;
@@ -967,7 +967,7 @@ export function OperationsConsole({
                 key={t.key}
                 type="button"
                 onClick={() => switchTab(t.key)}
-                className={`relative flex shrink-0 items-center gap-1.5 rounded-lg px-3.5 py-2 text-xs font-semibold transition-colors ${
+                className={`relative flex shrink-0 items-center gap-2 rounded-xl px-4 py-2.5 text-[12.5px] font-semibold transition-colors ${
                   active ? "text-white" : "text-slate-600 hover:bg-slate-100 hover:text-[#0F172A]"
                 }`}
               >
@@ -975,15 +975,17 @@ export function OperationsConsole({
                   <motion.span
                     layoutId="opsMainTabPill"
                     transition={{ type: "spring", stiffness: 420, damping: 32 }}
-                    className="absolute inset-0 rounded-lg bg-[#0F172A]"
+                    className="absolute inset-0 rounded-xl bg-[var(--accent)] shadow-sm"
                   />
                 )}
-                <Icon className="relative z-10 h-3.5 w-3.5" />
+                <Icon className="relative z-10 h-4 w-4" />
                 <span className="relative z-10 whitespace-nowrap">{t.label}</span>
                 {t.badge && (
                   <span
-                    className={`relative z-10 rounded px-1.5 py-0.5 text-[9.5px] font-bold ${
-                      active ? "bg-white/20 text-white" : "bg-amber-100 text-amber-800"
+                    className={`relative z-10 rounded-md px-1.5 py-0.5 text-[10px] font-bold ${
+                      active
+                        ? "bg-white/20 text-white"
+                        : "bg-amber-100 text-amber-800 ring-1 ring-amber-200"
                     }`}
                   >
                     {t.badge}
@@ -1001,8 +1003,8 @@ export function OperationsConsole({
             animate={{ opacity: 1, y: 0 }}
             className="space-y-5"
           >
-            {/* 4 Clickable KPI Cards */}
-            <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+            {/* 4 Clickable SaaS KPI Cards (hộp icon mềm + hover lift + phân màu ngữ nghĩa chuẩn) */}
+            <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-4">
               <button
                 type="button"
                 onClick={() => {
@@ -1010,15 +1012,20 @@ export function OperationsConsole({
                   setOrdPage(1);
                   switchTab("orders");
                 }}
-                className="group rounded-2xl bg-white p-4 text-left ring-1 ring-amber-200/80 transition-all hover:shadow-md"
+                className="group flex items-start justify-between gap-3 rounded-2xl bg-white p-5 text-left ring-1 ring-amber-200/80 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lg"
               >
-                <p className="text-[11px] font-semibold text-amber-700">Đơn chờ duyệt</p>
-                <p className="mt-1 text-2xl font-extrabold text-amber-700 tabular-nums">
-                  {inventory?.summary.pendingOrders ?? "—"}
-                </p>
-                <p className="mt-1 inline-flex items-center gap-1 text-[11px] font-semibold text-amber-600 group-hover:underline">
-                  Xử lý ngay <ArrowRight className="h-3 w-3" />
-                </p>
+                <div>
+                  <p className="text-xs font-semibold text-slate-600">Đơn chờ duyệt</p>
+                  <p className="mt-1.5 text-[28px] leading-tight font-extrabold text-amber-700 tabular-nums">
+                    {inventory?.summary.pendingOrders ?? "—"}
+                  </p>
+                  <p className="mt-1.5 inline-flex items-center gap-1 text-xs font-semibold text-amber-700 group-hover:underline">
+                    Xử lý ngay <ArrowRight className="h-3.5 w-3.5" />
+                  </p>
+                </div>
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-amber-50 text-amber-700 ring-1 ring-amber-200">
+                  <ClipboardList className="h-5 w-5" />
+                </span>
               </button>
 
               <button
@@ -1028,15 +1035,36 @@ export function OperationsConsole({
                   setProdPage(1);
                   switchTab("products");
                 }}
-                className="group rounded-2xl bg-white p-4 text-left ring-1 ring-rose-200/80 transition-all hover:shadow-md"
+                className={`group flex items-start justify-between gap-3 rounded-2xl bg-white p-5 text-left ring-1 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lg ${
+                  (inventory?.summary.outOfStock ?? 0) > 0
+                    ? "ring-rose-200/80"
+                    : "ring-slate-200/80"
+                }`}
               >
-                <p className="text-[11px] font-semibold text-[#E11D48]">Linh kiện sắp hết (≤10)</p>
-                <p className="mt-1 text-2xl font-extrabold text-[#E11D48] tabular-nums">
-                  {inventory?.summary.lowStockCount ?? "—"}
-                </p>
-                <p className="mt-1 inline-flex items-center gap-1 text-[11px] font-semibold text-rose-600 group-hover:underline">
-                  {inventory?.summary.outOfStock ?? 0} hết hàng <ArrowRight className="h-3 w-3" />
-                </p>
+                <div>
+                  <p className="text-xs font-semibold text-slate-600">Linh kiện sắp hết (≤10)</p>
+                  <p className="mt-1.5 text-[28px] leading-tight font-extrabold text-[#0F172A] tabular-nums">
+                    {inventory?.summary.lowStockCount ?? "—"}
+                  </p>
+                  {(inventory?.summary.outOfStock ?? 0) > 0 ? (
+                    <p className="mt-1.5 inline-flex items-center gap-1 text-xs font-semibold text-rose-600 group-hover:underline">
+                      {inventory?.summary.outOfStock ?? 0} hết hàng <ArrowRight className="h-3.5 w-3.5" />
+                    </p>
+                  ) : (
+                    <p className="mt-1.5 inline-flex items-center gap-1 text-xs font-semibold text-emerald-700 group-hover:underline">
+                      0 hết hàng · Ổn định <ArrowRight className="h-3.5 w-3.5" />
+                    </p>
+                  )}
+                </div>
+                <span
+                  className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ring-1 ${
+                    (inventory?.summary.outOfStock ?? 0) > 0
+                      ? "bg-rose-50 text-rose-600 ring-rose-200"
+                      : "bg-orange-50 text-orange-700 ring-orange-200"
+                  }`}
+                >
+                  <AlertTriangle className="h-5 w-5" />
+                </span>
               </button>
 
               <button
@@ -1046,29 +1074,39 @@ export function OperationsConsole({
                   setProdPage(1);
                   switchTab("products");
                 }}
-                className="group rounded-2xl bg-white p-4 text-left ring-1 ring-slate-200/80 transition-all hover:shadow-md"
+                className="group flex items-start justify-between gap-3 rounded-2xl bg-white p-5 text-left ring-1 ring-slate-200/80 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lg"
               >
-                <p className="text-[11px] font-semibold text-slate-500">Tổng sản phẩm đang bán</p>
-                <p className="mt-1 text-2xl font-extrabold text-[#0F172A] tabular-nums">
-                  {inventory?.summary.totalProducts ?? "—"}
-                </p>
-                <p className="mt-1 inline-flex items-center gap-1 text-[11px] font-semibold text-slate-600 group-hover:underline">
-                  Quản lý catalog <ArrowRight className="h-3 w-3" />
-                </p>
+                <div>
+                  <p className="text-xs font-semibold text-slate-600">Tổng sản phẩm đang bán</p>
+                  <p className="mt-1.5 text-[28px] leading-tight font-extrabold text-[#0F172A] tabular-nums">
+                    {inventory?.summary.totalProducts ?? "—"}
+                  </p>
+                  <p className="mt-1.5 inline-flex items-center gap-1 text-xs font-semibold text-slate-600 group-hover:underline">
+                    Quản lý catalog <ArrowRight className="h-3.5 w-3.5" />
+                  </p>
+                </div>
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-blue-600 ring-1 ring-blue-200">
+                  <Boxes className="h-5 w-5" />
+                </span>
               </button>
 
               <button
                 type="button"
                 onClick={() => switchTab("verify")}
-                className="group rounded-2xl bg-white p-4 text-left ring-1 ring-emerald-200/80 transition-all hover:shadow-md"
+                className="group flex items-start justify-between gap-3 rounded-2xl bg-white p-5 text-left ring-1 ring-slate-200/80 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lg"
               >
-                <p className="text-[11px] font-semibold text-emerald-700">Chứng từ PDF phát hành</p>
-                <p className="mt-1 text-2xl font-extrabold text-emerald-700 tabular-nums">
-                  {inventory?.summary.issuedDocsCount ?? "—"}
-                </p>
-                <p className="mt-1 inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-600 group-hover:underline">
-                  Tra cứu &amp; kiểm tra <ArrowRight className="h-3 w-3" />
-                </p>
+                <div>
+                  <p className="text-xs font-semibold text-slate-600">Chứng từ PDF phát hành</p>
+                  <p className="mt-1.5 text-[28px] leading-tight font-extrabold text-[#0F172A] tabular-nums">
+                    {inventory?.summary.issuedDocsCount ?? "—"}
+                  </p>
+                  <p className="mt-1.5 inline-flex items-center gap-1 text-xs font-semibold text-emerald-700 group-hover:underline">
+                    Tra cứu &amp; kiểm tra <ArrowRight className="h-3.5 w-3.5" />
+                  </p>
+                </div>
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200">
+                  <FileCheck2 className="h-5 w-5" />
+                </span>
               </button>
             </div>
 
@@ -1111,20 +1149,20 @@ export function OperationsConsole({
                       return (
                         <li
                           key={item.id}
-                          className="flex items-center gap-3 px-4 py-2.5 text-xs hover:bg-slate-50/70"
+                          className="flex items-center gap-3.5 px-4 py-3 text-[13px] transition-colors hover:bg-slate-50/70"
                         >
                           <ProductImage
                             src={item.imageUrl}
                             alt={item.name}
                             categoryCode={item.categoryCode}
-                            className="h-9 w-9 shrink-0 rounded-lg border border-slate-200 object-cover"
+                            className="h-11 w-11 shrink-0 rounded-xl border border-slate-200 object-cover"
                           />
                           <div className="min-w-0 flex-1">
                             <p className="truncate font-semibold text-[#0F172A]">{item.name}</p>
-                            <div className="mt-0.5 flex flex-wrap items-center gap-1.5">
+                            <div className="mt-1 flex flex-wrap items-center gap-2">
                               <CopyableCode code={item.sku} variant="sku" />
                               <span
-                                className={`rounded-full px-1.5 py-0.5 text-[10px] font-bold tabular-nums ${tier.badge}`}
+                                className={`rounded-full px-2 py-0.5 text-[11px] font-bold tabular-nums ${tier.badge}`}
                               >
                                 {item.stock} · {tier.label}
                               </span>
@@ -1181,16 +1219,16 @@ export function OperationsConsole({
                     {(inventory.recentPendingOrders ?? []).map((ord) => (
                       <li
                         key={ord.id}
-                        className="flex items-center justify-between gap-3 px-4 py-2.5 text-xs hover:bg-slate-50/70"
+                        className="flex items-center justify-between gap-3 px-4 py-3 text-[13px] transition-colors hover:bg-slate-50/70"
                       >
-                        <div className="min-w-0 space-y-0.5">
+                        <div className="min-w-0 space-y-1">
                           <div className="flex flex-wrap items-center gap-2">
                             <CopyableCode code={ord.orderCode} variant="order" />
                             <span className="truncate font-semibold text-[#0F172A]">
                               {ord.customerName}
                             </span>
                           </div>
-                          <p className="text-[11px] text-slate-500 tabular-nums">
+                          <p className="text-[11.5px] text-slate-500 tabular-nums">
                             <b className="text-[#0F172A]">{formatVnd(ord.totalAmount)}</b> ·{" "}
                             {new Date(ord.createdAt).toLocaleString("vi-VN", {
                               dateStyle: "short",
@@ -1201,7 +1239,7 @@ export function OperationsConsole({
                         <button
                           type="button"
                           onClick={() => setActiveOrderId(ord.id)}
-                          className="shrink-0 rounded-lg bg-[#0F172A] px-3 py-1.5 text-[11px] font-bold text-white hover:bg-[#E11D48]"
+                          className="inline-flex h-8 shrink-0 items-center justify-center rounded-lg bg-[#E11D48] px-3.5 text-xs font-semibold text-white transition-all hover:bg-[#BE123C] active:scale-95"
                         >
                           Xử lý
                         </button>
@@ -1720,7 +1758,7 @@ export function OperationsConsole({
               {isAdmin && (
                 <Link
                   href="/admin/dashboard?tab=marketing"
-                  className="rounded-lg bg-[#0F172A] px-3 py-1.5 text-[11px] font-bold text-white hover:bg-slate-800"
+                  className="rounded-lg bg-[#E11D48] px-3 py-1.5 text-[11px] font-bold text-white transition-all hover:bg-[#BE123C]"
                 >
                   Chỉnh sửa bên trang Quản trị →
                 </Link>

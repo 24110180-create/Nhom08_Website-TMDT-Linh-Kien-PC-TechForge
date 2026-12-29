@@ -176,7 +176,7 @@ export function ProfileClient() {
       {/* Identity Header */}
       <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-white p-5 ring-1 ring-slate-200/80">
         <div className="flex items-center gap-3.5">
-          <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-[#0F172A] text-white">
+          <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-[#E11D48] text-white shadow-sm">
             <UserCircle2 className="h-7 w-7" />
           </div>
           <div>
@@ -201,33 +201,39 @@ export function ProfileClient() {
       </div>
 
       {/* Personal Performance KPIs */}
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-        <div className="rounded-xl bg-white p-4 ring-1 ring-slate-200/80">
-          <p className="flex items-center gap-1.5 text-[11px] font-semibold text-slate-500">
-            <ClipboardList className="h-3.5 w-3.5 text-blue-600" />
-            Lượt xử lý đơn hàng
-          </p>
-          <p className="mt-1 text-2xl font-extrabold text-[#0F172A] tabular-nums">
-            {metrics.ordersHandled}
-          </p>
+      <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-3">
+        <div className="flex items-start justify-between gap-3 rounded-2xl bg-white p-5 ring-1 ring-slate-200/80 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lg">
+          <div>
+            <p className="text-xs font-semibold text-slate-500">Lượt xử lý đơn hàng</p>
+            <p className="mt-1.5 text-[28px] leading-tight font-extrabold text-[#0F172A] tabular-nums">
+              {metrics.ordersHandled}
+            </p>
+          </div>
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-blue-600 ring-1 ring-blue-200">
+            <ClipboardList className="h-5 w-5" />
+          </span>
         </div>
-        <div className="rounded-xl bg-white p-4 ring-1 ring-slate-200/80">
-          <p className="flex items-center gap-1.5 text-[11px] font-semibold text-slate-500">
-            <Package className="h-3.5 w-3.5 text-emerald-600" />
-            Lượt cập nhật kho / specs
-          </p>
-          <p className="mt-1 text-2xl font-extrabold text-[#0F172A] tabular-nums">
-            {metrics.stockUpdates}
-          </p>
+        <div className="flex items-start justify-between gap-3 rounded-2xl bg-white p-5 ring-1 ring-slate-200/80 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lg">
+          <div>
+            <p className="text-xs font-semibold text-slate-500">Lượt cập nhật kho / specs</p>
+            <p className="mt-1.5 text-[28px] leading-tight font-extrabold text-[#0F172A] tabular-nums">
+              {metrics.stockUpdates}
+            </p>
+          </div>
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200">
+            <Package className="h-5 w-5" />
+          </span>
         </div>
-        <div className="col-span-2 rounded-xl bg-white p-4 ring-1 ring-slate-200/80 sm:col-span-1">
-          <p className="flex items-center gap-1.5 text-[11px] font-semibold text-slate-500">
-            <ShieldCheck className="h-3.5 w-3.5 text-[#E11D48]" />
-            Sản phẩm mới tạo
-          </p>
-          <p className="mt-1 text-2xl font-extrabold text-[#0F172A] tabular-nums">
-            {metrics.productsCreated}
-          </p>
+        <div className="flex items-start justify-between gap-3 rounded-2xl bg-white p-5 ring-1 ring-slate-200/80 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lg">
+          <div>
+            <p className="text-xs font-semibold text-slate-500">Sản phẩm mới tạo</p>
+            <p className="mt-1.5 text-[28px] leading-tight font-extrabold text-[#0F172A] tabular-nums">
+              {metrics.productsCreated}
+            </p>
+          </div>
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-rose-50 text-[#E11D48] ring-1 ring-rose-200">
+            <ShieldCheck className="h-5 w-5" />
+          </span>
         </div>
       </div>
 
@@ -249,7 +255,7 @@ export function ProfileClient() {
           <button
             type="submit"
             disabled={savingPhone}
-            className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-[#0F172A] px-4 text-xs font-bold text-white hover:bg-slate-800 disabled:opacity-50"
+            className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-[#E11D48] px-4 text-xs font-bold text-white transition-all hover:bg-[#BE123C] active:scale-95 disabled:opacity-50"
           >
             <Save className="h-3.5 w-3.5" />
             {savingPhone ? "Đang lưu..." : "Lưu SĐT"}

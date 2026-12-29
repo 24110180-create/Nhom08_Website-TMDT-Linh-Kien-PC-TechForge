@@ -184,7 +184,7 @@ export function UserDetailDrawer({
                     </span>
                   )}
                   {isSelf && (
-                    <span className="rounded bg-[#0F172A] px-1.5 py-0.5 text-[9.5px] font-bold text-white">
+                    <span className="rounded bg-[#E11D48] px-1.5 py-0.5 text-[9.5px] font-bold text-white">
                       Bạn
                     </span>
                   )}
