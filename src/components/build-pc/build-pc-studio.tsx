@@ -22,6 +22,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import type { CategoryCode } from "@/generated/prisma/client";
+import { CopyableCode } from "@/components/shared/copyable-code";
 import { ProductImage } from "@/components/shared/product-image";
 import type { PublicProductDTO } from "@/lib/catalog";
 import {
@@ -486,7 +487,8 @@ export function BuildPcStudio({
               >
                 {item.product.name}
               </Link>
-              <div className="mt-1 flex flex-wrap gap-1">
+              <div className="mt-1 flex flex-wrap items-center gap-1.5">
+                <CopyableCode code={item.product.sku} variant="sku" />
                 {extractSpecHighlights(slotCode, item.product.specs).map((chip) => (
                   <span
                     key={chip}
@@ -874,7 +876,7 @@ export function BuildPcStudio({
                   type="search"
                   value={drawerSearch}
                   onChange={(e) => setDrawerSearch(e.target.value)}
-                  placeholder="Tìm hãng, mã CPU, socket, dung lượng..."
+                  placeholder="Tìm hãng, mã SKU, CPU, socket, dung lượng..."
                   className="h-9 w-full rounded-lg border border-slate-200 bg-white pr-3 pl-9 text-xs focus:border-[#E11D48] focus:outline-none"
                 />
               </div>
@@ -947,7 +949,8 @@ export function BuildPcStudio({
                         <p className="mt-0.5 line-clamp-1 text-xs font-bold text-[#0F172A]">
                           {product.name}
                         </p>
-                        <div className="mt-1 flex flex-wrap gap-1">
+                        <div className="mt-1 flex flex-wrap items-center gap-1">
+                          <CopyableCode code={product.sku} variant="sku" />
                           {extractSpecHighlights(drawerSlot, product.specs).map((chip) => (
                             <span
                               key={chip}

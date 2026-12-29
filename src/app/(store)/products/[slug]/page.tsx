@@ -12,6 +12,7 @@ import {
   Truck,
   Wrench,
 } from "lucide-react";
+import { CopyableCode } from "@/components/shared/copyable-code";
 import { ProductImage } from "@/components/shared/product-image";
 import { AddToCartButton } from "@/components/store/add-to-cart-button";
 import { BuyNowButton } from "@/components/store/buy-now-button";
@@ -246,6 +247,9 @@ async function ProductDetailContent({ params }: { params: Promise<{ slug: string
           <h1 className="mt-3 text-2xl font-extrabold leading-tight tracking-tight text-[#0F172A] sm:text-3xl">
             {product.name}
           </h1>
+          <div className="mt-2 flex flex-wrap items-center gap-2">
+            <CopyableCode code={product.sku} variant="sku" size="sm" prefix="Mã SP (SKU):" />
+          </div>
 
           {/* Rating anchor */}
           <div className="mt-2.5 flex items-center gap-2 text-xs">

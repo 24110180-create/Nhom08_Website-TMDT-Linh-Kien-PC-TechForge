@@ -2,6 +2,8 @@
 
 import dynamic from "next/dynamic";
 import { useCallback, useEffect, useMemo, useState } from "react";
+import Link from "next/link";
+import { useRouter, useSearchParams } from "next/navigation";
 import type { EChartsOption } from "echarts";
 import {
   AlertTriangle,
@@ -144,8 +146,36 @@ const STEP_LABELS: Record<string, string> = {
   purchase: "Mua hàng",
 };
 
+function parseBiTab(raw: string | null): "bi" | "users" | "marketing" | "summary" {
+  if (raw === "users" || raw === "marketing" || raw === "summary") return raw;
+  return "bi";
+}
+
+function renderAuditDetailsWithOrderLink(text: string | null) {
+  if (!text) return null;
+  const match = text.match(/TFO-[A-Z0-9-]+/i);
+  if (!match) return text;
+  const code = match[0].toUpperCase();
+  const idx = text.indexOf(match[0]);
+  return (
+    <>
+      {text.slice(0, idx)}
+      <Link
+        href={`/admin/operations?tab=orders&q=${encodeURIComponent(code)}`}
+        className="font-bold text-[#E11D48] underline-offset-2 hover:underline tabular-nums"
+      >
+        {code}
+      </Link>
+      {text.slice(idx + match[0].length)}
+    </>
+  );
+}
+
 export function BiDashboardClient({ adminName }: { adminName: string }) {
-  const [tab, setTab] = useState<"bi" | "users" | "marketing" | "summary">("bi");
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  const tabParam = searchParams.get("tab");
+  const tab = parseBiTab(tabParam);
   const [days, setDays] = useState("180");
   const [category, setCategory] = useState("ALL");
   const [utm, setUtm] = useState("ALL");
@@ -265,7 +295,7 @@ export function BiDashboardClient({ adminName }: { adminName: string }) {
     };
   }, [tsGeo]);
 
-  // Chart 2: Funnel & UTM
+  // Chart 2: Funnel & UTM (nhãn bên phải tránh tràn ở mũi nhọn đáy)
   const funnelOption = useMemo<EChartsOption>(() => {
     const rows = funnel?.funnel ?? [];
     return {
@@ -273,12 +303,25 @@ export function BiDashboardClient({ adminName }: { adminName: string }) {
       series: [
         {
           type: "funnel",
-          left: "8%",
-          width: "84%",
+          left: "4%",
+          width: "58%",
           top: 16,
           bottom: 16,
           sort: "none",
-          label: { show: true, position: "inside", fontSize: 11, formatter: "{b}: {c}" },
+          minSize: "14%",
+          label: {
+            show: true,
+            position: "right",
+            fontSize: 11,
+            fontWeight: 600,
+            color: "#0F172A",
+            formatter: "{b}: {c}",
+          },
+          labelLine: {
+            show: true,
+            length: 14,
+            lineStyle: { color: "#94A3B8", width: 1 },
+          },
           data: rows.map((r, idx) => ({
             name: STEP_LABELS[r.step] ?? r.step,
             value: r.count,
@@ -300,11 +343,14 @@ export function BiDashboardClient({ adminName }: { adminName: string }) {
     return {
       tooltip: {
         formatter: (p: unknown) => {
-          const item = p as { dataType?: string; data?: { source?: string; target?: string; value?: number; name?: string; category?: string } };
+          const item = p as {
+            dataType?: string;
+            data?: { source?: string; target?: string; value?: number; name?: string; sku?: string; category?: string };
+          };
           if (item.dataType === "edge" && item.data) {
             return `<strong>Mua kèm ${item.data.value} lần</strong><br/>${item.data.source}<br/>↔ ${item.data.target}`;
           }
-          return `<strong>${item.data?.name ?? ""}</strong>`;
+          return `<strong>${item.data?.name ?? ""}</strong>${item.data?.sku ? `<br/>SKU: <b>${item.data.sku}</b>` : ""}`;
         },
       },
       legend: { data: cats, bottom: 0, textStyle: { fontSize: 9 }, type: "scroll" },
@@ -319,6 +365,7 @@ export function BiDashboardClient({ adminName }: { adminName: string }) {
           label: { show: true, position: "right", fontSize: 9, color: "#0f172a" },
           data: nodes.map((n) => ({
             name: n.name,
+            sku: n.sku,
             category: n.category,
             symbolSize: Math.min(34, Math.max(12, Math.round(n.count / 4))),
           })),
@@ -502,7 +549,12 @@ export function BiDashboardClient({ adminName }: { adminName: string }) {
             <button
               key={t.id}
               type="button"
-              onClick={() => setTab(t.id)}
+              onClick={() => {
+                router.replace(
+                  t.id === "bi" ? "/admin/dashboard" : `/admin/dashboard?tab=${t.id}`,
+                  { scroll: false },
+                );
+              }}
               className={`inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-bold transition-all ${
                 active
                   ? "bg-[#E11D48] text-white shadow-sm"
@@ -706,7 +758,9 @@ export function BiDashboardClient({ adminName }: { adminName: string }) {
                     {(security?.auditLogs ?? []).slice(0, 12).map((log) => (
                       <tr key={log.id}>
                         <td className="px-3 py-2 font-mono font-bold text-[#0F172A]">{log.action}</td>
-                        <td className="px-3 py-2 text-[#475569]">{log.details}</td>
+                        <td className="px-3 py-2 text-[#475569]">
+                          {renderAuditDetailsWithOrderLink(log.details)}
+                        </td>
                         <td className="px-3 py-2">
                           <span
                             className={`rounded px-1.5 py-0.5 font-mono text-[9px] font-bold ${

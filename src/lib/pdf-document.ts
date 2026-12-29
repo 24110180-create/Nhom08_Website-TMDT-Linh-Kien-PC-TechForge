@@ -16,6 +16,7 @@ export interface PdfLineItem {
 export interface GenerateDocumentPdfInput {
   docCode: string;
   docType: "BUILD_QUOTE" | "ORDER_INVOICE";
+  orderCode?: string;
   title: string;
   subtitle?: string;
   customerName?: string;
@@ -109,7 +110,15 @@ export async function renderDigitalDocumentPdf(
       color: rgb(0.8, 0.84, 0.88),
     },
   );
-  if (input.isCompatible !== undefined) {
+  if (input.docType === "ORDER_INVOICE" && input.orderCode) {
+    page.drawText(`Mã đơn hàng: ${input.orderCode}`, {
+      x: 360,
+      y: height - 76,
+      size: 9,
+      font: fontBold,
+      color: rgb(251 / 255, 191 / 255, 36 / 255),
+    });
+  } else if (input.isCompatible !== undefined) {
     page.drawText(
       input.isCompatible ? "Trạng thái: TƯƠNG THÍCH 100%" : "Trạng thái: CẢNH BÁO TƯƠNG THÍCH",
       {
@@ -179,11 +188,12 @@ export async function renderDigitalDocumentPdf(
     height: 22,
     color: slate900,
   });
-  page.drawText("Hạng mục", { x: 48, y: y - 15, size: 8.5, font: fontBold, color: white });
-  page.drawText("Tên linh kiện / SKU", { x: 118, y: y - 15, size: 8.5, font: fontBold, color: white });
-  page.drawText("SL", { x: 375, y: y - 15, size: 8.5, font: fontBold, color: white });
-  page.drawText("Đơn giá", { x: 405, y: y - 15, size: 8.5, font: fontBold, color: white });
-  page.drawText("Thành tiền", { x: 478, y: y - 15, size: 8.5, font: fontBold, color: white });
+  page.drawText("Hạng mục", { x: 46, y: y - 15, size: 8, font: fontBold, color: white });
+  page.drawText("Mã SKU", { x: 102, y: y - 15, size: 8, font: fontBold, color: white });
+  page.drawText("Tên linh kiện", { x: 186, y: y - 15, size: 8, font: fontBold, color: white });
+  page.drawText("SL", { x: 382, y: y - 15, size: 8, font: fontBold, color: white });
+  page.drawText("Đơn giá", { x: 410, y: y - 15, size: 8, font: fontBold, color: white });
+  page.drawText("Thành tiền", { x: 480, y: y - 15, size: 8, font: fontBold, color: white });
   y -= 22;
 
   // Table Rows (max 14 rows cleanly on 1 A4 page)
@@ -201,44 +211,44 @@ export async function renderDigitalDocumentPdf(
     });
 
     page.drawText(item.slotCode, {
-      x: 48,
+      x: 46,
       y: y - 16,
-      size: 7.5,
+      size: 7,
       font: fontBold,
       color: rose600,
     });
-    page.drawText(truncateText(item.name, 46), {
-      x: 118,
-      y: y - 12,
-      size: 8.2,
+    page.drawText(truncateText(item.sku, 16), {
+      x: 102,
+      y: y - 16,
+      size: 7,
+      font: fontBold,
+      color: slate600,
+    });
+    page.drawText(truncateText(item.name, 36), {
+      x: 186,
+      y: y - 16,
+      size: 7.8,
       font: fontBold,
       color: slate900,
     });
-    page.drawText(`SKU: ${item.sku}`, {
-      x: 118,
-      y: y - 22,
-      size: 6.8,
-      font: fontRegular,
-      color: slate600,
-    });
     page.drawText(String(item.quantity), {
-      x: 378,
+      x: 385,
       y: y - 16,
-      size: 8.5,
+      size: 8.2,
       font: fontRegular,
       color: slate900,
     });
     page.drawText(formatVnd(item.unitPrice), {
-      x: 402,
+      x: 406,
       y: y - 16,
-      size: 8,
+      size: 7.8,
       font: fontRegular,
       color: slate600,
     });
     page.drawText(formatVnd(item.unitPrice * item.quantity), {
-      x: 474,
+      x: 476,
       y: y - 16,
-      size: 8.2,
+      size: 8,
       font: fontBold,
       color: slate900,
     });

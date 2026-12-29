@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Flame, Star, Truck } from "lucide-react";
+import { CopyableCode } from "@/components/shared/copyable-code";
 import { ProductImage } from "@/components/shared/product-image";
 import { ProductCardActions } from "@/components/store/product-card-actions";
 import type { PublicProductDTO } from "@/lib/catalog";
@@ -85,6 +86,9 @@ export function ProductCard({
               {product.ratingAvg.toFixed(1)}
             </span>
           )}
+        </div>
+        <div className="mt-0.5 min-w-0">
+          <CopyableCode code={product.sku} variant="sku" stopLinkNavigation className="text-[10px] font-normal text-slate-400" />
         </div>
 
         <Link href={`/products/${product.slug}`} className="mt-1 block">

@@ -13,7 +13,7 @@ async function AccountContent() {
       where: { userId: user.id },
       orderBy: { createdAt: "desc" },
       include: {
-        items: { include: { product: { select: { name: true, slug: true } } } },
+        items: { include: { product: { select: { name: true, slug: true, sku: true } } } },
         payments: { orderBy: { createdAt: "desc" }, take: 1 },
       },
       take: 30,
@@ -60,6 +60,7 @@ async function AccountContent() {
           unitPrice: Number(it.unitPrice),
           productName: it.product.name,
           productSlug: it.product.slug,
+          productSku: it.product.sku,
         })),
       }))}
       builds={builds.map((b) => ({

@@ -16,6 +16,7 @@ import {
   Truck,
 } from "lucide-react";
 import { toast } from "sonner";
+import { CopyableCode } from "@/components/shared/copyable-code";
 import type { LocationSelection } from "@/components/map/shipping-map";
 import { trackClientEvent } from "@/components/providers/tracking-provider";
 import {
@@ -293,19 +294,29 @@ export function CheckoutClient({
               : "Thanh toán chưa hoàn tất / Đã hủy"}
         </h2>
         {returnOrderCode && (
-          <p className="mt-1 font-mono text-sm text-[#475569]">Mã đơn: {returnOrderCode}</p>
+          <div className="mt-2 flex justify-center">
+            <CopyableCode code={returnOrderCode} variant="order" size="sm" prefix="Mã đơn:" />
+          </div>
         )}
         <div className="mt-6 flex flex-wrap justify-center gap-3">
           {returnOrderCode && (
-            <button
-              type="button"
-              disabled={downloadingPdf}
-              onClick={() => void downloadInvoicePdf(returnOrderCode)}
-              className="inline-flex items-center gap-2 rounded-lg bg-slate-900 px-4 py-2.5 text-xs font-bold text-white hover:bg-[#E11D48]"
-            >
-              <FileDown className="h-4 w-4" />
-              {downloadingPdf ? "Đang xuất..." : "Tải Hóa đơn PDF QR"}
-            </button>
+            <>
+              <button
+                type="button"
+                disabled={downloadingPdf}
+                onClick={() => void downloadInvoicePdf(returnOrderCode)}
+                className="inline-flex items-center gap-2 rounded-lg bg-slate-900 px-4 py-2.5 text-xs font-bold text-white hover:bg-[#E11D48]"
+              >
+                <FileDown className="h-4 w-4" />
+                {downloadingPdf ? "Đang xuất..." : "Tải Hóa đơn PDF QR"}
+              </button>
+              <Link
+                href={`/track-order?code=${encodeURIComponent(returnOrderCode)}`}
+                className="rounded-lg border border-slate-300 px-4 py-2.5 text-xs font-bold text-[#0F172A] hover:border-rose-400"
+              >
+                Theo dõi đơn hàng
+              </Link>
+            </>
           )}
           <Link
             href="/account"
@@ -324,14 +335,17 @@ export function CheckoutClient({
       <div className="mx-auto max-w-2xl space-y-5 rounded-2xl border border-[#E2E8F0] bg-white p-6 shadow-sm sm:p-8">
         <div className="flex items-center gap-3">
           <CheckCircle2 className="h-10 w-10 shrink-0 text-[#10B981]" />
-          <div>
+          <div className="space-y-1">
             <h2 className="text-xl font-extrabold text-[#0F172A]">
-              Đặt hàng thành công — #{createdOrder.orderCode}
+              Đặt hàng thành công!
             </h2>
-            <p className="text-xs text-[#475569]">
-              Trạng thái: <strong>{createdOrder.status}</strong> · Thanh toán:{" "}
-              <strong>{createdOrder.paymentStatus}</strong> ({createdOrder.paymentMethod})
-            </p>
+            <div className="flex flex-wrap items-center gap-2 text-xs text-[#475569]">
+              <CopyableCode code={createdOrder.orderCode} variant="order" size="sm" prefix="Mã đơn:" />
+              <span>
+                Trạng thái: <strong>{createdOrder.status}</strong> · Thanh toán:{" "}
+                <strong>{createdOrder.paymentStatus}</strong> ({createdOrder.paymentMethod})
+              </span>
+            </div>
           </div>
         </div>
 
@@ -410,6 +424,12 @@ export function CheckoutClient({
             <FileDown className="h-4 w-4" />
             {downloadingPdf ? "Đang xuất..." : "Tải Hóa đơn PDF có QR"}
           </button>
+          <Link
+            href={`/track-order?code=${encodeURIComponent(createdOrder.orderCode)}`}
+            className="rounded-lg bg-[#E11D48] px-4 py-2.5 text-xs font-bold text-white hover:bg-[#BE123C]"
+          >
+            Theo dõi đơn hàng
+          </Link>
           <Link
             href="/account"
             className="rounded-lg border border-slate-300 px-4 py-2.5 text-xs font-bold text-[#0F172A] hover:border-rose-400"
@@ -575,10 +595,13 @@ export function CheckoutClient({
           <ul className="max-h-60 divide-y divide-slate-100 overflow-y-auto">
             {items.map((it) => (
               <li key={it.productId} className="flex items-start justify-between gap-2 py-2.5 text-xs">
-                <span className="min-w-0 flex-1 font-semibold text-[#0F172A]">
-                  {it.product.name} <span className="font-mono text-[#475569]">×{it.quantity}</span>
-                </span>
-                <span className="shrink-0 font-mono font-bold text-[#0F172A]">
+                <div className="min-w-0 flex-1 space-y-0.5">
+                  <p className="font-semibold text-[#0F172A]">
+                    {it.product.name} <span className="text-[#475569] tabular-nums">×{it.quantity}</span>
+                  </p>
+                  <CopyableCode code={it.product.sku} variant="sku" />
+                </div>
+                <span className="shrink-0 font-bold text-[#0F172A] tabular-nums">
                   {formatVnd(it.lineTotal)}
                 </span>
               </li>

@@ -236,6 +236,7 @@ export async function POST(request: NextRequest) {
     const pdfBytes = await renderDigitalDocumentPdf({
       docCode: docRecord.docCode,
       docType: "ORDER_INVOICE",
+      orderCode: order.orderCode,
       title: `Hóa đơn điện tử — Đơn hàng #${order.orderCode}`,
       subtitle: `Trạng thái đơn: ${order.status} · Khoảng cách giao: ${Number(order.distanceKm)} km`,
       customerName: order.user.fullName,

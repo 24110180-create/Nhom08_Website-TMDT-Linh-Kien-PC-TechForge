@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { ArrowRight, Flame, Lock, ShoppingCart, Tag, Trash2 } from "lucide-react";
 import { toast } from "sonner";
+import { CopyableCode } from "@/components/shared/copyable-code";
 import { ProductImage } from "@/components/shared/product-image";
 import { formatVnd } from "@/lib/security";
 
@@ -217,9 +218,12 @@ export function CartClient() {
               >
                 {it.product.name}
               </Link>
-              <p className="mt-1 font-mono text-xs text-[#475569]">
-                Đơn giá: {formatVnd(it.unitPrice)}
-              </p>
+              <div className="mt-1 flex flex-wrap items-center gap-2">
+                <CopyableCode code={it.product.sku} variant="sku" prefix="SKU:" />
+                <span className="text-xs text-[#475569] tabular-nums">
+                  Đơn giá: {formatVnd(it.unitPrice)}
+                </span>
+              </div>
             </div>
             <div className="flex items-center justify-between gap-3 sm:justify-end">
               <div className="inline-flex items-center rounded-lg border border-slate-200 bg-[#F8FAFC]">
