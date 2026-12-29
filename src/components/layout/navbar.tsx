@@ -222,8 +222,8 @@ export function Navbar() {
               onClick={() => setMegaOpen((v) => !v)}
               aria-expanded={megaOpen}
               className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-2 text-xs font-bold transition-all active:scale-95 ${megaOpen
-                  ? "border-rose-500 bg-[#E11D48] text-white"
-                  : "border-slate-700 bg-slate-800/90 text-slate-100 hover:border-rose-500/70"
+                ? "border-rose-500 bg-[#E11D48] text-white"
+                : "border-slate-700 bg-slate-800/90 text-slate-100 hover:border-rose-500/70"
                 }`}
             >
               <LayoutGrid className="h-3.5 w-3.5" />
@@ -430,8 +430,8 @@ export function Navbar() {
             <Link
               href="/build-pc"
               className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-2 text-xs font-bold transition-all ${pathname.startsWith("/build-pc")
-                  ? "bg-[#E11D48] text-white"
-                  : "text-slate-200 hover:bg-white/10"
+                ? "bg-[#E11D48] text-white"
+                : "text-slate-200 hover:bg-white/10"
                 }`}
             >
               <Wrench className="h-3.5 w-3.5 text-rose-400" />
@@ -439,10 +439,9 @@ export function Navbar() {
             </Link>
             <Link
               href="/verify-document"
-              className={`hidden items-center gap-1.5 rounded-lg px-2.5 py-2 text-xs font-semibold transition-all xl:inline-flex ${
-                pathname.startsWith("/verify-document")
-                  ? "bg-white/15 text-white"
-                  : "text-slate-300 hover:bg-white/10"
+              className={`hidden items-center gap-1.5 rounded-lg px-2.5 py-2 text-xs font-semibold transition-all xl:inline-flex ${pathname.startsWith("/verify-document")
+                ? "bg-white/15 text-white"
+                : "text-slate-300 hover:bg-white/10"
                 }`}
             >
               <ShieldCheck className="h-3.5 w-3.5 text-emerald-400" />
@@ -452,8 +451,8 @@ export function Navbar() {
               href="/cart"
               title="Giỏ hàng"
               className={`inline-flex h-9 w-9 items-center justify-center rounded-lg border transition-all ${pathname.startsWith("/cart")
-                  ? "border-rose-500 bg-rose-500/20 text-white"
-                  : "border-slate-700 bg-slate-800/80 text-slate-200 hover:border-rose-500/60"
+                ? "border-rose-500 bg-rose-500/20 text-white"
+                : "border-slate-700 bg-slate-800/80 text-slate-200 hover:border-rose-500/60"
                 }`}
             >
               <ShoppingCart className="h-4 w-4" />

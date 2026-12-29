@@ -302,52 +302,52 @@ export default function HomePage() {
           </div>
         </div>
 
-          {/* Right Promo Bento Stack */}
-          <div className="grid gap-4 sm:grid-cols-2 lg:col-span-3 lg:grid-cols-1">
-            <Link
-              href="/build-pc"
-              className="group relative overflow-hidden rounded-2xl border border-[#E2E8F0] bg-slate-900"
-            >
-              <div className="relative h-44 lg:h-full lg:min-h-[188px]">
-                <ProductImage
-                  src="/images/banners/banner-build-pc.jpg"
-                  alt="1-Click Preset Build PC Gaming và Workstation"
-                  className="h-full w-full object-cover opacity-55 transition-transform duration-500 group-hover:scale-105"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-900/40 to-transparent" />
-                <div className="absolute inset-0 flex flex-col justify-end p-4">
-                  <span className="font-mono text-[10px] font-bold uppercase text-emerald-400">
-                    1-Click Preset Builds
-                  </span>
-                  <p className="mt-1 text-sm font-extrabold text-white">
-                    Văn phòng · Gaming 1080p · Đồ họa 2K · Hi-End 4K
-                  </p>
-                </div>
+        {/* Right Promo Bento Stack */}
+        <div className="grid gap-4 sm:grid-cols-2 lg:col-span-3 lg:grid-cols-1">
+          <Link
+            href="/build-pc"
+            className="group relative overflow-hidden rounded-2xl border border-[#E2E8F0] bg-slate-900"
+          >
+            <div className="relative h-44 lg:h-full lg:min-h-[188px]">
+              <ProductImage
+                src="/images/banners/banner-build-pc.jpg"
+                alt="1-Click Preset Build PC Gaming và Workstation"
+                className="h-full w-full object-cover opacity-55 transition-transform duration-500 group-hover:scale-105"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-900/40 to-transparent" />
+              <div className="absolute inset-0 flex flex-col justify-end p-4">
+                <span className="font-mono text-[10px] font-bold uppercase text-emerald-400">
+                  1-Click Preset Builds
+                </span>
+                <p className="mt-1 text-sm font-extrabold text-white">
+                  Văn phòng · Gaming 1080p · Đồ họa 2K · Hi-End 4K
+                </p>
               </div>
-            </Link>
+            </div>
+          </Link>
 
-            <Link
-              href="/products?sort=discount"
-              className="group relative overflow-hidden rounded-2xl border border-[#E2E8F0] bg-slate-900"
-            >
-              <div className="relative h-44 lg:h-full lg:min-h-[188px]">
-                <ProductImage
-                  src="/images/banners/banner-flash-sale.jpg"
-                  alt="Card đồ họa và linh kiện giảm giá sâu"
-                  className="h-full w-full object-cover opacity-55 transition-transform duration-500 group-hover:scale-105"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-rose-950/95 via-slate-900/40 to-transparent" />
-                <div className="absolute inset-0 flex flex-col justify-end p-4">
-                  <span className="font-mono text-[10px] font-bold uppercase text-amber-300">
-                    Ưu đãi RTX &amp; SSD NVMe
-                  </span>
-                  <p className="mt-1 text-sm font-extrabold text-white">
-                    Giảm sốc theo khung giờ Flash Sale &amp; Voucher
-                  </p>
-                </div>
+          <Link
+            href="/products?sort=discount"
+            className="group relative overflow-hidden rounded-2xl border border-[#E2E8F0] bg-slate-900"
+          >
+            <div className="relative h-44 lg:h-full lg:min-h-[188px]">
+              <ProductImage
+                src="/images/banners/banner-flash-sale.jpg"
+                alt="Card đồ họa và linh kiện giảm giá sâu"
+                className="h-full w-full object-cover opacity-55 transition-transform duration-500 group-hover:scale-105"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-rose-950/95 via-slate-900/40 to-transparent" />
+              <div className="absolute inset-0 flex flex-col justify-end p-4">
+                <span className="font-mono text-[10px] font-bold uppercase text-amber-300">
+                  Ưu đãi RTX &amp; SSD NVMe
+                </span>
+                <p className="mt-1 text-sm font-extrabold text-white">
+                  Giảm sốc theo khung giờ Flash Sale &amp; Voucher
+                </p>
               </div>
-            </Link>
-          </div>
+            </div>
+          </Link>
+        </div>
       </section>
 
       {/* Value Props Strip */}
