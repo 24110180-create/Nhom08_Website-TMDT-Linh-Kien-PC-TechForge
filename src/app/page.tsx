@@ -3,18 +3,15 @@ import Link from "next/link";
 import { connection } from "next/server";
 import {
   ArrowRight,
-  ChevronRight,
   CreditCard,
   FileCheck2,
-  LayoutGrid,
   MapPin,
-  ShieldCheck,
   Sparkles,
   Wrench,
 } from "lucide-react";
 import type { CategoryCode } from "@/generated/prisma/client";
 import { CategoryProductRow } from "@/components/home/category-product-row";
-import { CATEGORY_VISUALS, CategoryIcon } from "@/components/home/category-visuals";
+import { HeroCategoryMenu } from "@/components/home/hero-category-menu";
 import { FlashSaleSection } from "@/components/home/flash-sale-section";
 import { ProductImage } from "@/components/shared/product-image";
 import {
@@ -25,62 +22,6 @@ import {
   type PublicProductDTO,
 } from "@/lib/catalog";
 import { CATEGORY_META } from "@/lib/specs-display";
-
-const CORE_SIDEBAR_ORDER: CategoryCode[] = [
-  "CPU",
-  "MAINBOARD",
-  "RAM",
-  "VGA",
-  "SSD",
-  "PSU",
-  "CASE",
-  "COOLER",
-];
-
-const PERIPHERAL_SIDEBAR_ORDER: CategoryCode[] = ["MONITOR", "KEYBOARD", "MOUSE"];
-
-const QUICK_PRESETS = [
-  { label: "Văn phòng ~13tr", tone: "hover:border-sky-400/60 hover:text-sky-200" },
-  { label: "Gaming 1080p", tone: "hover:border-emerald-400/60 hover:text-emerald-200" },
-  { label: "Đồ họa 2K", tone: "hover:border-amber-400/60 hover:text-amber-200" },
-  { label: "Hi-End 4K", tone: "hover:border-rose-400/60 hover:text-rose-200" },
-];
-
-function SidebarCategoryItem({ code }: { code: CategoryCode }) {
-  const visual = CATEGORY_VISUALS[code];
-  return (
-    <li>
-      <a
-        href={`#cat-${code.toLowerCase()}`}
-        className={`group flex items-center justify-between rounded-xl border-l-[3px] border-l-transparent px-2 py-1.5 transition-all duration-150 ${visual.hoverBg}`}
-      >
-        <span className="flex min-w-0 items-center gap-2.5">
-          <span
-            className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-lg ring-1 transition-transform duration-150 group-hover:scale-105 ${visual.iconBg} ${visual.iconText} ${visual.ring}`}
-          >
-            <CategoryIcon code={code} className="h-3.5 w-3.5" />
-          </span>
-          <span className="min-w-0">
-            <span className="block truncate text-[12px] font-bold leading-tight text-[#0F172A] transition-colors group-hover:text-[#0F172A]">
-              {CATEGORY_META[code].label}
-            </span>
-            <span className="mt-0.5 block truncate text-[10px] leading-tight text-[#64748B]">
-              {visual.subtitle}
-            </span>
-          </span>
-        </span>
-        <span className="ml-1.5 flex shrink-0 items-center gap-1">
-          <span
-            className={`rounded-md px-1.5 py-0.5 font-mono text-[9.5px] font-bold ${visual.countBadge}`}
-          >
-            {visual.defaultCount}
-          </span>
-          <ChevronRight className="h-3.5 w-3.5 text-slate-300 transition-transform duration-150 group-hover:translate-x-0.5 group-hover:text-[#E11D48]" />
-        </span>
-      </a>
-    </li>
-  );
-}
 
 async function HomeDynamicSections() {
   await connection();
@@ -208,118 +149,29 @@ async function HomeDynamicSections() {
 
 export default function HomePage() {
   return (
-    <div className="mx-auto max-w-7xl space-y-8 px-4 py-6 sm:px-6">
-      {/* Hero Bento Grid (GearVN / Hoàng Hà PC style) */}
-      <section aria-label="Banner nổi bật và danh mục nhanh" className="grid gap-4 lg:grid-cols-12">
-        {/* Left Category Rail (Desktop) — Pro GearVN / Hoàng Hà PC style */}
-        <aside className="hidden overflow-hidden rounded-2xl border border-[#E2E8F0] bg-white shadow-sm lg:col-span-3 lg:flex lg:flex-col">
-          {/* Gradient Header */}
-          <div className="flex items-center justify-between bg-gradient-to-r from-[#0F172A] via-slate-900 to-[#E11D48] px-3.5 py-2.5 text-white">
-            <span className="inline-flex items-center gap-2 text-[11px] font-extrabold uppercase tracking-wider">
-              <LayoutGrid className="h-3.5 w-3.5 text-rose-300" />
-              Danh mục linh kiện
-            </span>
-            <span className="rounded-full bg-white/15 px-2 py-0.5 font-mono text-[10px] font-bold backdrop-blur-xs">
-              11 nhóm · 75 SP
-            </span>
-          </div>
-
-          {/* Grouped Category Items */}
-          <div className="flex-1 p-1.5">
-            <div className="flex items-center justify-between px-2 pt-1 pb-1">
-              <span className="text-[9.5px] font-extrabold uppercase tracking-wider text-slate-400">
-                8 Linh kiện cốt lõi
-              </span>
-              <span className="font-mono text-[9.5px] font-semibold text-emerald-600">
-                Check tương thích
-              </span>
-            </div>
-            <ul className="space-y-0.5">
-              {CORE_SIDEBAR_ORDER.map((code) => (
-                <SidebarCategoryItem key={code} code={code} />
-              ))}
-            </ul>
-
-            <div className="my-1.5 flex items-center gap-2 px-2">
-              <span className="h-px flex-1 bg-slate-100" />
-              <span className="text-[9.5px] font-extrabold uppercase tracking-wider text-slate-400">
-                3 Thiết bị ngoại vi
-              </span>
-              <span className="h-px flex-1 bg-slate-100" />
-            </div>
-            <ul className="space-y-0.5">
-              {PERIPHERAL_SIDEBAR_ORDER.map((code) => (
-                <SidebarCategoryItem key={code} code={code} />
-              ))}
-            </ul>
-          </div>
-
-          {/* Highlighted Build PC & Verify PDF CTA Block (fills bottom cleanly) */}
-          <div className="relative overflow-hidden border-t border-slate-800 bg-gradient-to-br from-[#0F172A] via-slate-900 to-rose-950 p-3 text-white">
-            <div className="pointer-events-none absolute -top-8 -right-8 h-24 w-24 rounded-full bg-[#E11D48]/30 blur-2xl" />
-            <div className="relative">
-              <div className="flex items-center justify-between gap-2">
-                <span className="inline-flex items-center gap-1 rounded-full border border-rose-500/40 bg-[#E11D48]/20 px-2 py-0.5 font-mono text-[9.5px] font-bold uppercase text-rose-200">
-                  <Sparkles className="h-2.5 w-2.5" />
-                  Build PC tự động
-                </span>
-                <span className="font-mono text-[9.5px] font-semibold text-emerald-300">
-                  4 luật real-time
-                </span>
-              </div>
-
-              <div className="mt-2 grid grid-cols-2 gap-1.5">
-                {QUICK_PRESETS.map((preset) => (
-                  <Link
-                    key={preset.label}
-                    href="/build-pc"
-                    className={`rounded-lg border border-white/10 bg-white/5 px-2 py-1 text-center text-[10px] font-semibold text-slate-200 transition-all hover:bg-white/10 ${preset.tone}`}
-                  >
-                    {preset.label}
-                  </Link>
-                ))}
-              </div>
-
-              <Link
-                href="/build-pc"
-                className="mt-2.5 flex w-full items-center justify-center gap-1.5 rounded-lg bg-[#E11D48] px-3 py-2 text-xs font-extrabold text-white shadow-md shadow-rose-600/30 transition-all hover:bg-[#BE123C] active:scale-[0.98]"
-              >
-                <Wrench className="h-3.5 w-3.5" />
-                Lắp cấu hình ngay
-                <ArrowRight className="h-3.5 w-3.5" />
-              </Link>
-
-              <Link
-                href="/verify-document"
-                className="mt-2 flex items-center justify-center gap-1.5 rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-1.5 text-[10.5px] font-bold text-emerald-300 transition-colors hover:bg-emerald-500/20"
-              >
-                <ShieldCheck className="h-3.5 w-3.5" />
-                Xác thực Báo giá PDF (QR)
-              </Link>
-            </div>
-          </div>
-        </aside>
-
+    <div className="mx-auto w-full max-w-[1600px] space-y-6 px-3 py-4 sm:px-5 sm:py-5 lg:px-6">
+      {/* Hero Bento Grid with HACOM-style Minimalist Hover Flyout Sidebar */}
+      <HeroCategoryMenu>
         {/* Main Hero Banner */}
-        <div className="relative overflow-hidden rounded-2xl border border-[#E2E8F0] bg-slate-900 lg:col-span-6">
-          <div className="relative h-full min-h-[320px] sm:min-h-[390px]">
+        <div className="relative overflow-hidden rounded-xl border border-[#E2E8F0] bg-slate-900">
+          <div className="relative h-full min-h-[340px] sm:min-h-[420px] lg:min-h-[480px]">
             <ProductImage
               src="/images/banners/banner-hero.jpg"
               alt="Dàn PC Gaming RGB cấu hình cao TechForge PC"
               priority
               className="h-full w-full object-cover opacity-60"
             />
-            <div className="absolute inset-0 bg-gradient-to-t from-slate-950/95 via-slate-900/55 to-slate-900/20" />
-            <div className="absolute inset-0 flex flex-col justify-end p-6 sm:p-8">
-              <span className="inline-flex w-fit items-center gap-1.5 rounded-full bg-[#E11D48] px-3 py-1 font-mono text-[10px] font-bold uppercase tracking-wider text-white">
+            <div className="absolute inset-0 bg-gradient-to-t from-slate-950/95 via-slate-900/50 to-slate-900/15" />
+            <div className="absolute inset-0 flex flex-col justify-end p-6 sm:p-8 lg:p-10">
+              <span className="inline-flex w-fit items-center gap-1.5 rounded-full bg-[#E11D48] px-3 py-1 text-[10.5px] font-semibold uppercase tracking-wider text-white">
                 <Wrench className="h-3 w-3" />
                 Kiểm tra tương thích thời gian thực
               </span>
-              <h1 className="mt-3 text-2xl font-extrabold leading-tight tracking-tight text-white sm:text-4xl">
+              <h1 className="mt-3 text-2xl font-extrabold leading-tight tracking-tight text-white sm:text-4xl lg:text-[42px]">
                 Linh kiện PC chính hãng &amp;{" "}
                 <span className="text-rose-400">Build PC Tự động</span>
               </h1>
-              <p className="mt-2 max-w-lg text-xs leading-relaxed text-slate-200 sm:text-sm">
+              <p className="mt-2.5 max-w-2xl text-xs leading-relaxed text-slate-200 sm:text-sm lg:text-[15px]">
                 Tự lắp ráp 8 linh kiện cốt lõi chuẩn Socket, RAM, Form Factor &amp; công suất nguồn PSU,
                 xuất báo giá PDF có QR chữ ký số ngay lập tức.
               </p>
@@ -344,23 +196,23 @@ export default function HomePage() {
         </div>
 
         {/* Right Promo Bento Stack */}
-        <div className="grid gap-4 sm:grid-cols-2 lg:col-span-3 lg:grid-cols-1">
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-1">
           <Link
             href="/build-pc"
-            className="group relative overflow-hidden rounded-2xl border border-[#E2E8F0] bg-slate-900"
+            className="group relative overflow-hidden rounded-xl border border-[#E2E8F0] bg-slate-900"
           >
-            <div className="relative h-44 lg:h-full lg:min-h-[188px]">
+            <div className="relative h-44 lg:h-full lg:min-h-[234px]">
               <ProductImage
                 src="/images/banners/banner-build-pc.jpg"
                 alt="1-Click Preset Build PC Gaming và Workstation"
                 className="h-full w-full object-cover opacity-55 transition-transform duration-500 group-hover:scale-105"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-900/40 to-transparent" />
-              <div className="absolute inset-0 flex flex-col justify-end p-4">
-                <span className="font-mono text-[10px] font-bold uppercase text-emerald-400">
+              <div className="absolute inset-0 flex flex-col justify-end p-4 sm:p-5">
+                <span className="text-[10.5px] font-bold uppercase tracking-wide text-emerald-400">
                   1-Click Preset Builds
                 </span>
-                <p className="mt-1 text-sm font-extrabold text-white">
+                <p className="mt-1 text-sm font-bold text-white sm:text-[15px]">
                   Văn phòng · Gaming 1080p · Đồ họa 2K · Hi-End 4K
                 </p>
               </div>
@@ -369,27 +221,27 @@ export default function HomePage() {
 
           <Link
             href="/products?sort=discount"
-            className="group relative overflow-hidden rounded-2xl border border-[#E2E8F0] bg-slate-900"
+            className="group relative overflow-hidden rounded-xl border border-[#E2E8F0] bg-slate-900"
           >
-            <div className="relative h-44 lg:h-full lg:min-h-[188px]">
+            <div className="relative h-44 lg:h-full lg:min-h-[234px]">
               <ProductImage
                 src="/images/banners/banner-flash-sale.jpg"
                 alt="Card đồ họa và linh kiện giảm giá sâu"
                 className="h-full w-full object-cover opacity-55 transition-transform duration-500 group-hover:scale-105"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-rose-950/95 via-slate-900/40 to-transparent" />
-              <div className="absolute inset-0 flex flex-col justify-end p-4">
-                <span className="font-mono text-[10px] font-bold uppercase text-amber-300">
+              <div className="absolute inset-0 flex flex-col justify-end p-4 sm:p-5">
+                <span className="text-[10.5px] font-bold uppercase tracking-wide text-amber-300">
                   Ưu đãi RTX &amp; SSD NVMe
                 </span>
-                <p className="mt-1 text-sm font-extrabold text-white">
+                <p className="mt-1 text-sm font-bold text-white sm:text-[15px]">
                   Giảm sốc theo khung giờ Flash Sale &amp; Voucher
                 </p>
               </div>
             </div>
           </Link>
         </div>
-      </section>
+      </HeroCategoryMenu>
 
       {/* Value Props Strip */}
       <section aria-label="Cam kết dịch vụ" className="grid grid-cols-2 gap-3 lg:grid-cols-4">

@@ -52,39 +52,22 @@ export function CategoryProductRow({
     <section
       id={id}
       aria-labelledby={`${id}-heading`}
-      className={`scroll-mt-24 overflow-hidden rounded-2xl border border-[#E2E8F0] border-t-[3px] ${visual.topAccent} bg-white p-3.5 shadow-xs sm:p-5`}
+      className="scroll-mt-24 rounded-2xl border border-[#E2E8F0] bg-white p-3.5 shadow-2xs sm:p-5"
     >
-      {/* Header Row — GearVN / Hoàng Hà PC style */}
+      {/* Clean Minimalist Header Row — GearVN / Hoàng Hà PC style */}
       <div className="flex flex-col gap-2.5 border-b border-slate-100 pb-3 sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
-          <span
-            className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ring-1 ${visual.iconBg} ${visual.iconText} ${visual.ring}`}
+        <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
+          <CategoryIcon code={categoryCode} className="h-5 w-5 shrink-0 stroke-[1.7] text-slate-700" />
+          <h2
+            id={`${id}-heading`}
+            className="text-base font-bold tracking-tight text-[#0F172A] sm:text-lg"
           >
-            <CategoryIcon code={categoryCode} className="h-4 w-4" />
+            {title}
+          </h2>
+          <span className="inline-flex items-center gap-1 border-l border-slate-200 pl-2.5 text-[11.5px] font-medium text-[#475569]">
+            <Truck className="h-3.5 w-3.5 text-[#E11D48]" />
+            {products.length} SP · {visual.subtitle}
           </span>
-          <div>
-            <div className="flex flex-wrap items-center gap-2">
-              <h2
-                id={`${id}-heading`}
-                className="text-base font-extrabold tracking-tight text-[#0F172A] sm:text-lg"
-              >
-                {title}
-              </h2>
-              <span
-                className={`rounded-full px-2 py-0.5 font-mono text-[10px] font-bold ${visual.countBadge}`}
-              >
-                {products.length} SP
-              </span>
-            </div>
-            <p className="inline-flex items-center gap-1.5 text-[11px] font-medium text-[#475569]">
-              <span>{visual.subtitle}</span>
-              <span className="text-slate-300">•</span>
-              <span className="inline-flex items-center gap-1">
-                <Truck className="h-3 w-3 text-[#E11D48]" />
-                Giao toàn quốc
-              </span>
-            </p>
-          </div>
         </div>
 
         {/* Brand Pills + View All */}
@@ -145,7 +128,7 @@ export function CategoryProductRow({
           {visibleProducts.map((product) => (
             <div
               key={product.id}
-              className="w-[46%] shrink-0 snap-start sm:w-[31%] lg:w-[23.5%] xl:w-[19.1%]"
+              className="w-[46%] shrink-0 snap-start sm:w-[31%] lg:w-[23.5%] xl:w-[19.1%] 2xl:w-[15.9%]"
             >
               <ProductCard product={product} />
             </div>
