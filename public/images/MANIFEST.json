@@ -1,480 +1,490 @@
 {
-  "updatedAt": "2026-12-29T02:45:07.683Z",
-  "productCount": 75,
-  "uniqueProductImages": 75,
-  "duplicateCount": 0,
-  "banners": [
-    {
-      "file": "/images/banners/banner-build-pc.jpg",
-      "bytes": 995994,
-      "md5": "453dc827d2f66d4bf056dce3879cbab8"
-    },
-    {
-      "file": "/images/banners/banner-campaign-gaming.jpg",
-      "bytes": 311510,
-      "md5": "590ab73e2682e6c2bf573c773b3c3f8e"
-    },
-    {
-      "file": "/images/banners/banner-flash-sale.jpg",
-      "bytes": 307761,
-      "md5": "af8dd66f886329cbd3d64456da2260d1"
-    },
-    {
-      "file": "/images/banners/banner-hero.jpg",
-      "bytes": 2669832,
-      "md5": "d66b19176bf04b0418a3415aa3029066"
-    }
-  ],
-  "products": [
-    {
-      "sku": "CPU-I5-14400F",
-      "imageUrl": "/images/products/cpu.jpg",
-      "bytes": 612396,
-      "md5": "0fdc29462ed081b762a55068c0791216"
-    },
-    {
-      "sku": "CPU-I5-14600K",
-      "imageUrl": "/images/products/cpu-intel.jpg",
-      "bytes": 541372,
-      "md5": "3dc9ef2687dbc652c4c7eb4246a97a28"
-    },
-    {
-      "sku": "CPU-I7-14700K",
-      "imageUrl": "/images/products/cpu-i7-13700k.jpg",
-      "bytes": 247204,
-      "md5": "6b557e2a44772f9ef55f346bff93be18"
-    },
-    {
-      "sku": "CPU-I9-14900K",
-      "imageUrl": "/images/products/cpu-i9-14900kf.jpg",
-      "bytes": 224840,
-      "md5": "59a80ff533176ba381472eff0a31d1a3"
-    },
-    {
-      "sku": "CPU-U5-245K",
-      "imageUrl": "/images/products/cpu-ultra.jpg",
-      "bytes": 589433,
-      "md5": "c0362614ed46b6436e62a96103ce1739"
-    },
-    {
-      "sku": "CPU-U7-265K",
-      "imageUrl": "/images/products/cpu-i7-12700k.jpg",
-      "bytes": 209905,
-      "md5": "3ad4a1013b4f84cad85b94308729e983"
-    },
-    {
-      "sku": "CPU-R5-7500F",
-      "imageUrl": "/images/products/cpu-amd.jpg",
-      "bytes": 205630,
-      "md5": "3bc733adf2b4692c8b518d2cab1bec52"
-    },
-    {
-      "sku": "CPU-R7-7800X3D",
-      "imageUrl": "/images/products/cpu-ryzen-x3d.jpg",
-      "bytes": 417837,
-      "md5": "63be1858b33fd49a06a6d498a1f6276a"
-    },
-    {
-      "sku": "MB-ASUS-B760M-D4",
-      "imageUrl": "/images/products/main-asus.jpg",
-      "bytes": 316185,
-      "md5": "a3fa2e7e0fdf033f96852dab78b47edb"
-    },
-    {
-      "sku": "MB-MSI-B760M-P-D4",
-      "imageUrl": "/images/products/main-msi.jpg",
-      "bytes": 622768,
-      "md5": "fe12af43d6918547776e0bfe125ec60f"
-    },
-    {
-      "sku": "MB-GIGA-B760M-D5",
-      "imageUrl": "/images/products/main-gigabyte.jpg",
-      "bytes": 458999,
-      "md5": "75fb3b387f5fd2b2f2463ec1f5c2503c"
-    },
-    {
-      "sku": "MB-ASUS-Z790-ATX",
-      "imageUrl": "/images/products/mainboard.jpg",
-      "bytes": 544433,
-      "md5": "fed34916320e15c382bdca3fa94bddd8"
-    },
-    {
-      "sku": "MB-MSI-Z890-TOM",
-      "imageUrl": "/images/products/mb-msi-z87.jpg",
-      "bytes": 323262,
-      "md5": "0182ad6c3cf540ab1c613139964d615a"
-    },
-    {
-      "sku": "MB-GIGA-Z890-AUR",
-      "imageUrl": "/images/products/mb-gigabyte-2019.jpg",
-      "bytes": 129927,
-      "md5": "a0e4035a04508df5dfa1066d6d424611"
-    },
-    {
-      "sku": "MB-MSI-B650M-P",
-      "imageUrl": "/images/products/main-b650.jpg",
-      "bytes": 271153,
-      "md5": "30f9082e2175f2d7ea65301d3d7ccf44"
-    },
-    {
-      "sku": "MB-ASUS-X870-STX",
-      "imageUrl": "/images/products/mb-am5-comp.jpg",
-      "bytes": 653517,
-      "md5": "da5d18d727c319a0c07bbb3ce70fb5db"
-    },
-    {
-      "sku": "RAM-COR-16-D4",
-      "imageUrl": "/images/products/ram-ddr4.jpg",
-      "bytes": 508814,
-      "md5": "24b9947a99eebbcbbf7468f880cdeaa1"
-    },
-    {
-      "sku": "RAM-KIN-32-D4",
-      "imageUrl": "/images/products/ram-kingston-dimm.jpg",
-      "bytes": 131445,
-      "md5": "78814cb67cd3d61e3ca2f8e19c0b009c"
-    },
-    {
-      "sku": "RAM-XPG-16-D4",
-      "imageUrl": "/images/products/ram.jpg",
-      "bytes": 548422,
-      "md5": "c84c3f0465a342e2cb4a9ab59a4024b7"
-    },
-    {
-      "sku": "RAM-COR-32-D5",
-      "imageUrl": "/images/products/ram-ddr5.jpg",
-      "bytes": 219157,
-      "md5": "24aace3c86264fcab4c4f0bc894bf36e"
-    },
-    {
-      "sku": "RAM-KIN-16-D5",
-      "imageUrl": "/images/products/ram-hynix-ddr5.jpg",
-      "bytes": 144498,
-      "md5": "133d86e814cd96d31b6778fb84e36fc5"
-    },
-    {
-      "sku": "RAM-GSK-32-D5",
-      "imageUrl": "/images/products/ram-gskill.jpg",
-      "bytes": 151578,
-      "md5": "cadaedecf36154b5ee7fe4b9b9babda4"
-    },
-    {
-      "sku": "RAM-XPG-64-D5",
-      "imageUrl": "/images/products/ram-rgb.jpg",
-      "bytes": 100971,
-      "md5": "efc52a33444521801d5c6144cdc02307"
-    },
-    {
-      "sku": "VGA-RTX4060-8G",
-      "imageUrl": "/images/products/vga-rtx5060ti.jpg",
-      "bytes": 108641,
-      "md5": "9573fc29a72bad8029ecb2cb621efee2"
-    },
-    {
-      "sku": "VGA-RTX4070S-12G",
-      "imageUrl": "/images/products/vga-rtx.jpg",
-      "bytes": 230103,
-      "md5": "3608a2ae9a1b4f1823a65545a60d47c3"
-    },
-    {
-      "sku": "VGA-RTX5060-8G",
-      "imageUrl": "/images/products/vga-rtx3070.jpg",
-      "bytes": 129564,
-      "md5": "bb2ee98a4c1e52dfeb733691d0de8f53"
-    },
-    {
-      "sku": "VGA-RTX5070-12G",
-      "imageUrl": "/images/products/vga-rtx5070ti.jpg",
-      "bytes": 87475,
-      "md5": "923483e30155ea561f047c461ab9c9a9"
-    },
-    {
-      "sku": "VGA-RTX5080-16G",
-      "imageUrl": "/images/products/vga-rtx-pro.jpg",
-      "bytes": 175658,
-      "md5": "65120e2d3ee09d892c35d091eb782d3d"
-    },
-    {
-      "sku": "VGA-RX7600-8G",
-      "imageUrl": "/images/products/vga-rx6800xt.jpg",
-      "bytes": 127990,
-      "md5": "9821977cdd75581e067a5c1b1d559d2a"
-    },
-    {
-      "sku": "VGA-RX7700XT-12G",
-      "imageUrl": "/images/products/vga-amd.jpg",
-      "bytes": 100324,
-      "md5": "c66e36ab73d19973d8fbd918547f65ca"
-    },
-    {
-      "sku": "VGA-RX7800XT-16G",
-      "imageUrl": "/images/products/vga-rx7900xt.jpg",
-      "bytes": 155567,
-      "md5": "0f683dea7a47b7b330e1e4a9537ffa0b"
-    },
-    {
-      "sku": "SSD-KIN-NV2-500",
-      "imageUrl": "/images/products/ssd-kingston-nv2.jpg",
-      "bytes": 76693,
-      "md5": "51febe93301bf15a70a0ed77759d320c"
-    },
-    {
-      "sku": "SSD-SAM-980P-1T",
-      "imageUrl": "/images/products/ssd-nvme.jpg",
-      "bytes": 112782,
-      "md5": "d8f38b8d3baeefd7f609228240639c43"
-    },
-    {
-      "sku": "SSD-KIN-KC3K-1T",
-      "imageUrl": "/images/products/ssd.jpg",
-      "bytes": 605937,
-      "md5": "bd665dab9661631428f640142c2f1f5c"
-    },
-    {
-      "sku": "SSD-WD-850X-1T",
-      "imageUrl": "/images/products/ssd-wd.jpg",
-      "bytes": 100390,
-      "md5": "bcab93cbce48d9846ec0ec9dcb0ce739"
-    },
-    {
-      "sku": "SSD-SAM-990P-2T",
-      "imageUrl": "/images/products/ssd-samsung.jpg",
-      "bytes": 164171,
-      "md5": "3a111bf7731eeeb797ce6528d4832308"
-    },
-    {
-      "sku": "SSD-WD-850X-2T",
-      "imageUrl": "/images/products/ssd-pny-xlr8.jpg",
-      "bytes": 83896,
-      "md5": "891aa8580d5d08ce4bc242808d21e4f2"
-    },
-    {
-      "sku": "PSU-MSI-550B",
-      "imageUrl": "/images/products/psu-black-2.jpg",
-      "bytes": 121371,
-      "md5": "5970425707bb73aa6127d2e82c8d941d"
-    },
-    {
-      "sku": "PSU-CM-650B",
-      "imageUrl": "/images/products/psu-bequiet.jpg",
-      "bytes": 126726,
-      "md5": "12e773d6fe241a4da13bf06610e370da"
-    },
-    {
-      "sku": "PSU-COR-RM750E",
-      "imageUrl": "/images/products/psu-corsair-hx.jpg",
-      "bytes": 245746,
-      "md5": "ab3f3af33021840213705d542b93d150"
-    },
-    {
-      "sku": "PSU-DP-750G",
-      "imageUrl": "/images/products/psu-full-modular.jpg",
-      "bytes": 116346,
-      "md5": "6677870a917cc855b806cdd2d1ebcd20"
-    },
-    {
-      "sku": "PSU-COR-RM850E",
-      "imageUrl": "/images/products/psu-corsair-cx.jpg",
-      "bytes": 207415,
-      "md5": "251e1a3881fa0d3190e495842948d9aa"
-    },
-    {
-      "sku": "PSU-MSI-A1000G",
-      "imageUrl": "/images/products/psu.jpg",
-      "bytes": 516175,
-      "md5": "f147cacba556a8c65cb33ea684568cf7"
-    },
-    {
-      "sku": "CASE-XIG-CUBI",
-      "imageUrl": "/images/products/case-fishtank.jpg",
-      "bytes": 395374,
-      "md5": "56caee58d2fa049bdda2d30be12e01be"
-    },
-    {
-      "sku": "CASE-MON-AIR100",
-      "imageUrl": "/images/products/case-mesh.jpg",
-      "bytes": 181852,
-      "md5": "b529626ca1e670a2be02097a3d518c0c"
-    },
-    {
-      "sku": "CASE-NZXT-H6",
-      "imageUrl": "/images/products/case-pc.jpg",
-      "bytes": 112583,
-      "md5": "bcc4dd54141e6d5d480850c6617aaa11"
-    },
-    {
-      "sku": "CASE-MON-KING95",
-      "imageUrl": "/images/products/case-msi-pano.jpg",
-      "bytes": 314702,
-      "md5": "a641366ab85d7ecc7364c3ddcae0ae2f"
-    },
-    {
-      "sku": "CASE-LIAN-O11D",
-      "imageUrl": "/images/products/case-interior-2026.jpg",
-      "bytes": 211519,
-      "md5": "ad044b62a990d8f6c14e2b6a25b8714b"
-    },
-    {
-      "sku": "CASE-NZXT-H9",
-      "imageUrl": "/images/products/case.jpg",
-      "bytes": 469666,
-      "md5": "82fe122a25dd9282afd077fd01e731b5"
-    },
-    {
-      "sku": "COL-TR-PA120",
-      "imageUrl": "/images/products/cooler-noctua-c14s.jpg",
-      "bytes": 151321,
-      "md5": "e524c9d59ccb87a8f8c65cd4baf66fb0"
-    },
-    {
-      "sku": "COL-DP-AK400",
-      "imageUrl": "/images/products/cooler-air.jpg",
-      "bytes": 587311,
-      "md5": "59a3c53d226eaadefa1beaa6f6705ee6"
-    },
-    {
-      "sku": "COL-DP-AK620",
-      "imageUrl": "/images/products/cooler-noctua-top.jpg",
-      "bytes": 127894,
-      "md5": "2b7361ec7cb1b87be19f8a6cc6275aeb"
-    },
-    {
-      "sku": "COL-NZXT-K240",
-      "imageUrl": "/images/products/cooler-aio.jpg",
-      "bytes": 206227,
-      "md5": "5d1a4cef631d6665a11f9c63fb5d91e6"
-    },
-    {
-      "sku": "COL-DP-LS720",
-      "imageUrl": "/images/products/cooler-corsair-h100i.jpg",
-      "bytes": 211251,
-      "md5": "6a77ae06c09b4af23b496dc45ad506e2"
-    },
-    {
-      "sku": "COL-ASUS-RYU360",
-      "imageUrl": "/images/products/cooler.jpg",
-      "bytes": 597296,
-      "md5": "42f4672b186ad14661ef1743b44ea7f3"
-    },
-    {
-      "sku": "MON-ASUS-VG249",
-      "imageUrl": "/images/products/mon-asus-rog.jpg",
-      "bytes": 58016,
-      "md5": "9b495660b71185a38a7221a03dac0e17"
-    },
-    {
-      "sku": "MON-LG-24GN65R",
-      "imageUrl": "/images/products/mon-lg-ultrafine.jpg",
-      "bytes": 70853,
-      "md5": "f5cf1c8244a5d30907f3e0cc75d13387"
-    },
-    {
-      "sku": "MON-VS-VX2428",
-      "imageUrl": "/images/products/mon-benq.jpg",
-      "bytes": 84624,
-      "md5": "095472db296edad0f25c3b3657c00cbf"
-    },
-    {
-      "sku": "MON-LG-27GP850",
-      "imageUrl": "/images/products/mon-office-1.jpg",
-      "bytes": 99278,
-      "md5": "0490ae5bf33afebff0fc750117809934"
-    },
-    {
-      "sku": "MON-MSI-G274QPF",
-      "imageUrl": "/images/products/monitor-ultragear.jpg",
-      "bytes": 116757,
-      "md5": "efeaa6380bd50ed7c851a377da69a417"
-    },
-    {
-      "sku": "MON-ASUS-XG27AQ",
-      "imageUrl": "/images/products/monitor.jpg",
-      "bytes": 345279,
-      "md5": "99f0d052d8877411023d55d9558c1294"
-    },
-    {
-      "sku": "MON-LG-27GR83Q",
-      "imageUrl": "/images/products/mon-msi-optix.jpg",
-      "bytes": 148354,
-      "md5": "6ac2e348c249638d30e352957534080f"
-    },
-    {
-      "sku": "KB-KEY-K2P",
-      "imageUrl": "/images/products/kb-tgs-1.jpg",
-      "bytes": 114588,
-      "md5": "d83f5e88ae9d674b5192733a9d6c1d63"
-    },
-    {
-      "sku": "KB-KEY-V1M",
-      "imageUrl": "/images/products/kb-tgs-5.jpg",
-      "bytes": 119033,
-      "md5": "2666956f27a96753e6d658e0934accc3"
-    },
-    {
-      "sku": "KB-AKKO-5075B",
-      "imageUrl": "/images/products/kb-tgs-2.jpg",
-      "bytes": 86862,
-      "md5": "8917e1f1691b7b234a8e08d09109ebc0"
-    },
-    {
-      "sku": "KB-AKKO-3087",
-      "imageUrl": "/images/products/kb-tgs-3.jpg",
-      "bytes": 141349,
-      "md5": "28256dd9888cce2c8470acf63ad7cbfd"
-    },
-    {
-      "sku": "KB-LOG-GPX60",
-      "imageUrl": "/images/products/keyboard.jpg",
-      "bytes": 267228,
-      "md5": "f167c8adbbe0644ea70c85d7b4b69636"
-    },
-    {
-      "sku": "KB-RAZ-BWV4",
-      "imageUrl": "/images/products/kb-corsair-k60.jpg",
-      "bytes": 135658,
-      "md5": "ae0fc19757969877a2848d243bc2dc6b"
-    },
-    {
-      "sku": "KB-RAZ-HUNT",
-      "imageUrl": "/images/products/keyboard-custom.jpg",
-      "bytes": 312117,
-      "md5": "3296a58e15b73498f3e9da8154420e4f"
-    },
-    {
-      "sku": "MOU-LOG-GPX2",
-      "imageUrl": "/images/products/mouse-wireless.jpg",
-      "bytes": 39470,
-      "md5": "a39c13d38dc44f05e31e1ad7cfd206b3"
-    },
-    {
-      "sku": "MOU-LOG-G304",
-      "imageUrl": "/images/products/mouse-g502.jpg",
-      "bytes": 152706,
-      "md5": "4a70778f7d1571b3467af40b7c0a0b4f"
-    },
-    {
-      "sku": "MOU-RAZ-DAV3P",
-      "imageUrl": "/images/products/mouse.jpg",
-      "bytes": 109001,
-      "md5": "24225256388ee4eaf71e31b1ac5f4963"
-    },
-    {
-      "sku": "MOU-RAZ-VIP3P",
-      "imageUrl": "/images/products/mouse-razer-mamba.jpg",
-      "bytes": 231052,
-      "md5": "5e46a331d9fec78719778fc797131531"
-    },
-    {
-      "sku": "MOU-PUL-X2V2",
-      "imageUrl": "/images/products/mouse-razer-imp.jpg",
-      "bytes": 100010,
-      "md5": "9f1261c6c8caa05dc0e14e4fc71ad880"
-    },
-    {
-      "sku": "MOU-RAZ-OROV2",
-      "imageUrl": "/images/products/mouse-razer-abyssus.jpg",
-      "bytes": 283816,
-      "md5": "ace219b60cccac652f33450e954b66e2"
-    }
-  ]
+    "updatedAt":  "2026-12-29T04:42:28.3815690Z",
+    "productCount":  75,
+    "uniqueProductImages":  75,
+    "duplicateCount":  0,
+    "banners":  [
+                    {
+                        "file":  "/images/banners/banner-build-pc.jpg",
+                        "bytes":  468023,
+                        "md5":  "7ed19d58629a852f7cf9ca812f8580ff"
+                    },
+                    {
+                        "file":  "/images/banners/banner-campaign-gaming.jpg",
+                        "bytes":  72000,
+                        "md5":  "20de461826a24d388e00a4bb1a6c1230"
+                    },
+                    {
+                        "file":  "/images/banners/banner-flash-sale.jpg",
+                        "bytes":  174128,
+                        "md5":  "8ce004545026195b150cc89300c78ae9"
+                    },
+                    {
+                        "file":  "/images/banners/banner-hero.jpg",
+                        "bytes":  363979,
+                        "md5":  "3a7ccf2471900c0b38eae25243c8e537"
+                    },
+                    {
+                        "file":  "/images/banners/login-glass-bg.jpg",
+                        "bytes":  156919,
+                        "md5":  "32ab3a9ec5a378370884850e98642513"
+                    },
+                    {
+                        "file":  "/images/banners/register-glass-bg.jpg",
+                        "bytes":  320523,
+                        "md5":  "46d2485ccdcb5d1df26fef6da0747055"
+                    }
+                ],
+    "products":  [
+                     {
+                         "sku":  "CPU-I5-14400F",
+                         "imageUrl":  "/images/products/cpu.jpg",
+                         "bytes":  90566,
+                         "md5":  "9c284e16612e2b23900560a385774170"
+                     },
+                     {
+                         "sku":  "CPU-I5-14600K",
+                         "imageUrl":  "/images/products/cpu-intel.jpg",
+                         "bytes":  229765,
+                         "md5":  "266186288eadae121a11a05c5f3da131"
+                     },
+                     {
+                         "sku":  "CPU-I7-14700K",
+                         "imageUrl":  "/images/products/cpu-i7-13700k.jpg",
+                         "bytes":  247204,
+                         "md5":  "6b557e2a44772f9ef55f346bff93be18"
+                     },
+                     {
+                         "sku":  "CPU-I9-14900K",
+                         "imageUrl":  "/images/products/cpu-i9-14900kf.jpg",
+                         "bytes":  224840,
+                         "md5":  "59a80ff533176ba381472eff0a31d1a3"
+                     },
+                     {
+                         "sku":  "CPU-U5-245K",
+                         "imageUrl":  "/images/products/cpu-ultra.jpg",
+                         "bytes":  282041,
+                         "md5":  "52c586d555a3d5fe7f6303af2236406e"
+                     },
+                     {
+                         "sku":  "CPU-U7-265K",
+                         "imageUrl":  "/images/products/cpu-i7-12700k.jpg",
+                         "bytes":  209905,
+                         "md5":  "3ad4a1013b4f84cad85b94308729e983"
+                     },
+                     {
+                         "sku":  "CPU-R5-7500F",
+                         "imageUrl":  "/images/products/cpu-amd.jpg",
+                         "bytes":  205630,
+                         "md5":  "3bc733adf2b4692c8b518d2cab1bec52"
+                     },
+                     {
+                         "sku":  "CPU-R7-7800X3D",
+                         "imageUrl":  "/images/products/cpu-ryzen-x3d.jpg",
+                         "bytes":  188787,
+                         "md5":  "0c2ae88b90a00c69e17f221e4bcf815c"
+                     },
+                     {
+                         "sku":  "MB-ASUS-B760M-D4",
+                         "imageUrl":  "/images/products/main-asus.jpg",
+                         "bytes":  286192,
+                         "md5":  "784ac048681c20957283ef38436d0fdd"
+                     },
+                     {
+                         "sku":  "MB-MSI-B760M-P-D4",
+                         "imageUrl":  "/images/products/main-msi.jpg",
+                         "bytes":  278966,
+                         "md5":  "fdb9c7a8e4568244011004be40bd9d68"
+                     },
+                     {
+                         "sku":  "MB-GIGA-B760M-D5",
+                         "imageUrl":  "/images/products/main-gigabyte.jpg",
+                         "bytes":  227085,
+                         "md5":  "ae4bb46661bce2f8ac37ee93911230c9"
+                     },
+                     {
+                         "sku":  "MB-ASUS-Z790-ATX",
+                         "imageUrl":  "/images/products/mainboard.jpg",
+                         "bytes":  71405,
+                         "md5":  "4dd10f1b7020658081c640ebbe911203"
+                     },
+                     {
+                         "sku":  "MB-MSI-Z890-TOM",
+                         "imageUrl":  "/images/products/mb-msi-z87.jpg",
+                         "bytes":  293702,
+                         "md5":  "244264993bd72122fb315ec7ef18f936"
+                     },
+                     {
+                         "sku":  "MB-GIGA-Z890-AUR",
+                         "imageUrl":  "/images/products/mb-gigabyte-2019.jpg",
+                         "bytes":  129927,
+                         "md5":  "a0e4035a04508df5dfa1066d6d424611"
+                     },
+                     {
+                         "sku":  "MB-MSI-B650M-P",
+                         "imageUrl":  "/images/products/main-b650.jpg",
+                         "bytes":  271153,
+                         "md5":  "30f9082e2175f2d7ea65301d3d7ccf44"
+                     },
+                     {
+                         "sku":  "MB-ASUS-X870-STX",
+                         "imageUrl":  "/images/products/mb-am5-comp.jpg",
+                         "bytes":  80605,
+                         "md5":  "1877e28ff1565a6bf54b8b93ccd3cedd"
+                     },
+                     {
+                         "sku":  "RAM-COR-16-D4",
+                         "imageUrl":  "/images/products/ram-ddr4.jpg",
+                         "bytes":  29461,
+                         "md5":  "56192a1b2f772b6498dc06f74170f1aa"
+                     },
+                     {
+                         "sku":  "RAM-KIN-32-D4",
+                         "imageUrl":  "/images/products/ram-kingston-dimm.jpg",
+                         "bytes":  131445,
+                         "md5":  "78814cb67cd3d61e3ca2f8e19c0b009c"
+                     },
+                     {
+                         "sku":  "RAM-XPG-16-D4",
+                         "imageUrl":  "/images/products/ram.jpg",
+                         "bytes":  72878,
+                         "md5":  "cbd10dcf0e50a690215baddce9a04bd8"
+                     },
+                     {
+                         "sku":  "RAM-COR-32-D5",
+                         "imageUrl":  "/images/products/ram-ddr5.jpg",
+                         "bytes":  219157,
+                         "md5":  "24aace3c86264fcab4c4f0bc894bf36e"
+                     },
+                     {
+                         "sku":  "RAM-KIN-16-D5",
+                         "imageUrl":  "/images/products/ram-hynix-ddr5.jpg",
+                         "bytes":  144498,
+                         "md5":  "133d86e814cd96d31b6778fb84e36fc5"
+                     },
+                     {
+                         "sku":  "RAM-GSK-32-D5",
+                         "imageUrl":  "/images/products/ram-gskill.jpg",
+                         "bytes":  151578,
+                         "md5":  "cadaedecf36154b5ee7fe4b9b9babda4"
+                     },
+                     {
+                         "sku":  "RAM-XPG-64-D5",
+                         "imageUrl":  "/images/products/ram-rgb.jpg",
+                         "bytes":  100971,
+                         "md5":  "efc52a33444521801d5c6144cdc02307"
+                     },
+                     {
+                         "sku":  "VGA-RTX4060-8G",
+                         "imageUrl":  "/images/products/vga-rtx5060ti.jpg",
+                         "bytes":  108641,
+                         "md5":  "9573fc29a72bad8029ecb2cb621efee2"
+                     },
+                     {
+                         "sku":  "VGA-RTX4070S-12G",
+                         "imageUrl":  "/images/products/vga-rtx.jpg",
+                         "bytes":  230103,
+                         "md5":  "3608a2ae9a1b4f1823a65545a60d47c3"
+                     },
+                     {
+                         "sku":  "VGA-RTX5060-8G",
+                         "imageUrl":  "/images/products/vga-rtx3070.jpg",
+                         "bytes":  129564,
+                         "md5":  "bb2ee98a4c1e52dfeb733691d0de8f53"
+                     },
+                     {
+                         "sku":  "VGA-RTX5070-12G",
+                         "imageUrl":  "/images/products/vga-rtx5070ti.jpg",
+                         "bytes":  87475,
+                         "md5":  "923483e30155ea561f047c461ab9c9a9"
+                     },
+                     {
+                         "sku":  "VGA-RTX5080-16G",
+                         "imageUrl":  "/images/products/vga-rtx-pro.jpg",
+                         "bytes":  175658,
+                         "md5":  "65120e2d3ee09d892c35d091eb782d3d"
+                     },
+                     {
+                         "sku":  "VGA-RX7600-8G",
+                         "imageUrl":  "/images/products/vga-rx6800xt.jpg",
+                         "bytes":  127990,
+                         "md5":  "9821977cdd75581e067a5c1b1d559d2a"
+                     },
+                     {
+                         "sku":  "VGA-RX7700XT-12G",
+                         "imageUrl":  "/images/products/vga-amd.jpg",
+                         "bytes":  100324,
+                         "md5":  "c66e36ab73d19973d8fbd918547f65ca"
+                     },
+                     {
+                         "sku":  "VGA-RX7800XT-16G",
+                         "imageUrl":  "/images/products/vga-rx7900xt.jpg",
+                         "bytes":  155567,
+                         "md5":  "0f683dea7a47b7b330e1e4a9537ffa0b"
+                     },
+                     {
+                         "sku":  "SSD-KIN-NV2-500",
+                         "imageUrl":  "/images/products/ssd-kingston-nv2.jpg",
+                         "bytes":  76693,
+                         "md5":  "51febe93301bf15a70a0ed77759d320c"
+                     },
+                     {
+                         "sku":  "SSD-SAM-980P-1T",
+                         "imageUrl":  "/images/products/ssd-nvme.jpg",
+                         "bytes":  112782,
+                         "md5":  "d8f38b8d3baeefd7f609228240639c43"
+                     },
+                     {
+                         "sku":  "SSD-KIN-KC3K-1T",
+                         "imageUrl":  "/images/products/ssd.jpg",
+                         "bytes":  72127,
+                         "md5":  "a2d95b9c2f3a59b1a1ba8c78d2f01905"
+                     },
+                     {
+                         "sku":  "SSD-WD-850X-1T",
+                         "imageUrl":  "/images/products/ssd-wd.jpg",
+                         "bytes":  100390,
+                         "md5":  "bcab93cbce48d9846ec0ec9dcb0ce739"
+                     },
+                     {
+                         "sku":  "SSD-SAM-990P-2T",
+                         "imageUrl":  "/images/products/ssd-samsung.jpg",
+                         "bytes":  164171,
+                         "md5":  "3a111bf7731eeeb797ce6528d4832308"
+                     },
+                     {
+                         "sku":  "SSD-WD-850X-2T",
+                         "imageUrl":  "/images/products/ssd-pny-xlr8.jpg",
+                         "bytes":  83896,
+                         "md5":  "891aa8580d5d08ce4bc242808d21e4f2"
+                     },
+                     {
+                         "sku":  "PSU-MSI-550B",
+                         "imageUrl":  "/images/products/psu-black-2.jpg",
+                         "bytes":  121371,
+                         "md5":  "5970425707bb73aa6127d2e82c8d941d"
+                     },
+                     {
+                         "sku":  "PSU-CM-650B",
+                         "imageUrl":  "/images/products/psu-bequiet.jpg",
+                         "bytes":  126726,
+                         "md5":  "12e773d6fe241a4da13bf06610e370da"
+                     },
+                     {
+                         "sku":  "PSU-COR-RM750E",
+                         "imageUrl":  "/images/products/psu-corsair-hx.jpg",
+                         "bytes":  245746,
+                         "md5":  "ab3f3af33021840213705d542b93d150"
+                     },
+                     {
+                         "sku":  "PSU-DP-750G",
+                         "imageUrl":  "/images/products/psu-full-modular.jpg",
+                         "bytes":  116346,
+                         "md5":  "6677870a917cc855b806cdd2d1ebcd20"
+                     },
+                     {
+                         "sku":  "PSU-COR-RM850E",
+                         "imageUrl":  "/images/products/psu-corsair-cx.jpg",
+                         "bytes":  207415,
+                         "md5":  "251e1a3881fa0d3190e495842948d9aa"
+                     },
+                     {
+                         "sku":  "PSU-MSI-A1000G",
+                         "imageUrl":  "/images/products/psu.jpg",
+                         "bytes":  58022,
+                         "md5":  "e80c5a17d25c9bf188670c115d8db1ea"
+                     },
+                     {
+                         "sku":  "CASE-XIG-CUBI",
+                         "imageUrl":  "/images/products/case-fishtank.jpg",
+                         "bytes":  194579,
+                         "md5":  "317bf6a233fb66220cbd722a5774e27c"
+                     },
+                     {
+                         "sku":  "CASE-MON-AIR100",
+                         "imageUrl":  "/images/products/case-mesh.jpg",
+                         "bytes":  181852,
+                         "md5":  "b529626ca1e670a2be02097a3d518c0c"
+                     },
+                     {
+                         "sku":  "CASE-NZXT-H6",
+                         "imageUrl":  "/images/products/case-pc.jpg",
+                         "bytes":  112583,
+                         "md5":  "bcc4dd54141e6d5d480850c6617aaa11"
+                     },
+                     {
+                         "sku":  "CASE-MON-KING95",
+                         "imageUrl":  "/images/products/case-msi-pano.jpg",
+                         "bytes":  288185,
+                         "md5":  "dffb7fbd323993e2eaca311f9bc1fe70"
+                     },
+                     {
+                         "sku":  "CASE-LIAN-O11D",
+                         "imageUrl":  "/images/products/case-interior-2026.jpg",
+                         "bytes":  211519,
+                         "md5":  "ad044b62a990d8f6c14e2b6a25b8714b"
+                     },
+                     {
+                         "sku":  "CASE-NZXT-H9",
+                         "imageUrl":  "/images/products/case.jpg",
+                         "bytes":  52488,
+                         "md5":  "ef2bad7fdb94079580cf7c73c7cdca10"
+                     },
+                     {
+                         "sku":  "COL-TR-PA120",
+                         "imageUrl":  "/images/products/cooler-noctua-c14s.jpg",
+                         "bytes":  151321,
+                         "md5":  "e524c9d59ccb87a8f8c65cd4baf66fb0"
+                     },
+                     {
+                         "sku":  "COL-DP-AK400",
+                         "imageUrl":  "/images/products/cooler-air.jpg",
+                         "bytes":  152873,
+                         "md5":  "46baad2afb81c2a7fca65d8a1ab3065c"
+                     },
+                     {
+                         "sku":  "COL-DP-AK620",
+                         "imageUrl":  "/images/products/cooler-noctua-top.jpg",
+                         "bytes":  127894,
+                         "md5":  "2b7361ec7cb1b87be19f8a6cc6275aeb"
+                     },
+                     {
+                         "sku":  "COL-NZXT-K240",
+                         "imageUrl":  "/images/products/cooler-aio.jpg",
+                         "bytes":  206227,
+                         "md5":  "5d1a4cef631d6665a11f9c63fb5d91e6"
+                     },
+                     {
+                         "sku":  "COL-DP-LS720",
+                         "imageUrl":  "/images/products/cooler-corsair-h100i.jpg",
+                         "bytes":  211251,
+                         "md5":  "6a77ae06c09b4af23b496dc45ad506e2"
+                     },
+                     {
+                         "sku":  "COL-ASUS-RYU360",
+                         "imageUrl":  "/images/products/cooler.jpg",
+                         "bytes":  84586,
+                         "md5":  "9412a51fdb26831ced82d581c9afb6a1"
+                     },
+                     {
+                         "sku":  "MON-ASUS-VG249",
+                         "imageUrl":  "/images/products/mon-asus-rog.jpg",
+                         "bytes":  58016,
+                         "md5":  "9b495660b71185a38a7221a03dac0e17"
+                     },
+                     {
+                         "sku":  "MON-LG-24GN65R",
+                         "imageUrl":  "/images/products/mon-lg-ultrafine.jpg",
+                         "bytes":  70853,
+                         "md5":  "f5cf1c8244a5d30907f3e0cc75d13387"
+                     },
+                     {
+                         "sku":  "MON-VS-VX2428",
+                         "imageUrl":  "/images/products/mon-benq.jpg",
+                         "bytes":  84624,
+                         "md5":  "095472db296edad0f25c3b3657c00cbf"
+                     },
+                     {
+                         "sku":  "MON-LG-27GP850",
+                         "imageUrl":  "/images/products/mon-office-1.jpg",
+                         "bytes":  99278,
+                         "md5":  "0490ae5bf33afebff0fc750117809934"
+                     },
+                     {
+                         "sku":  "MON-MSI-G274QPF",
+                         "imageUrl":  "/images/products/monitor-ultragear.jpg",
+                         "bytes":  116757,
+                         "md5":  "efeaa6380bd50ed7c851a377da69a417"
+                     },
+                     {
+                         "sku":  "MON-ASUS-XG27AQ",
+                         "imageUrl":  "/images/products/monitor.jpg",
+                         "bytes":  160213,
+                         "md5":  "b19fc1d7acbe2a6b270de25966a1e802"
+                     },
+                     {
+                         "sku":  "MON-LG-27GR83Q",
+                         "imageUrl":  "/images/products/mon-msi-optix.jpg",
+                         "bytes":  148354,
+                         "md5":  "6ac2e348c249638d30e352957534080f"
+                     },
+                     {
+                         "sku":  "KB-KEY-K2P",
+                         "imageUrl":  "/images/products/kb-tgs-1.jpg",
+                         "bytes":  114588,
+                         "md5":  "d83f5e88ae9d674b5192733a9d6c1d63"
+                     },
+                     {
+                         "sku":  "KB-KEY-V1M",
+                         "imageUrl":  "/images/products/kb-tgs-5.jpg",
+                         "bytes":  119033,
+                         "md5":  "2666956f27a96753e6d658e0934accc3"
+                     },
+                     {
+                         "sku":  "KB-AKKO-5075B",
+                         "imageUrl":  "/images/products/kb-tgs-2.jpg",
+                         "bytes":  86862,
+                         "md5":  "8917e1f1691b7b234a8e08d09109ebc0"
+                     },
+                     {
+                         "sku":  "KB-AKKO-3087",
+                         "imageUrl":  "/images/products/kb-tgs-3.jpg",
+                         "bytes":  141349,
+                         "md5":  "28256dd9888cce2c8470acf63ad7cbfd"
+                     },
+                     {
+                         "sku":  "KB-LOG-GPX60",
+                         "imageUrl":  "/images/products/keyboard.jpg",
+                         "bytes":  267228,
+                         "md5":  "f167c8adbbe0644ea70c85d7b4b69636"
+                     },
+                     {
+                         "sku":  "KB-RAZ-BWV4",
+                         "imageUrl":  "/images/products/kb-corsair-k60.jpg",
+                         "bytes":  135658,
+                         "md5":  "ae0fc19757969877a2848d243bc2dc6b"
+                     },
+                     {
+                         "sku":  "KB-RAZ-HUNT",
+                         "imageUrl":  "/images/products/keyboard-custom.jpg",
+                         "bytes":  139200,
+                         "md5":  "a7e0126dd4edaea0d5d58967eef10c93"
+                     },
+                     {
+                         "sku":  "MOU-LOG-GPX2",
+                         "imageUrl":  "/images/products/mouse-wireless.jpg",
+                         "bytes":  39470,
+                         "md5":  "a39c13d38dc44f05e31e1ad7cfd206b3"
+                     },
+                     {
+                         "sku":  "MOU-LOG-G304",
+                         "imageUrl":  "/images/products/mouse-g502.jpg",
+                         "bytes":  152706,
+                         "md5":  "4a70778f7d1571b3467af40b7c0a0b4f"
+                     },
+                     {
+                         "sku":  "MOU-RAZ-DAV3P",
+                         "imageUrl":  "/images/products/mouse.jpg",
+                         "bytes":  109001,
+                         "md5":  "24225256388ee4eaf71e31b1ac5f4963"
+                     },
+                     {
+                         "sku":  "MOU-RAZ-VIP3P",
+                         "imageUrl":  "/images/products/mouse-razer-mamba.jpg",
+                         "bytes":  231052,
+                         "md5":  "5e46a331d9fec78719778fc797131531"
+                     },
+                     {
+                         "sku":  "MOU-PUL-X2V2",
+                         "imageUrl":  "/images/products/mouse-razer-imp.jpg",
+                         "bytes":  100010,
+                         "md5":  "9f1261c6c8caa05dc0e14e4fc71ad880"
+                     },
+                     {
+                         "sku":  "MOU-RAZ-OROV2",
+                         "imageUrl":  "/images/products/mouse-razer-abyssus.jpg",
+                         "bytes":  283816,
+                         "md5":  "ace219b60cccac652f33450e954b66e2"
+                     }
+                 ]
 }
