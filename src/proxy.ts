@@ -20,10 +20,15 @@ export function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
   const isAccountPage = pathname.startsWith("/account");
-  const isAdminOpsPage = pathname.startsWith("/admin/operations");
+  const isAdminOpsPage =
+    pathname.startsWith("/admin/operations") ||
+    pathname.startsWith("/admin/profile");
   const isAdminDashboardPage =
     pathname.startsWith("/admin/dashboard") || pathname === "/admin";
-  const isAdminOpsApi = pathname.startsWith("/api/admin/operations");
+  const isAdminOpsApi =
+    pathname.startsWith("/api/admin/operations") ||
+    pathname.startsWith("/api/admin/profile") ||
+    pathname.startsWith("/api/admin/shared");
   const isAdminOnlyApi =
     pathname.startsWith("/api/admin/bi") ||
     pathname.startsWith("/api/admin/users") ||

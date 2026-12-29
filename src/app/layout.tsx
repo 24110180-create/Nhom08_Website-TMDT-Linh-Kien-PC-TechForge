@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { Inter } from "next/font/google";
 import { Footer } from "@/components/layout/footer";
 import { Navbar } from "@/components/layout/navbar";
+import { StorefrontChrome } from "@/components/layout/storefront-chrome";
 import { TrackingProvider } from "@/components/providers/tracking-provider";
 import { Toaster } from "@/components/ui/sonner";
 import "./globals.css";
@@ -39,17 +40,21 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <Suspense fallback={null}>
           <TrackingProvider />
         </Suspense>
-        <Suspense
-          fallback={
-            <header className="sticky top-0 z-40 h-16 border-b border-slate-800 bg-slate-900/90 backdrop-blur-md" />
-          }
-        >
-          <Navbar />
-        </Suspense>
+        <StorefrontChrome>
+          <Suspense
+            fallback={
+              <header className="sticky top-0 z-40 h-16 border-b border-slate-800 bg-slate-900/90 backdrop-blur-md" />
+            }
+          >
+            <Navbar />
+          </Suspense>
+        </StorefrontChrome>
         <main id="main-content" className="flex-1">
           {children}
         </main>
-        <Footer />
+        <StorefrontChrome>
+          <Footer />
+        </StorefrontChrome>
         <Toaster richColors position="top-right" />
       </body>
     </html>

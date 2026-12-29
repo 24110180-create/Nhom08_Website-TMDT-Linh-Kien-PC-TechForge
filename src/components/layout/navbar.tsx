@@ -491,7 +491,7 @@ export function Navbar() {
                 </Link>
               )}
               <Link
-                href="/account"
+                href={user.role === "STAFF" || user.role === "ADMIN" ? "/admin/profile" : "/account"}
                 className="inline-flex items-center gap-1.5 rounded-lg bg-white/10 px-2.5 py-1.5 text-xs font-semibold text-white hover:bg-white/20"
               >
                 <User className="h-3.5 w-3.5 text-rose-300" />
@@ -530,7 +530,13 @@ export function Navbar() {
             <ShoppingCart className="h-4 w-4 text-rose-400" />
           </Link>
           <Link
-            href={user ? "/account" : "/login"}
+            href={
+              user
+                ? user.role === "STAFF" || user.role === "ADMIN"
+                  ? "/admin/profile"
+                  : "/account"
+                : "/login"
+            }
             aria-label={user ? "Tài khoản" : "Đăng nhập"}
             className="flex h-9 w-9 items-center justify-center rounded-lg border border-slate-700 bg-slate-800 text-slate-100 active:scale-95"
           >
@@ -684,7 +690,7 @@ export function Navbar() {
               {user ? (
                 <div className="space-y-2">
                   <Link
-                    href="/account"
+                    href={user.role === "STAFF" || user.role === "ADMIN" ? "/admin/profile" : "/account"}
                     onClick={() => setDrawerOpen(false)}
                     className="block rounded-lg bg-white/10 px-3 py-2 text-sm font-semibold text-white"
                   >
