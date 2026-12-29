@@ -125,7 +125,6 @@ export function AdminShell({
   });
 
   const themeBtnRef = useRef<HTMLButtonElement | null>(null);
-  const topThemeBtnRef = useRef<HTMLButtonElement | null>(null);
 
   useEffect(() => {
     const t = setTimeout(() => {
@@ -1162,22 +1161,6 @@ export function AdminShell({
                 >
                   Ctrl K
                 </kbd>
-              </button>
-
-              {/* Quick Theme Ripple Button */}
-              <button
-                ref={topThemeBtnRef}
-                type="button"
-                onClick={() => handleToggleTheme(topThemeBtnRef.current)}
-                title={isDark ? "Chuyển sang Light Glass" : "Chuyển sang Dark Glass"}
-                aria-label="Đổi giao diện Sáng / Tối"
-                className={`flex h-8 w-8 items-center justify-center rounded-xl transition-all hover:scale-105 active:scale-95 ${
-                  isDark
-                    ? "bg-white/10 text-sky-300 ring-1 ring-white/15 hover:bg-white/18"
-                    : "bg-white/70 text-amber-500 ring-1 ring-slate-900/10 hover:bg-white"
-                }`}
-              >
-                {isDark ? <Moon className="h-3.5 w-3.5" /> : <Sun className="h-3.5 w-3.5" />}
               </button>
 
               <Link
