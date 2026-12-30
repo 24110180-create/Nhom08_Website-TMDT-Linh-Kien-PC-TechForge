@@ -1,21 +1,23 @@
 @import "tailwindcss";
 
 :root {
-  --background: #f6f7fb;
+  --background: #f8fafc;
   --surface: #ffffff;
   --recessed: #eef1f7;
   --foreground: #0f172a;
-  --muted: #64748b;
-  --border: rgba(15, 23, 42, 0.08);
-  --accent: #2563eb;
-  --accent-copper: #ea580c;
+  --muted: #475569;
+  --border: #e2e8f0;
+  --accent: #e11d48;
+  --accent-hover: #be123c;
+  --ok: #10b981;
+  --warn: #f59e0b;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-jakarta), system-ui, -apple-system, sans-serif;
-  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+  --font-sans: var(--font-inter), system-ui, -apple-system, sans-serif;
+  --font-mono: var(--font-inter), system-ui, -apple-system, sans-serif;
 }
 
 html {
@@ -26,21 +28,19 @@ html,
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: var(--font-jakarta), system-ui, -apple-system, sans-serif;
+  font-family: var(--font-inter), system-ui, -apple-system, sans-serif;
   text-rendering: optimizeLegibility;
 }
 
-/* Precision Tech Lab light architectural surface */
 .bg-tech-ambient {
-  background-color: #f6f7fb;
+  background-color: #f8fafc;
   background-image:
-    radial-gradient(ellipse 75% 42% at 50% -6%, rgba(37, 99, 235, 0.08), transparent 72%),
-    radial-gradient(circle at 88% 12%, rgba(234, 88, 12, 0.045), transparent 36%),
+    radial-gradient(ellipse 75% 42% at 50% -6%, rgba(225, 29, 72, 0.06), transparent 72%),
+    radial-gradient(circle at 88% 12%, rgba(15, 23, 42, 0.04), transparent 36%),
     radial-gradient(rgba(15, 23, 42, 0.055) 1px, transparent 1px);
   background-size: 100% 100%, 100% 100%, 24px 24px;
 }
 
-/* Subtle fixed noise overlay for tactile paper-titanium finish */
 .noise-overlay {
   position: fixed;
   inset: 0;
@@ -50,18 +50,33 @@ body {
   background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 
+.font-mono,
 .tabular-nums {
   font-variant-numeric: tabular-nums;
 }
 
-/* Clean light scrollbar */
+@keyframes flyoutIn {
+  from {
+    opacity: 0;
+    transform: translateX(-6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+.animate-flyout-in {
+  animation: flyoutIn 140ms ease-out both;
+}
+
 ::-webkit-scrollbar {
   width: 8px;
   height: 8px;
 }
 
 ::-webkit-scrollbar-track {
-  background: #f6f7fb;
+  background: #f8fafc;
 }
 
 ::-webkit-scrollbar-thumb {
