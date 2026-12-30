@@ -1,0 +1,567 @@
+{
+  "generatedAt": "2026-12-30T05:58:45.628Z",
+  "productCount": 75,
+  "uniqueProductMd5": 75,
+  "bannerCount": 6,
+  "totalBytes": 811688,
+  "totalMB": 0.77,
+  "products": [
+    {
+      "index": 1,
+      "category": "CPU",
+      "file": "/images/products/sp-01-cpu.jpg",
+      "md5": "340208bee1e9d67f4d6e5477649297f8",
+      "bytes": 8926
+    },
+    {
+      "index": 2,
+      "category": "MAINBOARD",
+      "file": "/images/products/sp-02-mainboard.jpg",
+      "md5": "cf12c472f3dbad5aaff8340687968db5",
+      "bytes": 10919
+    },
+    {
+      "index": 3,
+      "category": "RAM",
+      "file": "/images/products/sp-03-ram.jpg",
+      "md5": "1dddac329c279a2f745c0021373cb3f1",
+      "bytes": 9322
+    },
+    {
+      "index": 4,
+      "category": "VGA",
+      "file": "/images/products/sp-04-vga.jpg",
+      "md5": "044df9c2dd073aa33308965c1cefe73c",
+      "bytes": 9214
+    },
+    {
+      "index": 5,
+      "category": "SSD",
+      "file": "/images/products/sp-05-ssd.jpg",
+      "md5": "d188ad07c426c41375e06ec80c0de207",
+      "bytes": 9471
+    },
+    {
+      "index": 6,
+      "category": "PSU",
+      "file": "/images/products/sp-06-psu.jpg",
+      "md5": "0af60a617b13c9af6c2cb06bbaf0ef7c",
+      "bytes": 9431
+    },
+    {
+      "index": 7,
+      "category": "CASE",
+      "file": "/images/products/sp-07-case.jpg",
+      "md5": "88b0b5641129ea65b24949b7fa334711",
+      "bytes": 9598
+    },
+    {
+      "index": 8,
+      "category": "COOLER",
+      "file": "/images/products/sp-08-cooler.jpg",
+      "md5": "a25971753e3eff142d3043734cc3bb55",
+      "bytes": 10358
+    },
+    {
+      "index": 9,
+      "category": "MONITOR",
+      "file": "/images/products/sp-09-monitor.jpg",
+      "md5": "9be09c3ad59a0ebb5581c4373d856a3d",
+      "bytes": 10028
+    },
+    {
+      "index": 10,
+      "category": "KEYBOARD",
+      "file": "/images/products/sp-10-keyboard.jpg",
+      "md5": "d94effed7e83076a03173fc0334d3dfd",
+      "bytes": 10884
+    },
+    {
+      "index": 11,
+      "category": "MOUSE",
+      "file": "/images/products/sp-11-mouse.jpg",
+      "md5": "e652753eddff7dfc6ebd173669c1dd3a",
+      "bytes": 9850
+    },
+    {
+      "index": 12,
+      "category": "CPU",
+      "file": "/images/products/sp-12-cpu.jpg",
+      "md5": "8a23575fbc9a80a9e46a95b905df9541",
+      "bytes": 9585
+    },
+    {
+      "index": 13,
+      "category": "MAINBOARD",
+      "file": "/images/products/sp-13-mainboard.jpg",
+      "md5": "79b40c45393abaa2eab91e072c04c014",
+      "bytes": 11400
+    },
+    {
+      "index": 14,
+      "category": "RAM",
+      "file": "/images/products/sp-14-ram.jpg",
+      "md5": "2b9ddc860ce2ef3083fba4e9c15c0033",
+      "bytes": 9555
+    },
+    {
+      "index": 15,
+      "category": "VGA",
+      "file": "/images/products/sp-15-vga.jpg",
+      "md5": "8fee141d00e0568d0e2f071a31a99047",
+      "bytes": 9560
+    },
+    {
+      "index": 16,
+      "category": "SSD",
+      "file": "/images/products/sp-16-ssd.jpg",
+      "md5": "100e081bff2ea8eb2a9716789970b912",
+      "bytes": 9459
+    },
+    {
+      "index": 17,
+      "category": "PSU",
+      "file": "/images/products/sp-17-psu.jpg",
+      "md5": "7f462018e994b500d3672b60f1101e2e",
+      "bytes": 9143
+    },
+    {
+      "index": 18,
+      "category": "CASE",
+      "file": "/images/products/sp-18-case.jpg",
+      "md5": "f28e27495f1f72814da6764e124fc4ef",
+      "bytes": 9746
+    },
+    {
+      "index": 19,
+      "category": "COOLER",
+      "file": "/images/products/sp-19-cooler.jpg",
+      "md5": "5eb9306505874ed825ee49d178c76028",
+      "bytes": 10268
+    },
+    {
+      "index": 20,
+      "category": "MONITOR",
+      "file": "/images/products/sp-20-monitor.jpg",
+      "md5": "400243a0d992319c9bf5445083467be0",
+      "bytes": 10649
+    },
+    {
+      "index": 21,
+      "category": "KEYBOARD",
+      "file": "/images/products/sp-21-keyboard.jpg",
+      "md5": "96845cffd025d58612c3f4467833f279",
+      "bytes": 11090
+    },
+    {
+      "index": 22,
+      "category": "MOUSE",
+      "file": "/images/products/sp-22-mouse.jpg",
+      "md5": "00a91eb97aa9f62ccd882b92b2d070cc",
+      "bytes": 10272
+    },
+    {
+      "index": 23,
+      "category": "CPU",
+      "file": "/images/products/sp-23-cpu.jpg",
+      "md5": "6211759850b09ca96a6be8a35fae7dbc",
+      "bytes": 9573
+    },
+    {
+      "index": 24,
+      "category": "MAINBOARD",
+      "file": "/images/products/sp-24-mainboard.jpg",
+      "md5": "b42bf54f109eed7727e7ce6a780e7a20",
+      "bytes": 10921
+    },
+    {
+      "index": 25,
+      "category": "RAM",
+      "file": "/images/products/sp-25-ram.jpg",
+      "md5": "783d26561f4f6fb1d22038a6074fd22e",
+      "bytes": 9592
+    },
+    {
+      "index": 26,
+      "category": "VGA",
+      "file": "/images/products/sp-26-vga.jpg",
+      "md5": "59e44a05917e8c5ea029b4df87ce1a59",
+      "bytes": 9509
+    },
+    {
+      "index": 27,
+      "category": "SSD",
+      "file": "/images/products/sp-27-ssd.jpg",
+      "md5": "1305082d3756429976cf56cfd5d8db83",
+      "bytes": 9431
+    },
+    {
+      "index": 28,
+      "category": "PSU",
+      "file": "/images/products/sp-28-psu.jpg",
+      "md5": "4da336a742dc03dbe7ac98b11bea7a48",
+      "bytes": 9668
+    },
+    {
+      "index": 29,
+      "category": "CASE",
+      "file": "/images/products/sp-29-case.jpg",
+      "md5": "e87e22ae0a3d42f36599733f4197ef65",
+      "bytes": 10117
+    },
+    {
+      "index": 30,
+      "category": "COOLER",
+      "file": "/images/products/sp-30-cooler.jpg",
+      "md5": "72729796ac5d6d176052f5572df9bfae",
+      "bytes": 10465
+    },
+    {
+      "index": 31,
+      "category": "MONITOR",
+      "file": "/images/products/sp-31-monitor.jpg",
+      "md5": "6c1dd77215d393cbe4e814e376f2faea",
+      "bytes": 10474
+    },
+    {
+      "index": 32,
+      "category": "KEYBOARD",
+      "file": "/images/products/sp-32-keyboard.jpg",
+      "md5": "c5053da64de352ac504b0b01a9db7ec1",
+      "bytes": 10735
+    },
+    {
+      "index": 33,
+      "category": "MOUSE",
+      "file": "/images/products/sp-33-mouse.jpg",
+      "md5": "70b53243c9aa574bf0d6040d744edf8f",
+      "bytes": 10231
+    },
+    {
+      "index": 34,
+      "category": "CPU",
+      "file": "/images/products/sp-34-cpu.jpg",
+      "md5": "8dbbc2ed5d8bd56f6594323a65be14cf",
+      "bytes": 9431
+    },
+    {
+      "index": 35,
+      "category": "MAINBOARD",
+      "file": "/images/products/sp-35-mainboard.jpg",
+      "md5": "5763ac26421f1bca783d5c267988d788",
+      "bytes": 11314
+    },
+    {
+      "index": 36,
+      "category": "RAM",
+      "file": "/images/products/sp-36-ram.jpg",
+      "md5": "65649441c610f705c996f07986fc689e",
+      "bytes": 9960
+    },
+    {
+      "index": 37,
+      "category": "VGA",
+      "file": "/images/products/sp-37-vga.jpg",
+      "md5": "14cb965dd924631f85ec72c3e43248bc",
+      "bytes": 9521
+    },
+    {
+      "index": 38,
+      "category": "SSD",
+      "file": "/images/products/sp-38-ssd.jpg",
+      "md5": "19e1c2518accd86490b07d6107770445",
+      "bytes": 9796
+    },
+    {
+      "index": 39,
+      "category": "PSU",
+      "file": "/images/products/sp-39-psu.jpg",
+      "md5": "f11e7ad529b4652866bbc017df391939",
+      "bytes": 9478
+    },
+    {
+      "index": 40,
+      "category": "CASE",
+      "file": "/images/products/sp-40-case.jpg",
+      "md5": "4ac4b3356bb3e9e2fc9a92fc68a10555",
+      "bytes": 9583
+    },
+    {
+      "index": 41,
+      "category": "COOLER",
+      "file": "/images/products/sp-41-cooler.jpg",
+      "md5": "3dd4d708e4a193d913e61dc12d0a8d12",
+      "bytes": 10135
+    },
+    {
+      "index": 42,
+      "category": "MONITOR",
+      "file": "/images/products/sp-42-monitor.jpg",
+      "md5": "76298d590aa0595751f91ac0bfd73c7f",
+      "bytes": 10592
+    },
+    {
+      "index": 43,
+      "category": "KEYBOARD",
+      "file": "/images/products/sp-43-keyboard.jpg",
+      "md5": "0293a79fdf94619a43011dd70aef5b31",
+      "bytes": 10935
+    },
+    {
+      "index": 44,
+      "category": "MOUSE",
+      "file": "/images/products/sp-44-mouse.jpg",
+      "md5": "e9080039901204bfc8f6f5876a248049",
+      "bytes": 10352
+    },
+    {
+      "index": 45,
+      "category": "CPU",
+      "file": "/images/products/sp-45-cpu.jpg",
+      "md5": "7f9a1201d0e97ccc88e57c11ff1b5614",
+      "bytes": 9570
+    },
+    {
+      "index": 46,
+      "category": "MAINBOARD",
+      "file": "/images/products/sp-46-mainboard.jpg",
+      "md5": "1a2ca4b1e00c27aa522084c4aa7d6b87",
+      "bytes": 11302
+    },
+    {
+      "index": 47,
+      "category": "RAM",
+      "file": "/images/products/sp-47-ram.jpg",
+      "md5": "4d406142b395521ce034eef2cc84d374",
+      "bytes": 9304
+    },
+    {
+      "index": 48,
+      "category": "VGA",
+      "file": "/images/products/sp-48-vga.jpg",
+      "md5": "eabe6e8db97891e4153fa4fcddb24245",
+      "bytes": 9440
+    },
+    {
+      "index": 49,
+      "category": "SSD",
+      "file": "/images/products/sp-49-ssd.jpg",
+      "md5": "0961b772dd2c4d47a031a48efdd27f3f",
+      "bytes": 9565
+    },
+    {
+      "index": 50,
+      "category": "PSU",
+      "file": "/images/products/sp-50-psu.jpg",
+      "md5": "76857d12dfb991f1d53f7e1d9ed63ea7",
+      "bytes": 9540
+    },
+    {
+      "index": 51,
+      "category": "CASE",
+      "file": "/images/products/sp-51-case.jpg",
+      "md5": "fbeea38df90e14fcb10526901c66a14d",
+      "bytes": 9977
+    },
+    {
+      "index": 52,
+      "category": "COOLER",
+      "file": "/images/products/sp-52-cooler.jpg",
+      "md5": "bc13c5216c1b47b3f54ef20d15b3e893",
+      "bytes": 10548
+    },
+    {
+      "index": 53,
+      "category": "MONITOR",
+      "file": "/images/products/sp-53-monitor.jpg",
+      "md5": "9e8703d809a72ce5598858313d9ad546",
+      "bytes": 10771
+    },
+    {
+      "index": 54,
+      "category": "KEYBOARD",
+      "file": "/images/products/sp-54-keyboard.jpg",
+      "md5": "12582015f1df43615a9b476673f53d28",
+      "bytes": 10863
+    },
+    {
+      "index": 55,
+      "category": "MOUSE",
+      "file": "/images/products/sp-55-mouse.jpg",
+      "md5": "7ba41685919efc159c3385f3eb9b9100",
+      "bytes": 9859
+    },
+    {
+      "index": 56,
+      "category": "CPU",
+      "file": "/images/products/sp-56-cpu.jpg",
+      "md5": "866e26824f7e37c71676a7de3538d3d2",
+      "bytes": 9513
+    },
+    {
+      "index": 57,
+      "category": "MAINBOARD",
+      "file": "/images/products/sp-57-mainboard.jpg",
+      "md5": "d0cc1f46dd1ee4fe0ef7eb1fefe656b7",
+      "bytes": 11049
+    },
+    {
+      "index": 58,
+      "category": "RAM",
+      "file": "/images/products/sp-58-ram.jpg",
+      "md5": "134877947dc375d299f08732b929856a",
+      "bytes": 9731
+    },
+    {
+      "index": 59,
+      "category": "VGA",
+      "file": "/images/products/sp-59-vga.jpg",
+      "md5": "dbb408c40cfc0a30ecd11e83ba1f006d",
+      "bytes": 9721
+    },
+    {
+      "index": 60,
+      "category": "SSD",
+      "file": "/images/products/sp-60-ssd.jpg",
+      "md5": "a83c475ccf280af17bed9715aab33c33",
+      "bytes": 9653
+    },
+    {
+      "index": 61,
+      "category": "PSU",
+      "file": "/images/products/sp-61-psu.jpg",
+      "md5": "46ccf578b61667162115f85395218668",
+      "bytes": 9456
+    },
+    {
+      "index": 62,
+      "category": "CASE",
+      "file": "/images/products/sp-62-case.jpg",
+      "md5": "50a28bd287d6654b9da34d18b0c7a2a3",
+      "bytes": 9773
+    },
+    {
+      "index": 63,
+      "category": "COOLER",
+      "file": "/images/products/sp-63-cooler.jpg",
+      "md5": "902f83a6ccd0b7c6b2be46be6bcda6cc",
+      "bytes": 10256
+    },
+    {
+      "index": 64,
+      "category": "MONITOR",
+      "file": "/images/products/sp-64-monitor.jpg",
+      "md5": "a6cf9565fdb473fdc2db1f95a134c795",
+      "bytes": 10512
+    },
+    {
+      "index": 65,
+      "category": "KEYBOARD",
+      "file": "/images/products/sp-65-keyboard.jpg",
+      "md5": "bd8af5485f69793457625b75c4d7f1fd",
+      "bytes": 10856
+    },
+    {
+      "index": 66,
+      "category": "MOUSE",
+      "file": "/images/products/sp-66-mouse.jpg",
+      "md5": "ad13e50e982e4ebde766cf7933381275",
+      "bytes": 10216
+    },
+    {
+      "index": 67,
+      "category": "CPU",
+      "file": "/images/products/sp-67-cpu.jpg",
+      "md5": "810507e96581a6e74fd6238dd4448b3e",
+      "bytes": 9681
+    },
+    {
+      "index": 68,
+      "category": "MAINBOARD",
+      "file": "/images/products/sp-68-mainboard.jpg",
+      "md5": "ea4ed8a8f216503a1c01758c229acad1",
+      "bytes": 11256
+    },
+    {
+      "index": 69,
+      "category": "RAM",
+      "file": "/images/products/sp-69-ram.jpg",
+      "md5": "8eca7b4e53533839f8e20e9cc82e72fe",
+      "bytes": 9574
+    },
+    {
+      "index": 70,
+      "category": "VGA",
+      "file": "/images/products/sp-70-vga.jpg",
+      "md5": "817c7efb91e52f2919773d26fc04c01d",
+      "bytes": 9245
+    },
+    {
+      "index": 71,
+      "category": "SSD",
+      "file": "/images/products/sp-71-ssd.jpg",
+      "md5": "639480162523ef8c0f447a7a540e42cd",
+      "bytes": 9287
+    },
+    {
+      "index": 72,
+      "category": "PSU",
+      "file": "/images/products/sp-72-psu.jpg",
+      "md5": "f527ba7d861a871641a9a048704978bc",
+      "bytes": 9356
+    },
+    {
+      "index": 73,
+      "category": "CASE",
+      "file": "/images/products/sp-73-case.jpg",
+      "md5": "9deb2d050df8c18ab186bcb8f8549e74",
+      "bytes": 10051
+    },
+    {
+      "index": 74,
+      "category": "COOLER",
+      "file": "/images/products/sp-74-cooler.jpg",
+      "md5": "b71bdc5ce38567cbfe0d2b030628cc2d",
+      "bytes": 10455
+    },
+    {
+      "index": 75,
+      "category": "MONITOR",
+      "file": "/images/products/sp-75-monitor.jpg",
+      "md5": "71ea0bba2fc03888f96270b5b9b10b83",
+      "bytes": 10812
+    }
+  ],
+  "banners": [
+    {
+      "file": "/images/banners/banner-hero.jpg",
+      "md5": "891fe47fd36a952ba66daa038fa730cc",
+      "bytes": 8908
+    },
+    {
+      "file": "/images/banners/banner-build-pc.jpg",
+      "md5": "f940f30c620e739106efeacbbe272bc7",
+      "bytes": 9738
+    },
+    {
+      "file": "/images/banners/banner-flash-sale.jpg",
+      "md5": "11ebebdc834970bc4e70fa4eae4067e6",
+      "bytes": 9872
+    },
+    {
+      "file": "/images/banners/banner-campaign-gaming.jpg",
+      "md5": "5df14407825c706d435e67d5b2caf671",
+      "bytes": 11583
+    },
+    {
+      "file": "/images/banners/login-glass-bg.jpg",
+      "md5": "7b57eef42a6eaeb5dea4931f1252c081",
+      "bytes": 9674
+    },
+    {
+      "file": "/images/banners/register-glass-bg.jpg",
+      "md5": "b4011e290250baba3cb22df4419d3fc8",
+      "bytes": 10180
+    }
+  ]
+}
