@@ -1,62 +1,117 @@
-import { ModuleSkeleton } from "@/components/layout/module-skeleton";
+import fs from "node:fs";
+import path from "node:path";
+import type { Metadata } from "next";
+import {
+  ProductsCatalog,
+  type CatalogItem,
+} from "@/components/store/products-catalog";
+import type { ManifestProduct } from "@/components/storefront/home-storefront";
 
-export default function ProductsPage() {
+export const metadata: Metadata = {
+  title: "Danh mục Linh kiện PC | TechForge PC",
+  description:
+    "Tìm kiếm và lọc 75 SKU linh kiện PC thuộc 11 danh mục: CPU, Mainboard, RAM, VGA, SSD, PSU, Case, Tản nhiệt, Màn hình, Bàn phím, Chuột.",
+};
+
+const BRANDS_BY_CAT: Record<string, string[]> = {
+  CPU: ["AMD", "Intel"],
+  MAINBOARD: ["ASUS", "MSI", "Gigabyte"],
+  RAM: ["Corsair", "G.Skill", "Kingston"],
+  VGA: ["ASUS ROG", "MSI", "Gigabyte"],
+  SSD: ["Samsung", "WD Black", "Kingston"],
+  PSU: ["Corsair", "Season", "MSI"],
+  CASE: ["Lian Li", "NZXT", "Fractal"],
+  COOLER: ["Arctic", "DeepCool", "Noctua"],
+  MONITOR: ["LG UltraGear", "ASUS TUF", "MSI"],
+  KEYBOARD: ["Keychron", "Wooting", "Akko"],
+  MOUSE: ["Logitech", "Razer", "Pulsar"],
+};
+
+const BASE_PRICE: Record<string, number> = {
+  CPU: 8_990_000,
+  MAINBOARD: 6_490_000,
+  RAM: 3_890_000,
+  VGA: 19_500_000,
+  SSD: 2_790_000,
+  PSU: 2_690_000,
+  CASE: 2_190_000,
+  COOLER: 2_490_000,
+  MONITOR: 7_990_000,
+  KEYBOARD: 2_290_000,
+  MOUSE: 1_690_000,
+};
+
+const SPEC_HINT: Record<string, string> = {
+  CPU: "Socket AM5/LGA1851 · Bảo hành 36T",
+  MAINBOARD: "DDR5 · PCIe 5.0 · M.2 NVMe",
+  RAM: "DDR5 · Dual Channel · XMP/EXPO",
+  VGA: "GDDR7 · Ray Tracing · DLSS/FSR",
+  SSD: "NVMe PCIe Gen4/5 · Tốc độ cao",
+  PSU: "80 Plus Gold · Cáp Modular",
+  CASE: "Mid Tower · Mesh Airflow · Kính cường lực",
+  COOLER: "AIO / Dual Tower · PWM êm ái",
+  MONITOR: "Tần số quét cao · Chuẩn màu IPS/OLED",
+  KEYBOARD: "Hot-swap · Gasket Mount · USB-C",
+  MOUSE: "Cảm biến quang học · Siêu nhẹ",
+};
+
+function loadCatalogFromManifest(): CatalogItem[] {
+  try {
+    const manifestPath = path.join(process.cwd(), "public", "images", "MANIFEST.json");
+    const raw = fs.readFileSync(manifestPath, "utf8");
+    const parsed = JSON.parse(raw) as { products?: ManifestProduct[] };
+    const products = Array.isArray(parsed.products) ? parsed.products : [];
+
+    return products.map((p) => {
+      const cat = p.category.toUpperCase();
+      const brands = BRANDS_BY_CAT[cat] ?? ["TechForge"];
+      const brand = brands[(p.index - 1) % brands.length];
+      const base = BASE_PRICE[cat] ?? 3_500_000;
+      const price = base + ((p.index * 370_000) % 4_500_000);
+      const promoPrice = p.index <= 8 ? Math.round(price * 0.88) : undefined;
+      const sku = `TF-${cat.slice(0, 3)}-${String(p.index).padStart(2, "0")}`;
+      const slug = `${cat.toLowerCase()}-sku-${String(p.index).padStart(2, "0")}`;
+
+      return {
+        index: p.index,
+        slug,
+        sku,
+        name: `${brand} ${cat} Series ${String(p.index).padStart(2, "0")}`,
+        brand,
+        category: cat,
+        price,
+        promoPrice,
+        stock: 6 + ((p.index * 3) % 24),
+        rating: 4.6 + ((p.index % 4) * 0.1),
+        image: p.file,
+        specSummary: SPEC_HINT[cat] ?? "Chính hãng TechForge PC",
+      };
+    });
+  } catch {
+    return [];
+  }
+}
+
+interface ProductsPageProps {
+  searchParams: Promise<{
+    category?: string;
+    promo?: string;
+    q?: string;
+    sku?: string;
+  }>;
+}
+
+export default async function ProductsPage({ searchParams }: ProductsPageProps) {
+  const params = await searchParams;
+  const items = loadCatalogFromManifest();
+
   return (
-    <ModuleSkeleton
-      route="/products"
-      title="Danh mục Linh kiện PC & Bộ lọc đa tiêu chí"
-      subtitle="Trang hiển thị toàn bộ 8 nhóm linh kiện PC, hỗ trợ tìm kiếm, lọc theo danh mục/hãng/khoảng giá/socket/chuẩn RAM và phân trang."
-      filePath="src/app/(store)/products/page.tsx"
-      owners={[
-        {
-          role: "SV2",
-          task: "Dựng giao diện danh sách sản phẩm, thanh tìm kiếm, bộ lọc sidebar Responsive và component ProductCard.",
-        },
-        {
-          role: "SV1",
-          task: "Viết API GET /api/products hỗ trợ query filter (category, search, brand, minPrice, maxPrice, socket, ramType, sort).",
-        },
-      ]}
-      requirements={[
-        "Hiển thị tối thiểu 50–100 sản phẩm chia đều 8 danh mục (CPU, MAINBOARD, RAM, VGA, SSD, PSU, CASE, COOLER).",
-        "Lọc đa tiêu chí theo danh mục, hãng, khoảng giá và thông số kỹ thuật trong ProductSpec.",
-        "Hiển thị giá bán, tồn kho, đánh giá sao và nút thêm nhanh vào giỏ / chuyển sang Build PC.",
-        "Tối ưu SEO danh mục (Meta title/description, Canonical, URL query sạch).",
-      ]}
-      apis={[
-        {
-          method: "GET",
-          endpoint: "/api/products?category=CPU&search=&page=1&limit=24",
-          note: "Lấy danh sách sản phẩm kèm category và spec.",
-        },
-        {
-          method: "POST",
-          endpoint: "/api/events",
-          note: "Ghi sự kiện page_view / lọc sản phẩm kèm utmSource.",
-        },
-      ]}
-      resources={[
-        "src/components/store/",
-        "public/images/products/*.jpg",
-        "src/lib/contracts.ts",
-      ]}
-      wireframeBlocks={[
-        {
-          title: "Thanh tìm kiếm & Bộ lọc nhanh (Top Bar)",
-          description: "Ô tìm kiếm theo tên/SKU, dropdown sắp xếp theo giá / đánh giá / mới nhất.",
-          span: "full",
-        },
-        {
-          title: "Sidebar bộ lọc (3 cột)",
-          description: "Checkbox Danh mục, Thương hiệu, Socket (AM5/LGA1700), Chuẩn RAM (DDR4/DDR5), Khoảng giá.",
-        },
-        {
-          title: "Lưới thẻ sản phẩm (9 cột)",
-          description: "Grid 2–3 cột hiển thị ảnh, badge danh mục, tên SP, thông số tóm tắt, giá VND, nút Thêm giỏ.",
-        },
-      ]}
-      prevLink={{ href: "/", label: "Bảng điều phối" }}
-      nextLink={{ href: "/products/demo-cpu", label: "Xem khung Chi tiết SP" }}
+    <ProductsCatalog
+      items={items}
+      initialCategory={params.category}
+      initialPromo={params.promo}
+      initialQuery={params.q}
+      initialSku={params.sku}
     />
   );
 }
