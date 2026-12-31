@@ -345,3 +345,131 @@ Minh chứng: ảnh 100–112.
 - Chưa kiểm thử hiệu năng với số lượng đơn hàng lớn.
 - Chưa thực hiện kiểm thử tải đồng thời.
 - Chưa thực hiện kiểm thử hồi quy toàn bộ hệ thống sau khi tích hợp các nhánh của nhóm.
+
+
+## Giai đoạn 4 — Financial Analytics
+
+### 1. Mục tiêu kiểm thử
+
+- Kiểm tra tính chính xác của các công thức tài chính.
+- Kiểm tra tính nhất quán giữa MySQL, API và Dashboard.
+- Kiểm tra bộ lọc thời gian, danh mục và UTM.
+- Kiểm tra giao diện Drill-down SKU.
+- Đảm bảo không ảnh hưởng đến Market Basket Analysis.
+
+### 2. Môi trường kiểm thử
+
+- Hệ điều hành: Windows.
+- IDE: Visual Studio Code.
+- Database: MySQL — techforge_pc.
+- Công cụ đối chiếu: MySQL Workbench.
+- Framework: Next.js, TypeScript, Prisma.
+- Nhánh: feat/sv3-data-bi.
+- Tài khoản kiểm thử: ADMIN.
+
+### 3. Kiểm thử tự động
+
+File: `scripts/test-financial-analytics.ts`
+
+| STT | Nội dung kiểm thử | Kết quả |
+|---:|---|---|
+| 1 | Tính doanh thu sản phẩm | PASS |
+| 2 | Tính giá vốn sản phẩm | PASS |
+| 3 | Tính lợi nhuận gộp sản phẩm | PASS |
+| 4 | Tính tổng doanh thu | PASS |
+| 5 | Tính tổng giá vốn | PASS |
+| 6 | Tính tổng lợi nhuận gộp | PASS |
+| 7 | Tính biên lợi nhuận có trọng số | PASS |
+| 8 | Loại trừ đơn hàng đã hủy | PASS |
+| 9 | Loại trừ đơn hàng rỗng | PASS |
+| 10 | Đếm số đơn hàng hợp lệ | PASS |
+| 11 | Tính số lượng sản phẩm đã bán | PASS |
+| 12 | Tính giá trị đơn hàng trung bình | PASS |
+| 13 | Đếm đơn hàng từ Build PC | PASS |
+| 14 | Lọc dữ liệu theo CPU | PASS |
+| 15 | Lọc danh mục không có doanh thu | PASS |
+| 16 | Xử lý lợi nhuận âm | PASS |
+| 17 | Trả về đầy đủ 8 danh mục | PASS |
+| 18 | Tính hiệu quả kinh doanh CPU | PASS |
+| 19 | Đối chiếu tổng doanh thu danh mục | PASS |
+| 20 | Đối chiếu tổng giá vốn danh mục | PASS |
+| 21 | Đối chiếu tổng lợi nhuận danh mục | PASS |
+| 22 | Đối chiếu tỷ trọng doanh thu | PASS |
+| 23 | Xử lý tập dữ liệu rỗng | PASS |
+| 24 | Xử lý biên lợi nhuận khi doanh thu bằng 0 | PASS |
+| 25 | Tính tăng trưởng dương | PASS |
+| 26 | Tính tăng trưởng âm | PASS |
+| 27 | Xử lý giá trị kỳ trước bằng 0 | PASS |
+| 28 | Xử lý lợi nhuận kỳ trước âm | PASS |
+| 29 | Xử lý nhiều dòng sản phẩm trong cùng đơn | PASS |
+| 30 | Phân tích danh mục với dữ liệu rỗng | PASS |
+
+Kết quả: 30/30 PASS.
+
+### 4. Kiểm thử tích hợp
+
+| STT | Nội dung kiểm thử | Kết quả |
+|---:|---|---|
+| 1 | KPI tài chính khớp dữ liệu mẫu | PASS |
+| 2 | Lọc danh mục CPU | PASS |
+| 3 | Bỏ lọc danh mục CPU | PASS |
+| 4 | Lọc UTM user_share | PASS |
+| 5 | Xử lý khoảng thời gian 7d không có dữ liệu | PASS |
+| 6 | Reset Filter | PASS |
+| 7 | Market Basket hoạt động sau khi cập nhật | PASS |
+| 8 | Dashboard hiển thị bình thường | PASS |
+
+Kết quả: 8/8 PASS.
+
+### 5. Đối chiếu dữ liệu tài chính
+
+Phạm vi: 180 ngày, tất cả danh mục và tất cả UTM.
+
+| Chỉ số | Giá trị |
+|---|---:|
+| Tổng doanh thu | 818.490.000 VND |
+| Tổng giá vốn | 704.980.000 VND |
+| Lợi nhuận gộp | 113.510.000 VND |
+| Biên lợi nhuận | 13,87% |
+| Số đơn hợp lệ | 25 |
+| Số lượng sản phẩm đã bán | 149 |
+| AOV | 32.739.600 VND |
+
+### 6. Kiểm thử hồi quy và chất lượng mã nguồn
+
+| Nội dung | Kết quả |
+|---|---|
+| Market Basket Analysis | 12/12 PASS |
+| TypeScript typecheck | PASS |
+| ESLint | PASS |
+
+### 7. Tổng hợp kết quả
+
+| Nhóm kiểm thử | Tổng | PASS | FAIL |
+|---|---:|---:|---:|
+| Financial Analytics tự động | 30 | 30 | 0 |
+| Kiểm thử tích hợp | 8 | 8 | 0 |
+| Market Basket hồi quy | 12 | 12 | 0 |
+| Tổng cộng | 50 | 50 | 0 |
+
+Typecheck và ESLint được đánh giá riêng,
+không tính vào tổng số test case.
+
+### 8. Giới hạn kiểm thử
+
+- Bộ kiểm thử tự động tập trung vào logic tính toán.
+- Chưa có bộ kiểm thử tự động end-to-end cho Dashboard.
+- Chưa kiểm thử tải lớn và nhiều request đồng thời.
+- Doanh thu được tính theo đơn hàng hợp lệ,
+  không đồng nghĩa với doanh thu đã thực thu.
+- Lợi nhuận được tính là lợi nhuận gộp.
+- Không thay đổi dữ liệu MySQL trong kiểm thử tự động.
+
+### 9. Minh chứng
+
+- [MySQL category analysis](images/119-financial-mysql-category-analysis.png)
+- [Financial category table](images/120-financial-category-table.png)
+- [Financial category chart](images/121-financial-category-chart.png)
+- [SKU drill-down](images/122-financial-sku-drilldown.png)
+- [Automated tests](images/123-financial-automated-tests.png)
+- [Financial KPI final](images/124-financial-kpi-final.png)

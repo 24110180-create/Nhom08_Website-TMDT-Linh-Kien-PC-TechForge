@@ -62,13 +62,15 @@ interface AnalyticsResponse {
     utmSource: string;
     severity: string;
   };
-  kpis: {
+    kpis: {
     totalRevenue: number;
+    totalCost: number;
     revenueDeltaPct: number | null;
-    netProfit: number;
+    grossProfit: number;
     profitMarginPct: number;
     profitDeltaPct: number | null;
     orderCount: number;
+    unitsSold: number;
     aov: number;
     buildConversionPct: number;
     conversionDeltaPct: number;
@@ -76,7 +78,7 @@ interface AnalyticsResponse {
     securityAlertCount: number;
     securityDeltaPct: number | null;
   };
-  categoryPerformance: Array<{
+    categoryPerformance: Array<{
     category: string;
     revenue: number;
     cost: number;
@@ -85,6 +87,7 @@ interface AnalyticsResponse {
     orderCount: number;
     unitsSold: number;
     aov: number;
+    revenueSharePct: number;
   }>;
     marketBasket: {
     totalOrderCount: number;
@@ -159,6 +162,9 @@ interface DrilldownSku {
   cost: number;
   profit: number;
   marginPct: number;
+  estimatedMarginPct: number;
+  hasSales: boolean;
+  hasRevenue: boolean;
 }
 
 const CATEGORIES = [
@@ -208,7 +214,16 @@ function DeltaBadge({
   delta: number | null;
   inverseGood?: boolean;
 }) {
-  if (delta === null) return null;
+   if (delta === null) {
+    return (
+      <span
+        title="Không thể tính tăng trưởng do kỳ trước bằng 0"
+        className="rounded-md bg-slate-800 px-1.5 py-0.5 font-mono text-[11px] text-slate-400"
+      >
+        N/A
+      </span>
+    );
+  }
   const positive = delta >= 0;
   const good = inverseGood ? !positive : positive;
   return (
@@ -288,8 +303,9 @@ export function AdminDashboardClient() {
     };
   }, [range, category, utmSource, severity, refreshTick]);
 
-  const openDrilldown = async (targetCat: string) => {
+    const openDrilldown = async (targetCat: string) => {
     setDrilldownCategory(targetCat);
+    setDrilldownSkus([]);
     setDrilldownLoading(true);
     try {
       const qs = new URLSearchParams({
@@ -540,106 +556,210 @@ export function AdminDashboardClient() {
 
 
 
-  // ==================== 2. Category Revenue / Cost / Margin (Bar + Line) ====================
+  
+  // ==================== 2. Category Financial Performance ====================
   const categoryOption = useMemo<EChartsOption>(() => {
     if (!data) return {};
+
     const rows = data.categoryPerformance;
 
     return {
       backgroundColor: "transparent",
+            color: [
+        "#06b6d4",
+        "#64748b",
+        "#10b981",
+        "#fbbf24",
+      ],
+
       tooltip: {
         trigger: "axis",
         axisPointer: { type: "shadow" },
+        renderMode: "richText",
+        confine: true,
         backgroundColor: "#020617",
-        borderColor: "#1e293b",
-        textStyle: { color: "#f8fafc", fontSize: 12 },
+        borderColor: "#334155",
+        padding: 12,
+
+        textStyle: {
+          color: "#f8fafc",
+          fontSize: 12,
+          lineHeight: 22,
+        },
+
         formatter: (params: unknown) => {
           const arr = Array.isArray(params) ? params : [];
-          const idx = (arr[0] as { dataIndex?: number } | undefined)?.dataIndex ?? 0;
+
+          const idx =
+            (arr[0] as { dataIndex?: number } | undefined)
+              ?.dataIndex ?? 0;
+
           const row = rows[idx];
+
           if (!row) return "";
-          return `<div>
-            <strong style="color:#22d3ee">${row.category}</strong><br/>
-            Doanh thu: <strong>${formatVnd(row.revenue)}</strong><br/>
-            Giá vốn: <span>${formatVnd(row.cost)}</span><br/>
-            Lợi nhuận gộp: <strong style="color:#34d399">${formatVnd(row.profit)}</strong><br/>
-            Biên lợi nhuận: <strong style="color:#fbbf24">${row.marginPct}%</strong><br/>
-            Số đơn: <strong>${row.orderCount}</strong> • SL bán: <strong>${row.unitsSold}</strong> • AOV: <strong>${formatVnd(row.aov)}</strong><br/>
-            <span style="color:#94a3b8;font-size:10px">Click cột để Cross-filter danh mục</span>
-          </div>`;
+
+          return [
+            `DANH MỤC: ${row.category}`,
+            "",
+            `Doanh thu: ${formatVnd(row.revenue)}`,
+            `Giá vốn: ${formatVnd(row.cost)}`,
+            `Lợi nhuận gộp: ${formatVnd(row.profit)}`,
+            `Biên lợi nhuận: ${row.marginPct.toFixed(2)}%`,
+            `Tỷ trọng doanh thu: ${row.revenueSharePct.toFixed(2)}%`,
+            "",
+            `Số đơn hàng: ${row.orderCount}`,
+            `Số lượng sản phẩm: ${row.unitsSold}`,
+            `AOV: ${formatVnd(row.aov)}`,
+            "",
+            "Bấm vào cột để lọc danh mục",
+          ].join("\n");
         },
       },
+
       legend: {
-        data: ["Doanh thu (Tr₫)", "Giá vốn (Tr₫)", "Biên lợi nhuận (%)"],
-        textStyle: { color: "#94a3b8", fontSize: 11 },
+        type: "scroll",
+        bottom: 5,
+        left: "center",
+        data: [
+          "Doanh thu",
+          "Giá vốn",
+          "Lợi nhuận gộp",
+          "Biên lợi nhuận",
+        ],
+        textStyle: {
+          color: "#94a3b8",
+          fontSize: 11,
+        },
       },
-      grid: { left: 52, right: 52, top: 42, bottom: 32 },
+
+      grid: {
+        left: 65,
+        right: 65,
+        top: 45,
+        bottom: 70,
+      },
+
       xAxis: {
         type: "category",
         data: rows.map((r) => r.category),
-        axisLabel: { color: "#cbd5e1", fontSize: 11 },
-        axisLine: { lineStyle: { color: "#334155" } },
+
+        axisLabel: {
+          color: "#cbd5e1",
+          fontSize: 11,
+          interval: 0,
+          rotate: 25,
+        },
+
+        axisLine: {
+          lineStyle: { color: "#334155" },
+        },
       },
+
       yAxis: [
         {
           type: "value",
-          name: "Triệu ₫",
-          nameTextStyle: { color: "#64748b", fontSize: 10 },
-          axisLabel: { color: "#94a3b8", fontSize: 10 },
-          splitLine: { lineStyle: { color: "#1e293b" } },
+          name: "Triệu đồng",
+          nameTextStyle: {
+            color: "#94a3b8",
+            fontSize: 11,
+          },
+          axisLabel: {
+            color: "#94a3b8",
+            fontSize: 11,
+          },
+          splitLine: {
+            lineStyle: { color: "#1e293b" },
+          },
         },
         {
           type: "value",
-          name: "Margin %",
-          min: 0,
-          max: 40,
-          nameTextStyle: { color: "#fbbf24", fontSize: 10 },
-          axisLabel: { color: "#fbbf24", fontSize: 10, formatter: "{value}%" },
+          name: "Biên lợi nhuận (%)",
+          nameTextStyle: {
+            color: "#fbbf24",
+            fontSize: 11,
+          },
+          axisLabel: {
+            color: "#fbbf24",
+            fontSize: 11,
+            formatter: "{value}%",
+          },
           splitLine: { show: false },
         },
       ],
+
       series: [
         {
-          name: "Doanh thu (Tr₫)",
+          name: "Doanh thu",
           type: "bar",
+          barMaxWidth: 32,
+
           data: rows.map((r) => ({
-            value: Number((r.revenue / 1_000_000).toFixed(2)),
+            value: r.revenue / 1_000_000,
             itemStyle: {
-              color:
+              color: "#06b6d4",
+              opacity:
                 category === "ALL" || category === r.category
-                  ? "#06b6d4"
-                  : "rgba(6,182,212,0.22)",
-              borderRadius: [4, 4, 0, 0],
+                  ? 1
+                  : 0.25,
             },
           })),
         },
         {
-          name: "Giá vốn (Tr₫)",
+          name: "Giá vốn",
           type: "bar",
+          barMaxWidth: 32,
+
           data: rows.map((r) => ({
-            value: Number((r.cost / 1_000_000).toFixed(2)),
+            value: r.cost / 1_000_000,
             itemStyle: {
-              color:
+              color: "#64748b",
+              opacity:
                 category === "ALL" || category === r.category
-                  ? "#475569"
-                  : "rgba(71,85,105,0.22)",
-              borderRadius: [4, 4, 0, 0],
+                  ? 1
+                  : 0.25,
             },
           })),
         },
         {
-          name: "Biên lợi nhuận (%)",
+          name: "Lợi nhuận gộp",
+          type: "bar",
+          barMaxWidth: 32,
+
+          data: rows.map((r) => ({
+            value: r.profit / 1_000_000,
+            itemStyle: {
+              color: r.profit >= 0 ? "#10b981" : "#f43f5e",
+              opacity:
+                category === "ALL" || category === r.category
+                  ? 1
+                  : 0.25,
+            },
+          })),
+        },
+        {
+          name: "Biên lợi nhuận",
           type: "line",
           yAxisIndex: 1,
-          smooth: true,
+          smooth: false,
+          symbol: "circle",
           symbolSize: 8,
-          itemStyle: { color: "#fbbf24" },
-          lineStyle: { width: 3, color: "#fbbf24" },
+
+          itemStyle: {
+            color: "#fbbf24",
+          },
+
+          lineStyle: {
+            width: 3,
+            color: "#fbbf24",
+          },
+
           data: rows.map((r) => r.marginPct),
         },
       ],
     };
   }, [data, category]);
+
+
 
   // ==================== 3. Conversion Funnel Chart ====================
   const funnelOption = useMemo<EChartsOption>(() => {
@@ -965,9 +1085,14 @@ export function AdminDashboardClient() {
                     </p>
                     <DeltaBadge delta={data.kpis.revenueDeltaPct} />
                   </div>
-                  <p className="font-mono text-[11px] text-slate-400">
-                    {data.kpis.orderCount} đơn hợp lệ • AOV: {formatVnd(data.kpis.aov)}
-                  </p>
+                                    <div className="space-y-1 font-mono text-[11px] text-slate-400">
+                    <p>
+                      {data.kpis.orderCount} đơn • {data.kpis.unitsSold} sản phẩm
+                    </p>
+                    <p>
+                      AOV: {formatVnd(data.kpis.aov)}
+                    </p>
+                  </div>
                 </CardContent>
               </Card>
 
@@ -979,13 +1104,18 @@ export function AdminDashboardClient() {
                   </div>
                   <div className="flex items-baseline justify-between gap-2">
                     <p className="font-mono text-2xl font-extrabold text-emerald-400">
-                      {formatVnd(data.kpis.netProfit)}
+                      {formatVnd(data.kpis.grossProfit)}
                     </p>
                     <DeltaBadge delta={data.kpis.profitDeltaPct} />
                   </div>
-                  <p className="font-mono text-[11px] text-amber-300">
-                    Biên lợi nhuận trung bình: {data.kpis.profitMarginPct}%
-                  </p>
+                                    <div className="space-y-1 font-mono text-[11px]">
+                    <p className="text-slate-400">
+                      Tổng giá vốn: {formatVnd(data.kpis.totalCost)}
+                    </p>
+                    <p className="text-amber-300">
+                      Biên lợi nhuận gộp: {data.kpis.profitMarginPct.toFixed(2)}%
+                    </p>
+                  </div>
                 </CardContent>
               </Card>
 
@@ -1043,7 +1173,7 @@ export function AdminDashboardClient() {
                 <CardContent className="space-y-3">
                   <EChartsBox
                     option={categoryOption}
-                    className="h-[320px] w-full"
+                    className="h-[420px] w-full"
                     onChartClick={handleCategoryChartClick}
                   />
                   <div className="flex flex-wrap items-center gap-1.5 border-t border-slate-800 pt-3">
@@ -1081,6 +1211,172 @@ export function AdminDashboardClient() {
             </div>
 
             {/* 4. Row 2: Market Basket Graph + Time-series UTM */}
+
+            {/* Category Financial Analysis Table */}
+            <Card className="min-w-0 border-slate-800 bg-slate-900/80">
+              <CardHeader className="pb-3">
+                <CardTitle className="flex items-center gap-2 text-base text-slate-100">
+                  <BarChart3 className="h-4 w-4 text-emerald-400" />
+                  Bảng phân tích tài chính theo danh mục
+                </CardTitle>
+
+                <p className="text-xs text-slate-400">
+                  So sánh hiệu quả kinh doanh của từng nhóm linh kiện.
+                </p>
+              </CardHeader>
+
+              <CardContent className="space-y-4">
+                <div className="overflow-x-auto rounded-xl border border-slate-800">
+                  <Table>
+                    <TableHeader className="bg-slate-950">
+                      <TableRow className="border-slate-800">
+                        <TableHead>Danh mục</TableHead>
+                        <TableHead className="text-right">
+                          Doanh thu
+                        </TableHead>
+                        <TableHead className="text-right">
+                          Giá vốn
+                        </TableHead>
+                        <TableHead className="text-right">
+                          Lợi nhuận gộp
+                        </TableHead>
+                        <TableHead className="text-right">
+                          Biên lợi nhuận
+                        </TableHead>
+                        <TableHead className="text-right">
+                          Tỷ trọng DT
+                        </TableHead>
+                        <TableHead className="text-right">
+                          Số đơn
+                        </TableHead>
+                        <TableHead className="text-right">
+                          SL sản phẩm
+                        </TableHead>
+                        <TableHead>Chi tiết</TableHead>
+                      </TableRow>
+                    </TableHeader>
+
+                    <TableBody>
+                      {[...data.categoryPerformance]
+                        .sort((a, b) => b.revenue - a.revenue)
+                        .map((row) => (
+                          <TableRow
+                            key={row.category}
+                            className={`border-slate-800 ${
+                              category === row.category
+                                ? "bg-cyan-500/10"
+                                : "hover:bg-slate-800/40"
+                            }`}
+                          >
+                            <TableCell>
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  setCategory((prev) =>
+                                    prev === row.category
+                                      ? "ALL"
+                                      : row.category,
+                                  )
+                                }
+                                className="font-semibold hover:underline"
+                                style={{
+                                  color:
+                                    CATEGORY_COLORS[row.category] ||
+                                    "#cbd5e1",
+                                }}
+                              >
+                                {row.category}
+                              </button>
+                            </TableCell>
+
+                            <TableCell className="text-right font-mono text-cyan-400">
+                              {formatVnd(row.revenue)}
+                            </TableCell>
+
+                            <TableCell className="text-right font-mono text-slate-300">
+                              {formatVnd(row.cost)}
+                            </TableCell>
+
+                            <TableCell
+                              className={`text-right font-mono font-semibold ${
+                                row.profit >= 0
+                                  ? "text-emerald-400"
+                                  : "text-rose-400"
+                              }`}
+                            >
+                              {formatVnd(row.profit)}
+                            </TableCell>
+
+                            <TableCell
+                              className={`text-right font-mono ${
+                                row.marginPct < 0
+                                  ? "text-rose-400"
+                                  : "text-amber-300"
+                              }`}
+                            >
+                              {row.revenue > 0
+                                ? `${row.marginPct.toFixed(2)}%`
+                                : "N/A"}
+                            </TableCell>
+
+                            <TableCell className="text-right font-mono text-purple-300">
+                              {row.revenueSharePct.toFixed(2)}%
+                            </TableCell>
+
+                            <TableCell className="text-right font-mono">
+                              {row.orderCount}
+                            </TableCell>
+
+                            <TableCell className="text-right font-mono">
+                              {row.unitsSold}
+                            </TableCell>
+
+                            <TableCell>
+                              <Button
+                                type="button"
+                                size="xs"
+                                variant="outline"
+                                onClick={() =>
+                                  void openDrilldown(row.category)
+                                }
+                                className="gap-1 border-slate-700 bg-slate-950 text-xs"
+                              >
+                                <ZoomIn className="h-3.5 w-3.5" />
+                                SKU
+                              </Button>
+                            </TableCell>
+                          </TableRow>
+                        ))}
+                    </TableBody>
+                  </Table>
+                </div>
+
+                <div className="rounded-lg border border-slate-800 bg-slate-950/50 p-3 text-xs leading-relaxed text-slate-400">
+                  <p>
+                    • Doanh thu và giá vốn được tính theo đơn giá
+                    tại thời điểm đặt hàng, không sử dụng giá hiện tại.
+                  </p>
+                  <p>
+                    • Lợi nhuận gộp = Doanh thu - Giá vốn.
+                  </p>
+                  <p>
+                    • Biên lợi nhuận = Lợi nhuận gộp / Doanh thu × 100%.
+                  </p>
+                  <p>
+                    • Phạm vi phân tích gồm các đơn hàng có sản phẩm
+                    và chưa bị hủy, không đồng nghĩa với doanh thu
+                    đã thu tiền.
+                  </p>
+                  <p>
+                    • Bảng hiển thị tất cả danh mục trong khoảng
+                    thời gian và nguồn UTM đã chọn.
+                    Bấm tên danh mục để Cross-filter.
+                  </p>
+                </div>
+              </CardContent>
+            </Card>
+
+
             <div className="grid gap-6 lg:grid-cols-12">
               
               <Card className="min-w-0 border-slate-800 bg-slate-900/80 lg:col-span-12">
@@ -1477,17 +1773,21 @@ export function AdminDashboardClient() {
         )
       )}
 
+      
       {/* Drill-down Dialog for Category SKUs */}
       <Dialog
         open={Boolean(drilldownCategory)}
-        onOpenChange={(open) => !open && setDrilldownCategory(null)}
+        onOpenChange={(open) =>
+          !open && setDrilldownCategory(null)
+        }
       >
-        <DialogContent className="max-h-[85vh] overflow-hidden border-slate-800 bg-slate-950 text-slate-100 sm:max-w-4xl">
+        <DialogContent className="max-h-[90vh] overflow-y-auto border-slate-800 bg-slate-950 text-slate-100 sm:max-w-6xl">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2 text-cyan-400">
               <ZoomIn className="h-5 w-5" />
-              Chi tiết hiệu quả kinh doanh theo SKU — Danh mục {drilldownCategory}
+              Chi tiết hiệu quả kinh doanh theo SKU — {drilldownCategory}
             </DialogTitle>
+
             <DialogDescription className="text-slate-400">
               Khoảng thời gian: {range} • UTM: {utmSource}
             </DialogDescription>
@@ -1498,51 +1798,200 @@ export function AdminDashboardClient() {
               <Loader2 className="h-7 w-7 animate-spin text-cyan-400" />
             </div>
           ) : (
-            <div className="max-h-[60vh] overflow-y-auto rounded-xl border border-slate-800">
-              <Table>
-                <TableHeader>
-                  <TableRow className="border-slate-800 bg-slate-900">
-                    <TableHead className="text-xs text-slate-400">SKU / Sản phẩm</TableHead>
-                    <TableHead className="text-right text-xs text-slate-400">Tồn kho</TableHead>
-                    <TableHead className="text-right text-xs text-slate-400">SL bán</TableHead>
-                    <TableHead className="text-right text-xs text-slate-400">Doanh thu</TableHead>
-                    <TableHead className="text-right text-xs text-slate-400">Lợi nhuận</TableHead>
-                    <TableHead className="text-right text-xs text-slate-400">Biên lãi</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody className="text-xs">
-                  {drilldownSkus.map((sku) => (
-                    <TableRow key={sku.id} className="border-slate-800">
-                      <TableCell>
-                        <Link
-                          href={`/products/${sku.slug}`}
-                          className="font-semibold text-slate-100 hover:text-cyan-300"
-                        >
-                          {sku.name}
-                        </Link>
-                        <p className="font-mono text-[11px] text-slate-400">
-                          {sku.sku} • {sku.brand}
-                        </p>
-                      </TableCell>
-                      <TableCell className="text-right font-mono text-slate-200">
-                        {sku.stockQty}
-                      </TableCell>
-                      <TableCell className="text-right font-mono font-bold text-cyan-300">
-                        {sku.unitsSold}
-                      </TableCell>
-                      <TableCell className="text-right font-mono text-slate-100">
-                        {formatVnd(sku.revenue)}
-                      </TableCell>
-                      <TableCell className="text-right font-mono text-emerald-400">
-                        {formatVnd(sku.profit)}
-                      </TableCell>
-                      <TableCell className="text-right font-mono font-bold text-amber-300">
-                        {sku.marginPct}%
-                      </TableCell>
+            <div className="min-w-0 space-y-4">
+
+              <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+                {[
+                  {
+                    label: "Tổng SKU",
+                    value: drilldownSkus.length,
+                    color: "text-cyan-400",
+                  },
+                  {
+                    label: "SKU có bán",
+                    value: drilldownSkus.filter(
+                      (sku) => sku.hasSales,
+                    ).length,
+                    color: "text-emerald-400",
+                  },
+                  {
+                    label: "Tổng doanh thu",
+                    value: formatVnd(
+                      drilldownSkus.reduce(
+                        (sum, sku) => sum + sku.revenue,
+                        0,
+                      ),
+                    ),
+                    color: "text-cyan-400",
+                  },
+                  {
+                    label: "Tổng lợi nhuận gộp",
+                    value: formatVnd(
+                      drilldownSkus.reduce(
+                        (sum, sku) => sum + sku.profit,
+                        0,
+                      ),
+                    ),
+                    color:
+                      drilldownSkus.reduce(
+                        (sum, sku) => sum + sku.profit,
+                        0,
+                      ) >= 0
+                        ? "text-emerald-400"
+                        : "text-rose-400",
+                  },
+                ].map((item) => (
+                  <div
+                    key={item.label}
+                    className="rounded-xl border border-slate-800 bg-slate-900/70 p-3"
+                  >
+                    <p className="text-xs text-slate-400">
+                      {item.label}
+                    </p>
+                    <p
+                      className={`mt-2 break-words font-mono text-lg font-bold ${item.color}`}
+                    >
+                      {item.value}
+                    </p>
+                  </div>
+                ))}
+              </div>
+
+              <div className="max-h-[50vh] overflow-auto rounded-xl border border-slate-800">
+                <Table>
+                  <TableHeader className="sticky top-0 z-10 bg-slate-900">
+                    <TableRow className="border-slate-800">
+                      <TableHead>SKU / Sản phẩm</TableHead>
+                      <TableHead className="text-right">
+                        Tồn kho
+                      </TableHead>
+                      <TableHead className="text-right">
+                        SL bán
+                      </TableHead>
+                      <TableHead className="text-right">
+                        Doanh thu
+                      </TableHead>
+                      <TableHead className="text-right">
+                        Giá vốn
+                      </TableHead>
+                      <TableHead className="text-right">
+                        Lợi nhuận gộp
+                      </TableHead>
+                      <TableHead className="text-right">
+                        Biên thực tế
+                      </TableHead>
+                      <TableHead className="text-right">
+                        Biên dự kiến
+                      </TableHead>
                     </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
+                  </TableHeader>
+
+                  <TableBody className="text-xs">
+                    {drilldownSkus.length === 0 ? (
+                      <TableRow>
+                        <TableCell
+                          colSpan={8}
+                          className="py-10 text-center text-slate-400"
+                        >
+                          Không có dữ liệu sản phẩm.
+                        </TableCell>
+                      </TableRow>
+                    ) : (
+                      drilldownSkus.map((sku) => (
+                        <TableRow
+                          key={sku.id}
+                          className="border-slate-800 hover:bg-slate-800/40"
+                        >
+                          <TableCell className="min-w-[200px] whitespace-normal">
+                            <Link
+                              href={`/products/${sku.slug}`}
+                              className="font-semibold text-slate-100 hover:text-cyan-300"
+                            >
+                              {sku.name}
+                            </Link>
+
+                            <p className="mt-1 font-mono text-[11px] text-slate-400">
+                              {sku.sku} • {sku.brand}
+                            </p>
+
+                            {!sku.hasSales && (
+                              <span className="mt-1 inline-block text-[11px] text-slate-500">
+                                Chưa phát sinh bán hàng
+                              </span>
+                            )}
+                          </TableCell>
+
+                          <TableCell className="text-right font-mono text-slate-200">
+                            {sku.stockQty}
+                          </TableCell>
+
+                          <TableCell className="text-right font-mono font-bold text-cyan-300">
+                            {sku.unitsSold}
+                          </TableCell>
+
+                          <TableCell className="text-right font-mono text-cyan-400">
+                            {formatVnd(sku.revenue)}
+                          </TableCell>
+
+                          <TableCell className="text-right font-mono text-slate-300">
+                            {formatVnd(sku.cost)}
+                          </TableCell>
+
+                          <TableCell
+                            className={`text-right font-mono font-semibold ${
+                              sku.profit >= 0
+                                ? "text-emerald-400"
+                                : "text-rose-400"
+                            }`}
+                          >
+                            {formatVnd(sku.profit)}
+                          </TableCell>
+
+                          <TableCell
+                            className={`text-right font-mono font-bold ${
+                              !sku.hasRevenue
+                                ? "text-slate-500"
+                                : sku.marginPct < 0
+                                  ? "text-rose-400"
+                                  : "text-amber-300"
+                            }`}
+                          >
+                            {sku.hasRevenue
+                              ? `${sku.marginPct.toFixed(2)}%`
+                              : "N/A"}
+                          </TableCell>
+
+                          <TableCell className="text-right font-mono text-purple-300">
+                            {sku.salePrice > 0
+                              ? `${sku.estimatedMarginPct.toFixed(2)}%`
+                              : "N/A"}
+                          </TableCell>
+                        </TableRow>
+                      ))
+                    )}
+                  </TableBody>
+                </Table>
+              </div>
+
+              <div className="rounded-lg border border-slate-800 bg-slate-900/50 p-3 text-xs leading-relaxed text-slate-400">
+                <p>
+                  • Biên thực tế: tính từ doanh thu và giá vốn
+                  tại thời điểm đặt hàng.
+                </p>
+                <p>
+                  • Biên dự kiến: tính từ giá bán và giá vốn
+                  hiện tại của sản phẩm.
+                </p>
+                <p>
+                  • N/A: không có doanh thu dương để xác định
+                  biên lợi nhuận.
+                </p>
+                <p>
+                  • Số liệu không bao gồm đơn hàng đã hủy.
+                  Tồn kho là số lượng hiện tại.
+                </p>
+              </div>
+
             </div>
           )}
         </DialogContent>
@@ -1550,3 +1999,4 @@ export function AdminDashboardClient() {
     </div>
   );
 }
+

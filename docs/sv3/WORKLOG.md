@@ -218,3 +218,78 @@ Các bước kiểm thử được sinh viên trực tiếp thực hiện trên 
 ### Công việc tiếp theo
 
 Giai đoạn 4 – Phân tích doanh thu, lợi nhuận và biên lợi nhuận theo danh mục sản phẩm.
+
+
+## Giai đoạn 4 — Financial Analytics
+
+- Ngày thực hiện: 31/12/2026.
+- Người thực hiện: SV3.
+- Nhánh: `feat/sv3-data-bi`.
+- Trạng thái: Hoàn thành lập trình và kiểm thử.
+
+### Công việc thực hiện
+
+- Rà soát công thức doanh thu, giá vốn, lợi nhuận gộp và biên lợi nhuận.
+- Đối chiếu dữ liệu tài chính bằng MySQL Workbench.
+- Xây dựng module financial-analytics.ts để tái sử dụng logic tính toán.
+- Cải tiến API Analytics và API Drill-down SKU.
+- Bổ sung tổng giá vốn, lợi nhuận gộp và số lượng sản phẩm đã bán.
+- Cải tiến cách tính tỷ lệ tăng trưởng khi kỳ trước bằng 0 hoặc có lợi nhuận âm.
+- Nâng cấp biểu đồ doanh thu, giá vốn, lợi nhuận và biên lợi nhuận theo danh mục.
+- Xây dựng bảng phân tích tài chính cho 8 danh mục linh kiện.
+- Hỗ trợ lọc chéo dữ liệu theo danh mục, thời gian và UTM.
+- Cải tiến giao diện Drill-down SKU, phân biệt biên lợi nhuận thực tế và dự kiến.
+- Xây dựng bộ kiểm thử tự động gồm 30 trường hợp.
+- Kiểm thử tích hợp và kiểm thử hồi quy Market Basket Analysis.
+
+### Các file chính
+
+- `src/lib/financial-analytics.ts`
+- `src/app/api/analytics/route.ts`
+- `src/app/api/analytics/drilldown/route.ts`
+- `src/components/dashboard/admin-dashboard-client.tsx`
+- `scripts/test-financial-analytics.ts`
+
+### Kết quả trên dữ liệu mẫu
+
+| Chỉ số | Giá trị |
+|---|---:|
+| Doanh thu | 818.490.000 VND |
+| Giá vốn | 704.980.000 VND |
+| Lợi nhuận gộp | 113.510.000 VND |
+| Biên lợi nhuận | 13,87% |
+| Số đơn hợp lệ | 25 |
+| Số lượng sản phẩm đã bán | 149 |
+| Giá trị đơn hàng trung bình | 32.739.600 VND |
+
+### Kết quả kiểm thử
+
+- Financial Analytics: 30/30 PASS.
+- Market Basket regression: 12/12 PASS.
+- TypeScript typecheck: PASS.
+- ESLint: PASS.
+- Kiểm thử tích hợp Dashboard: 8/8 PASS.
+- Đối chiếu số liệu tài chính với dữ liệu mẫu MySQL.
+- Không thay đổi dữ liệu database trong quá trình kiểm thử tự động.
+
+### Quy ước và giới hạn
+
+- Doanh thu và giá vốn được tính theo giá tại thời điểm đặt hàng.
+- Loại trừ đơn hàng đã hủy và đơn hàng không có sản phẩm.
+- Lợi nhuận được phân tích là lợi nhuận gộp, chưa trừ các chi phí vận hành.
+- Doanh thu đơn hàng không đồng nghĩa với doanh thu đã thực thu.
+- Biên lợi nhuận dự kiến của SKU được tính theo giá hiện tại.
+- SKU không có doanh thu dương hiển thị N/A cho biên lợi nhuận thực tế.
+- Tổng tỷ trọng doanh thu có thể chênh lệch nhỏ so với 100% do làm tròn.
+- Cần tiếp tục hoàn thiện xử lý request Drill-down đồng thời và trạng thái lỗi riêng trong giai đoạn hoàn thiện Dashboard.
+
+### Minh chứng
+
+- [117 - Financial KPI baseline](images/117-financial-kpi-baseline.png)
+- [118 - Category margin chart baseline](images/118-category-margin-chart-baseline.png)
+- [119 - MySQL category analysis](images/119-financial-mysql-category-analysis.png)
+- [120 - Financial category table](images/120-financial-category-table.png)
+- [121 - Financial category chart](images/121-financial-category-chart.png)
+- [122 - SKU drill-down](images/122-financial-sku-drilldown.png)
+- [123 - Automated tests](images/123-financial-automated-tests.png)
+- [124 - Financial KPI final](images/124-financial-kpi-final.png)

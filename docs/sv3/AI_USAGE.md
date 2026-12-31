@@ -111,3 +111,50 @@ Các đề xuất của AI được kiểm tra trong môi trường dự án tr�
 ### Phạm vi và trách nhiệm
 
 AI được sử dụng để tham khảo phương pháp, hỗ trợ xây dựng mã nguồn, giải thích thuật toán và hướng dẫn kiểm thử. Sinh viên trực tiếp tích hợp, vận hành và kiểm tra kết quả trên môi trường phát triển cá nhân, đồng thời chịu trách nhiệm rà soát và giải thích phần chức năng được triển khai.
+
+
+## Giai đoạn 4 — Financial Analytics
+
+### Công cụ AI sử dụng
+
+- ChatGPT.
+
+### Nội dung AI hỗ trợ
+
+- Phân tích yêu cầu và đề xuất phương pháp tính toán các chỉ số tài chính.
+- Hỗ trợ xây dựng câu truy vấn SQL để đối chiếu dữ liệu.
+- Hỗ trợ viết module financial-analytics.ts.
+- Hướng dẫn cải tiến API Analytics và API Drill-down SKU.
+- Hỗ trợ xây dựng biểu đồ, bảng phân tích tài chính và giao diện chi tiết SKU.
+- Hỗ trợ phân tích và xử lý lỗi TypeScript trong quá trình tích hợp.
+- Hỗ trợ viết bộ kiểm thử tự động gồm 30 trường hợp.
+- Hỗ trợ xây dựng checklist kiểm thử và tài liệu kỹ thuật.
+
+### Công việc sinh viên trực tiếp thực hiện
+
+- Rà soát và tích hợp mã nguồn vào dự án.
+- Thực hiện truy vấn SQL trên MySQL Workbench.
+- Kiểm tra và điều chỉnh mã nguồn theo cấu trúc dự án.
+- Chạy kiểm thử tự động, typecheck và ESLint.
+- Kiểm tra các chỉ số tài chính trên Dashboard.
+- Kiểm tra bộ lọc thời gian, danh mục và UTM.
+- Kiểm tra giao diện Drill-down SKU.
+- Thu thập và lưu trữ ảnh minh chứng.
+- Quản lý mã nguồn trên nhánh feat/sv3-data-bi.
+
+### Kiểm chứng kết quả
+
+- Bộ kiểm thử Financial Analytics đạt 30/30 PASS.
+- Kiểm thử hồi quy Market Basket đạt 12/12 PASS.
+- Kiểm thử tích hợp Dashboard đạt 8/8 PASS.
+- Đối chiếu các chỉ số tài chính với dữ liệu MySQL.
+- Kiểm tra tính nhất quán giữa KPI, bảng danh mục và chi tiết SKU.
+
+### Trách nhiệm sử dụng AI
+
+AI hỗ trợ phân tích, đề xuất giải pháp, viết mã nguồn và
+xây dựng bộ kiểm thử. Sinh viên trực tiếp tích hợp, chạy,
+kiểm tra và xác nhận kết quả trên môi trường dự án.
+
+Sinh viên chịu trách nhiệm về mã nguồn được sử dụng,
+tính chính xác của kết quả và nội dung báo cáo.

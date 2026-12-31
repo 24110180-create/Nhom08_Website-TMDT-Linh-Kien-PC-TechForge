@@ -3,6 +3,12 @@ import { apiServerError, apiSuccess } from "@/lib/api-response";
 import { requireRoleWithAudit } from "@/lib/auth";
 import prisma from "@/lib/prisma";
 import { analyzeMarketBasket } from "@/lib/market-basket";
+import {
+  calculateGrowthPct,
+  calculateItemFinancials,
+  summarizeFinancialOrders,
+  analyzeCategoryFinancials,
+} from "@/lib/financial-analytics";
 const RANGE_DAYS: Record<string, number> = {
   "7d": 7,
   "30d": 30,
@@ -45,10 +51,7 @@ const UTM_SOURCES = [
   "email_remarketing",
 ] as const;
 
-function calcDeltaPct(current: number, previous: number): number | null {
-  if (previous === 0) return current > 0 ? 100 : 0;
-  return Number((((current - previous) / previous) * 100).toFixed(1));
-}
+
 
 export async function GET(request: Request) {
   try {
@@ -130,38 +133,16 @@ export async function GET(request: Request) {
     const currentOrders = allOrdersWindow.filter((o) => o.createdAt >= currentStart);
     const prevOrders = allOrdersWindow.filter((o) => o.createdAt < currentStart);
 
-    // Helper to sum revenue/cost/orders respecting category filter
-    const summarizeOrders = (orders: typeof allOrdersWindow, catFilter: CategoryCode | null) => {
-      let revenue = 0;
-      let cost = 0;
-      let validOrders = 0;
-      let buildOrders = 0;
+        // Financial summary for current and previous periods
+    const currentSummary = summarizeFinancialOrders(
+      currentOrders,
+      categoryFilter,
+    );
 
-      for (const order of orders) {
-        if (order.status === "CANCELLED") continue;
-        const matchingItems = catFilter
-          ? order.items.filter((it) => it.product.category.code === catFilter)
-          : order.items;
-        if (matchingItems.length === 0) continue;
-
-        validOrders += 1;
-        if (order.buildId) buildOrders += 1;
-
-        for (const item of matchingItems) {
-          revenue += Number(item.unitPrice) * item.quantity;
-          cost += Number(item.unitCost) * item.quantity;
-        }
-      }
-
-      const profit = revenue - cost;
-      const marginPct = revenue > 0 ? (profit / revenue) * 100 : 0;
-      const aov = validOrders > 0 ? revenue / validOrders : 0;
-
-      return { revenue, cost, profit, marginPct, validOrders, buildOrders, aov };
-    };
-
-    const currentSummary = summarizeOrders(currentOrders, categoryFilter);
-    const prevSummary = summarizeOrders(prevOrders, categoryFilter);
+    const prevSummary = summarizeFinancialOrders(
+      prevOrders,
+      categoryFilter,
+    );
 
     // Funnel metrics (current & previous)
     const countEvent = (rows: Array<{ eventName: string }>, name: string) =>
@@ -203,56 +184,9 @@ export async function GET(request: Request) {
       (s) => s.severity === "HIGH" || s.severity === "CRITICAL" || s.severity === "MEDIUM",
     ).length;
 
-    // 1. Category Bar+Line data (computed across all 8 categories for current window + UTM filter)
-    const categoryStatsMap = new Map<
-      CategoryCode,
-      {
-        revenue: number;
-        cost: number;
-        unitsSold: number;
-        orderIds: Set<string>;
-      }
-    >();
-    for (const code of VALID_CATEGORIES) {
-      categoryStatsMap.set(code as CategoryCode, {
-        revenue: 0,
-        cost: 0,
-        unitsSold: 0,
-        orderIds: new Set<string>(),
-      });
-    }
-
-    for (const order of currentOrders) {
-      if (order.status === "CANCELLED") continue;
-      for (const item of order.items) {
-        const code = item.product.category.code;
-        const entry = categoryStatsMap.get(code);
-        if (!entry) continue;
-        entry.revenue += Number(item.unitPrice) * item.quantity;
-        entry.cost += Number(item.unitCost) * item.quantity;
-        entry.unitsSold += item.quantity;
-        entry.orderIds.add(order.id);
-      }
-    }
-
-    const categoryPerformance = Array.from(categoryStatsMap.entries()).map(
-      ([category, stat]) => {
-        const profit = stat.revenue - stat.cost;
-        const marginPct = stat.revenue > 0 ? (profit / stat.revenue) * 100 : 0;
-        const orderCount = stat.orderIds.size;
-        const aov = orderCount > 0 ? stat.revenue / orderCount : 0;
-        return {
-          category,
-          revenue: Math.round(stat.revenue),
-          cost: Math.round(stat.cost),
-          profit: Math.round(profit),
-          marginPct: Number(marginPct.toFixed(1)),
-          orderCount,
-          unitsSold: stat.unitsSold,
-          aov: Math.round(aov),
-        };
-      },
-    );
+        // 1. Financial performance by category
+    const categoryPerformance =
+      analyzeCategoryFinancials(currentOrders);
 
     // 2. Market Basket Analysis
     const marketBasket = analyzeMarketBasket(currentOrders, {
@@ -300,9 +234,11 @@ export async function GET(request: Request) {
 
       let ordRev = 0;
       let ordCost = 0;
-      for (const it of matchingItems) {
-        ordRev += Number(it.unitPrice) * it.quantity;
-        ordCost += Number(it.unitCost) * it.quantity;
+            for (const it of matchingItems) {
+        const financials = calculateItemFinancials(it);
+
+        ordRev += financials.revenue;
+        ordCost += financials.cost;
       }
       cell.revenue += ordRev;
       cell.profit += ordRev - ordCost;
@@ -388,13 +324,22 @@ export async function GET(request: Request) {
         severity: severityFilter ?? "ALL",
       },
       kpis: {
-        totalRevenue: Math.round(currentSummary.revenue),
-        revenueDeltaPct: calcDeltaPct(currentSummary.revenue, prevSummary.revenue),
-        netProfit: Math.round(currentSummary.profit),
-        profitMarginPct: Number(currentSummary.marginPct.toFixed(1)),
-        profitDeltaPct: calcDeltaPct(currentSummary.profit, prevSummary.profit),
+                totalRevenue: currentSummary.revenue,
+        totalCost: currentSummary.cost,
+        revenueDeltaPct: calculateGrowthPct(
+          currentSummary.revenue,
+          prevSummary.revenue,
+        ),
+        grossProfit: currentSummary.profit,
+        netProfit: currentSummary.profit,
+        profitMarginPct: currentSummary.marginPct,
+        profitDeltaPct: calculateGrowthPct(
+          currentSummary.profit,
+          prevSummary.profit,
+        ),
         orderCount: currentSummary.validOrders,
-        aov: Math.round(currentSummary.aov),
+        unitsSold: currentSummary.unitsSold,
+        aov: currentSummary.aov,
         buildConversionPct,
         conversionDeltaPct: Number(
           (buildConversionPct - prevBuildConversionPct).toFixed(1),
@@ -409,7 +354,7 @@ export async function GET(request: Request) {
               )
             : 0,
         securityAlertCount,
-        securityDeltaPct: calcDeltaPct(securityAlertCount, prevSecurityAlertCount),
+        securityDeltaPct: calculateGrowthPct(securityAlertCount, prevSecurityAlertCount),
       },
       categoryPerformance,
        marketBasket,

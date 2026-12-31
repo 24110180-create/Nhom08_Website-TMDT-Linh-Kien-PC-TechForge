@@ -6,6 +6,11 @@ import {
 } from "@/lib/api-response";
 import { requireRoleWithAudit } from "@/lib/auth";
 import prisma from "@/lib/prisma";
+import {
+  FINANCIAL_CATEGORIES,
+  calculateMarginPct,
+  calculateItemFinancials,
+} from "@/lib/financial-analytics";
 
 const RANGE_DAYS: Record<string, number> = {
   "7d": 7,
@@ -14,45 +19,65 @@ const RANGE_DAYS: Record<string, number> = {
   "180d": 180,
 };
 
-const VALID_CATEGORIES = new Set<string>([
-  "CPU",
-  "MAINBOARD",
-  "RAM",
-  "VGA",
-  "SSD",
-  "PSU",
-  "CASE",
-  "COOLER",
-]);
+const VALID_CATEGORIES = new Set<string>(
+  FINANCIAL_CATEGORIES,
+);
 
 export async function GET(request: Request) {
   try {
     const auth = await requireRoleWithAudit(request, ["ADMIN"]);
+
     if (auth.errorResponse) return auth.errorResponse;
 
     const { searchParams } = new URL(request.url);
-    const category = (searchParams.get("category") || "").toUpperCase();
+
+    const category = (
+      searchParams.get("category") || ""
+    ).toUpperCase();
+
     const rangeParam = searchParams.get("range") || "180d";
     const utmParam = searchParams.get("utmSource") || "ALL";
 
     if (!VALID_CATEGORIES.has(category)) {
-      return apiValidationError("Danh mục drill-down không hợp lệ.");
+      return apiValidationError(
+        "Danh mục drill-down không hợp lệ.",
+      );
     }
 
     const days = RANGE_DAYS[rangeParam] ?? 180;
-    const start = new Date(Date.now() - days * 24 * 60 * 60 * 1000);
+
+    const now = new Date();
+
+    const start = new Date(
+      now.getTime() - days * 24 * 60 * 60 * 1000,
+    );
 
     const products = await prisma.product.findMany({
-      where: { category: { code: category as CategoryCode } },
+      where: {
+        category: {
+          code: category as CategoryCode,
+        },
+      },
+
       include: {
         orderItems: {
           where: {
             order: {
-              createdAt: { gte: start },
-              status: { not: "CANCELLED" },
-              ...(utmParam !== "ALL" ? { utmSource: utmParam } : {}),
+              createdAt: {
+                gte: start,
+                lte: now,
+              },
+
+              status: {
+                not: "CANCELLED",
+              },
+
+              ...(utmParam !== "ALL"
+                ? { utmSource: utmParam }
+                : {}),
             },
           },
+
           select: {
             orderId: true,
             quantity: true,
@@ -68,24 +93,40 @@ export async function GET(request: Request) {
         let unitsSold = 0;
         let revenue = 0;
         let cost = 0;
+
         const orderSet = new Set<string>();
 
         for (const item of p.orderItems) {
-          unitsSold += item.quantity;
-          revenue += Number(item.unitPrice) * item.quantity;
-          cost += Number(item.unitCost) * item.quantity;
+          const financials = calculateItemFinancials({
+            ...item,
+            product: {
+              category: {
+                code: category as CategoryCode,
+              },
+            },
+          });
+
+          unitsSold += financials.quantity;
+          revenue += financials.revenue;
+          cost += financials.cost;
+
           orderSet.add(item.orderId);
         }
 
         const profit = revenue - cost;
-        const marginPct =
-          revenue > 0
-            ? (profit / revenue) * 100
-            : Number(p.salePrice) > 0
-              ? ((Number(p.salePrice) - Number(p.costPrice)) /
-                  Number(p.salePrice)) *
-                100
-              : 0;
+
+        const salePrice = Number(p.salePrice);
+        const costPrice = Number(p.costPrice);
+
+        const marginPct = calculateMarginPct(
+          revenue,
+          profit,
+        );
+
+        const estimatedMarginPct = calculateMarginPct(
+          salePrice,
+          salePrice - costPrice,
+        );
 
         return {
           id: p.id,
@@ -94,17 +135,30 @@ export async function GET(request: Request) {
           slug: p.slug,
           brand: p.brand,
           stockQty: p.stockQty,
-          salePrice: Number(p.salePrice),
-          costPrice: Number(p.costPrice),
+
+          salePrice,
+          costPrice,
+
           unitsSold,
           orderCount: orderSet.size,
+
           revenue: Math.round(revenue),
           cost: Math.round(cost),
           profit: Math.round(profit),
-          marginPct: Number(marginPct.toFixed(1)),
+
+          marginPct,
+          estimatedMarginPct,
+
+          hasSales: orderSet.size > 0,
+          hasRevenue: revenue > 0,
         };
       })
-      .sort((a, b) => b.revenue - a.revenue || b.unitsSold - a.unitsSold);
+      .sort(
+        (a, b) =>
+          b.revenue - a.revenue ||
+          b.unitsSold - a.unitsSold ||
+          a.sku.localeCompare(b.sku),
+      );
 
     return apiSuccess({
       category,
@@ -112,8 +166,13 @@ export async function GET(request: Request) {
       utmSource: utmParam,
       skus,
     });
+
   } catch (error) {
-    console.error("[GET /api/analytics/drilldown]", error);
+    console.error(
+      "[GET /api/analytics/drilldown]",
+      error,
+    );
+
     return apiServerError();
   }
 }
