@@ -420,6 +420,7 @@ Tổng kết quả bao gồm 86 lượt kiểm thử thủ công và 62 kiểm t
 | 143 | Responsive Tablet | [Ảnh 143](images/143-dashboard-responsive-tablet.png) |
 | 144 | Kiểm thử hồi quy | [Ảnh 144](images/144-dashboard-regression-tests.png) |
 | 145 | Dashboard hoàn chỉnh | [Ảnh 145](images/145-dashboard-integration-final.png) |
+| 146 | Commit và push giai đoạn 6 | [Ảnh 146](images/146-dashboard-commit-push.png) |
 
 ### 5. Kết luận
 
