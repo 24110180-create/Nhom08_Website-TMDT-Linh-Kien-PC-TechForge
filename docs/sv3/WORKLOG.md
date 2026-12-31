@@ -428,3 +428,60 @@ Hoàn thành các chức năng phân tích và cải thiện trải nghiệm s�
 
 Chưa thực hiện production build và kiểm thử tích hợp toàn hệ thống trong giai đoạn này. Các nội dung đó sẽ được thực hiện ở giai đoạn 7.
 
+## Giai đoạn 7 – Kiểm thử tích hợp, bảo mật và Production Build
+
+**Trạng thái:** Hoàn thành kiểm thử, chuẩn bị commit và push.
+
+### Công việc thực hiện
+
+- Kiểm tra môi trường phát triển, Git và dữ liệu MySQL.
+- Kiểm thử phân quyền ADMIN, STAFF, CUSTOMER và Guest.
+- Khắc phục lỗi API trả về HTML thay vì JSON khi truy cập trái quyền.
+- Bổ sung escape HTML cho trang thông báo từ chối truy cập.
+- Kiểm thử Authentication, Authorization, CSRF, Validation và Rate Limit.
+- Xây dựng các script kiểm thử CSRF và Rate Limit.
+- Kiểm thử tích hợp 6 luồng nghiệp vụ thuộc phạm vi SV3.
+- Đối chiếu dữ liệu Dashboard với kết quả truy vấn MySQL.
+- Kiểm tra tính toàn vẹn dữ liệu và số lượng bản ghi nghiệp vụ.
+- Chạy kiểm thử hồi quy, Verify System, Typecheck và Lint.
+- Build dự án và kiểm thử ứng dụng ở chế độ production trên localhost.
+- Rà soát các giới hạn kỹ thuật trước khi bàn giao.
+
+### Kết quả kiểm thử
+
+| Hạng mục | Kết quả |
+|---|---|
+| RBAC | 22/22 PASS |
+| Bảo mật API | 45/45 PASS |
+| Tích hợp nghiệp vụ | 6/6 luồng PASS |
+| Toàn vẹn dữ liệu | 7/7 PASS |
+| Kiểm thử hồi quy tự động | 85/85 PASS |
+| Verify System | 12/12 PASS |
+| Typecheck | PASS |
+| Lint | PASS |
+| Production Build | PASS |
+| Production Smoke Test | 12/12 PASS |
+
+Các kết quả hồi quy có bao gồm những ca kiểm thử đã thực hiện trước đó, không cộng trùng thành số lượng ca kiểm thử mới.
+
+### Kết quả dữ liệu
+
+- Product: 64 bản ghi.
+- Order: 30 bản ghi.
+- OrderItem: 177 bản ghi.
+- Payment: 30 bản ghi.
+- EventLog và SecurityLog tăng theo hoạt động kiểm thử.
+- Không phát hiện dữ liệu mồ côi hoặc giá trị bất hợp lệ trong phạm vi các truy vấn kiểm tra.
+
+### Giới hạn và hướng phát triển
+
+- Chưa kiểm thử tải lớn hoặc triển khai trên hosting thực tế.
+- Chưa kiểm thử Upstash Redis và giao dịch VNPay thực tế.
+- Kiểm thử CSRF chưa bao phủ đầy đủ HTTP end-to-end.
+- Build PC Conversion dựa trên session và sự kiện theo dõi.
+- Financial Analytics phản ánh lợi nhuận gộp, chưa phải lợi nhuận ròng.
+- Các vấn đề tiềm ẩn thuộc API backend dùng chung cần phối hợp với thành viên phụ trách.
+
+### Minh chứng
+
+Ảnh minh chứng được lưu trong thư mục `docs/sv3/images/`, từ ảnh 147 đến ảnh 160.

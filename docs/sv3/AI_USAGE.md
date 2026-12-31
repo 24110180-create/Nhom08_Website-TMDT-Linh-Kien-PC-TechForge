@@ -236,3 +236,35 @@ Các nội dung do AI đề xuất được kiểm tra thông qua quá trình tr
 - Số liệu checksum phản ánh trạng thái lưu trong cơ sở dữ liệu và nhật ký bảo mật, không thay thế việc xác minh giao dịch VNPay thực tế.
 - Kiểm thử tích hợp toàn hệ thống sẽ được tiếp tục ở giai đoạn 7.
 
+## Giai đoạn 7 – Kiểm thử tích hợp, bảo mật và Production Build
+
+**Công cụ AI sử dụng:** ChatGPT.
+
+### Nội dung AI hỗ trợ
+
+- Đề xuất kế hoạch kiểm thử tích hợp và kiểm thử bảo mật hệ thống.
+- Hỗ trợ phân tích nguyên nhân API trả về HTML thay vì JSON khi truy cập trái quyền.
+- Đề xuất mã nguồn sửa lỗi RBAC và escape HTML.
+- Hỗ trợ xây dựng các script kiểm thử CSRF, CSRF Integration và Rate Limit.
+- Hỗ trợ xây dựng câu truy vấn SQL đối chiếu dữ liệu và kiểm tra tính toàn vẹn cơ sở dữ liệu.
+- Hướng dẫn kiểm thử phân quyền, kiểm tra API và đối chiếu kết quả Dashboard.
+- Hướng dẫn chạy kiểm thử hồi quy, Verify System, Typecheck, Lint và Production Build.
+- Hỗ trợ xác định các giới hạn kỹ thuật và tổng hợp tài liệu kiểm thử.
+
+### Nội dung sinh viên trực tiếp thực hiện
+
+- Kiểm tra và áp dụng mã nguồn được đề xuất vào dự án.
+- Thực hiện chỉnh sửa mã nguồn trên nhánh cá nhân.
+- Trực tiếp chạy các script kiểm thử và kiểm tra kết quả trên terminal.
+- Kiểm thử các vai trò người dùng và chức năng trên trình duyệt.
+- Thực hiện truy vấn SQL bằng MySQL Workbench và đối chiếu kết quả.
+- Kiểm tra tính nhất quán của dữ liệu trước và sau kiểm thử.
+- Thực hiện Production Build và kiểm thử ứng dụng ở chế độ production trên localhost.
+- Thu thập ảnh minh chứng và cập nhật tài liệu dự án.
+
+### Đánh giá việc sử dụng AI
+
+AI được sử dụng để hỗ trợ phân tích lỗi, đề xuất giải pháp, xây dựng mã nguồn kiểm thử và tổng hợp tài liệu. Sinh viên trực tiếp áp dụng, thực thi và kiểm tra kết quả trên môi trường phát triển của dự án.
+
+Các kết quả kiểm thử được ghi nhận dựa trên quá trình thực hiện thực tế. Những chức năng và môi trường chưa được kiểm thử đầy đủ được ghi rõ trong báo cáo, không sử dụng kết quả giả định để thay thế kết quả thực nghiệm.
+

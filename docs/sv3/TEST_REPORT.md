@@ -655,3 +655,110 @@ Kết quả được tổng hợp từ các checklist kiểm thử và xác nh�
 
 **Kết luận:** Các nội dung kiểm thử thuộc phạm vi giai đoạn 6 đã đạt kết quả mong đợi.
 
+## Giai đoạn 7 – Báo cáo kiểm thử tích hợp toàn hệ thống
+
+### 1. Môi trường kiểm thử
+
+- Hệ điều hành: Windows.
+- IDE: Visual Studio Code.
+- Cơ sở dữ liệu: MySQL – techforge_pc.
+- Công cụ quản lý cơ sở dữ liệu: MySQL Workbench.
+- Nhánh Git: feat/sv3-data-bi.
+- Môi trường chạy: Development và Production trên localhost.
+
+### 2. Kiểm thử phân quyền RBAC
+
+| Hạng mục | Số ca | PASS | FAIL |
+|---|---:|---:|---:|
+| Phân quyền truy cập API | 16 | 16 | 0 |
+| Truy cập trang quản trị trái quyền | 6 | 6 | 0 |
+| **Tổng cộng** | **22** | **22** | **0** |
+
+Phát hiện và khắc phục lỗi API trả về HTML thay vì JSON khi người dùng không có quyền truy cập. Kiểm thử lại sau khi sửa lỗi cho kết quả đúng với mã trạng thái HTTP và cấu trúc phản hồi API.
+
+### 3. Kiểm thử bảo mật
+
+| Hạng mục | Số ca | PASS | FAIL |
+|---|---:|---:|---:|
+| Invalid Authentication Token | 4 | 4 | 0 |
+| Unauthorized Mutation | 4 | 4 | 0 |
+| CSRF Unit Test | 10 | 10 | 0 |
+| CSRF Integration Test | 3 | 3 | 0 |
+| Input Validation | 7 | 7 | 0 |
+| Rate Limit Unit Test | 10 | 10 | 0 |
+| Rate Limit Login API | 7 | 7 | 0 |
+| **Tổng cộng** | **45** | **45** | **0** |
+
+Kiểm thử CSRF Integration được thực hiện bằng cách gọi trực tiếp hàm bảo vệ. Kiểm thử Rate Limit tự động sử dụng cơ chế lưu trữ nội bộ. Các trường hợp Input Validation kiểm tra khả năng từ chối payload không hợp lệ, chưa cô lập đầy đủ từng trường dữ liệu.
+
+### 4. Kiểm thử tích hợp nghiệp vụ
+
+| Luồng nghiệp vụ | Kết quả |
+|---|---|
+| Đồng bộ quản lý sản phẩm và cửa hàng | PASS |
+| Quản lý đơn hàng và phân quyền dữ liệu tài chính | PASS |
+| Market Basket và đối chiếu SQL | PASS |
+| Financial Analytics và đối chiếu SQL | PASS |
+| Build PC Conversion Funnel | PASS |
+| Security Dashboard và SecurityLog | PASS |
+
+Kết quả: 6/6 luồng nghiệp vụ đạt yêu cầu trong phạm vi kiểm thử.
+
+### 5. Kiểm tra tính toàn vẹn dữ liệu
+
+| Hạng mục | Số lỗi phát hiện |
+|---|---:|
+| OrderItem thiếu Order | 0 |
+| OrderItem thiếu Product | 0 |
+| Payment thiếu Order | 0 |
+| Product thiếu Category | 0 |
+| Giá trị OrderItem không hợp lệ | 0 |
+| Giá sản phẩm âm | 0 |
+| Số tiền thanh toán âm | 0 |
+
+Kết quả: 7/7 kiểm tra PASS.
+
+Số lượng bản ghi nghiệp vụ sau kiểm thử được giữ nguyên: 64 Product, 30 Order, 177 OrderItem và 30 Payment.
+
+### 6. Kiểm thử hồi quy tự động
+
+| Script kiểm thử | Số ca | PASS | FAIL |
+|---|---:|---:|---:|
+| test-market-basket.ts | 12 | 12 | 0 |
+| test-financial-analytics.ts | 30 | 30 | 0 |
+| test-build-conversion.ts | 20 | 20 | 0 |
+| test-csrf.ts | 10 | 10 | 0 |
+| test-csrf-integration.ts | 3 | 3 | 0 |
+| test-rate-limit.ts | 10 | 10 | 0 |
+| **Tổng cộng** | **85** | **85** | **0** |
+
+### 7. Kiểm thử tổng hợp và Production
+
+| Hạng mục | Kết quả |
+|---|---|
+| npm run verify | 12/12 PASS |
+| npm run typecheck | PASS |
+| npm run lint | PASS |
+| npm run build | PASS |
+| npm run start | PASS |
+| Production Smoke Test | 12/12 PASS |
+
+Ứng dụng được kiểm tra ở chế độ production trên localhost, bao gồm đăng nhập, Dashboard, bộ lọc, biểu đồ, SKU Drilldown, quản lý sản phẩm, quản lý đơn hàng, đăng xuất và kiểm soát truy cập của Guest.
+
+### 8. Giới hạn kiểm thử
+
+- Chưa thực hiện kiểm thử tải lớn và truy cập đồng thời.
+- Chưa kiểm thử Upstash Redis và giao dịch VNPay thực tế.
+- Chưa triển khai production trên hosting.
+- Chưa kiểm thử CSRF HTTP end-to-end đầy đủ.
+- Chưa xác minh độc lập sự kiện purchase với giao dịch thanh toán.
+- Các vấn đề tiềm ẩn của API backend dùng chung cần phối hợp với thành viên phụ trách.
+
+### 9. Kết luận
+
+Các hạng mục kiểm thử trong phạm vi giai đoạn 7 đã đạt kết quả mong đợi sau khi khắc phục lỗi phát hiện trong quá trình thực hiện.
+
+Các nhóm kiểm thử hồi quy và Verify System có thể bao gồm những chức năng hoặc ca kiểm thử đã được thực hiện trước đó. Vì vậy, không cộng dồn các nhóm kết quả thành tổng số ca kiểm thử độc lập.
+
+Minh chứng kiểm thử được lưu tại `docs/sv3/images/`, từ ảnh 147 đến ảnh 160.
+
