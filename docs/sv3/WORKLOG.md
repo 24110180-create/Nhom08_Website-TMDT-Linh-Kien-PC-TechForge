@@ -346,3 +346,84 @@ Giai đoạn 4 – Phân tích doanh thu, lợi nhuận và biên lợi nhuận 
 - [127 – Kiểm thử Event Tracking và UTM](images/127-build-conversion-event-tracking.png)
 - [128 – Kết quả kiểm thử tự động](images/128-build-conversion-automated-tests.png)
 - [129 – Dashboard Conversion Funnel hoàn chỉnh](images/129-build-conversion-dashboard-final.png)
+
+## Giai đoạn 6 — Hoàn thiện Dashboard và trải nghiệm quản trị
+
+**Ngày thực hiện:** 01/01/2027
+
+**Trạng thái:** Hoàn thành triển khai và kiểm thử Dashboard.
+
+### 1. Công việc đã thực hiện
+
+- Xây dựng thanh điều hướng Admin, hiển thị chức năng theo vai trò ADMIN và STAFF.
+- Hoàn thiện bộ lọc thời gian, danh mục, UTM, Severity và cơ chế Cross-filter.
+- Bổ sung hiển thị và xóa từng bộ lọc đang áp dụng.
+- Cải thiện biểu đồ doanh thu theo nguồn UTM, bổ sung bảng phân tích doanh thu, lợi nhuận, biên lợi nhuận, số đơn hàng, AOV và tỷ trọng doanh thu.
+- Cải thiện Security Dashboard, biểu đồ phân bố sự kiện bảo mật và bảng Security Log.
+- Phân biệt số liệu thanh toán VNPay, trạng thái checksum được lưu trong cơ sở dữ liệu và số sự kiện checksum không hợp lệ.
+- Bổ sung Loading, Error, Retry và Empty State.
+- Sử dụng AbortController để hủy request phân tích cũ, hạn chế tình trạng dữ liệu trả về không đúng bộ lọc.
+- Cải thiện SKU Drilldown, hủy request khi đóng hộp thoại hoặc chuyển danh mục.
+- Kiểm tra giao diện Responsive trên Mobile, Tablet và Desktop.
+- Khắc phục lỗi Blocking Route tại HomeCatalogContent bằng connection() của Next.js.
+
+### 2. Các file chính được cập nhật
+
+- `src/app/admin/layout.tsx`
+- `src/app/api/analytics/route.ts`
+- `src/components/dashboard/admin-dashboard-client.tsx`
+- `src/app/page.tsx`
+
+Thay đổi tại trang chủ là bản sửa lỗi phát hiện trong quá trình kiểm thử điều hướng, thuộc phạm vi mã nguồn dùng chung và cần được thông báo cho nhóm.
+
+### 3. Kết quả kiểm thử
+
+| Hạng mục | Kết quả |
+|---|---:|
+| Điều hướng ADMIN | 7/7 PASS |
+| Điều hướng STAFF | 6/6 PASS |
+| Bộ lọc và Cross-filter | 10/10 PASS |
+| Phân tích UTM | 9/9 PASS |
+| Bộ lọc Severity | 8/8 PASS |
+| Security Dashboard | 12/12 PASS |
+| Dashboard Loading, Error, Retry | 5/5 PASS |
+| SKU Drilldown | 8/8 PASS |
+| Responsive Mobile | 7/7 PASS |
+| Responsive Tablet | 5/5 PASS |
+| Responsive Desktop | 5/5 PASS |
+| Kiểm thử tích hợp Dashboard | 14/14 PASS |
+| Kiểm thử hồi quy Market Basket | 12/12 PASS |
+| Kiểm thử hồi quy Financial Analytics | 30/30 PASS |
+| Kiểm thử hồi quy Build PC Conversion | 20/20 PASS |
+| **Tổng lượt kiểm thử** | **148/148 PASS** |
+
+TypeScript Typecheck và ESLint đều thực hiện thành công.
+
+Tổng kết quả bao gồm 86 lượt kiểm thử thủ công và 62 kiểm thử tự động hồi quy. Một số chức năng được kiểm tra lại trong nhiều nhóm kiểm thử.
+
+### 4. Minh chứng
+
+| STT | Nội dung | Minh chứng |
+|---|---|---|
+| 131 | Điều hướng ADMIN | [Ảnh 131](images/131-admin-navigation-admin.png) |
+| 132 | Điều hướng STAFF | [Ảnh 132](images/132-admin-navigation-staff.png) |
+| 133 | Dashboard Cross-filter | [Ảnh 133](images/133-dashboard-cross-filtering.png) |
+| 134 | Đối chiếu UTM với MySQL | [Ảnh 134](images/134-utm-mysql-validation.png) |
+| 135 | Giao diện phân tích UTM | [Ảnh 135](images/135-utm-analytics-final.png) |
+| 136 | Đối chiếu Security Log | [Ảnh 136](images/136-security-log-mysql-validation.png) |
+| 137 | Đối chiếu dữ liệu thanh toán | [Ảnh 137](images/137-payment-integrity-mysql-validation.png) |
+| 138 | Security Dashboard hoàn chỉnh | [Ảnh 138](images/138-security-dashboard-final.png) |
+| 139 | Dashboard Loading | [Ảnh 139](images/139-dashboard-loading.png) |
+| 140 | Dashboard Error và Retry | [Ảnh 140](images/140-dashboard-error-retry.png) |
+| 141 | SKU Drilldown Error và Retry | [Ảnh 141](images/141-sku-drilldown-error-retry.png) |
+| 142 | Responsive Mobile | [Ảnh 142](images/142-dashboard-responsive-mobile.png) |
+| 143 | Responsive Tablet | [Ảnh 143](images/143-dashboard-responsive-tablet.png) |
+| 144 | Kiểm thử hồi quy | [Ảnh 144](images/144-dashboard-regression-tests.png) |
+| 145 | Dashboard hoàn chỉnh | [Ảnh 145](images/145-dashboard-integration-final.png) |
+
+### 5. Kết luận
+
+Hoàn thành các chức năng phân tích và cải thiện trải nghiệm sử dụng Dashboard theo phạm vi giai đoạn 6. Các kiểm thử thủ công và kiểm thử hồi quy đã thực hiện đều đạt kết quả mong đợi.
+
+Chưa thực hiện production build và kiểm thử tích hợp toàn hệ thống trong giai đoạn này. Các nội dung đó sẽ được thực hiện ở giai đoạn 7.
+

@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import {
   Activity,
@@ -16,6 +16,7 @@ import {
   ShieldAlert,
   ShieldCheck,
   TrendingUp,
+  X,
   ZoomIn,
 } from "lucide-react";
 import { toast } from "sonner";
@@ -128,12 +129,17 @@ interface AnalyticsResponse {
       highCount: number;
     }>;
     paymentIntegrity: {
-      totalPayments: number;
-      failedPayments: number;
-      paymentErrorRatePct: number;
-      invalidChecksumEvents: number;
-      checksumErrorRatePct: number;
-    };
+  totalPayments: number;
+  failedPayments: number;
+  paymentErrorRatePct: number;
+
+  totalVnpayPayments: number;
+  validVnpayChecksumPayments: number;
+  unverifiedVnpayChecksumPayments: number;
+  vnpayChecksumValidRatePct: number;
+
+  invalidChecksumEvents: number;
+};
     logs: Array<{
       id: string;
       eventType: string;
@@ -260,78 +266,155 @@ export function AdminDashboardClient() {
   const [drilldownCategory, setDrilldownCategory] = useState<string | null>(null);
   const [drilldownSkus, setDrilldownSkus] = useState<DrilldownSku[]>([]);
   const [drilldownLoading, setDrilldownLoading] = useState(false);
+  const [drilldownError, setDrilldownError] =
+  useState<string | null>(null);
+
+const drilldownAbortRef =
+  useRef<AbortController | null>(null);
+
+useEffect(() => {
+  return () => {
+    drilldownAbortRef.current?.abort();
+  };
+}, []);
 
   const fetchAnalytics = () => {
-    setLoading(true);
-    setRefreshTick((t) => t + 1);
-  };
+  setRefreshTick((t) => t + 1);
+};
 
-  useEffect(() => {
-    let cancelled = false;
+useEffect(() => {
+  const controller = new AbortController();
+  let cancelled = false;
+
+  const loadAnalytics = async () => {
+    setLoading(true);
+    setErrorMsg(null);
+    setData(null);
+
     const qs = new URLSearchParams({
       range,
       category,
       utmSource,
       severity,
     });
-    fetch(`/api/analytics?${qs.toString()}`, { cache: "no-store" })
-      .then((res) => res.json())
-      .then(
-        (json: {
-          success: boolean;
-          error?: string;
-          data?: AnalyticsResponse;
-        }) => {
-          if (cancelled) return;
-          if (!json.success || !json.data) {
-            setErrorMsg(json.error || "Không thể tải dữ liệu phân tích.");
-          } else {
-            setErrorMsg(null);
-            setData(json.data);
-          }
-        },
-      )
-      .catch(() => {
-        if (!cancelled) setErrorMsg("Lỗi kết nối máy chủ phân tích.");
-      })
-      .finally(() => {
-        if (!cancelled) setLoading(false);
-      });
 
-    return () => {
-      cancelled = true;
-    };
-  }, [range, category, utmSource, severity, refreshTick]);
-
-    const openDrilldown = async (targetCat: string) => {
-    setDrilldownCategory(targetCat);
-    setDrilldownSkus([]);
-    setDrilldownLoading(true);
     try {
-      const qs = new URLSearchParams({
-        category: targetCat,
-        range,
-        utmSource,
-      });
-      const res = await fetch(`/api/analytics/drilldown?${qs.toString()}`, {
-        cache: "no-store",
-      });
-      const json = (await res.json()) as {
+      const res = await fetch(
+        `/api/analytics?${qs.toString()}`,
+        {
+          cache: "no-store",
+          signal: controller.signal,
+        },
+      );
+
+      const json: {
         success: boolean;
         error?: string;
-        data?: { skus: DrilldownSku[] };
-      };
-      if (!json.success || !json.data) {
-        toast.error(json.error || "Không thể tải chi tiết danh mục.");
+        data?: AnalyticsResponse;
+      } = await res.json();
+
+      if (cancelled || controller.signal.aborted) {
         return;
       }
-      setDrilldownSkus(json.data.skus);
+
+      if (!res.ok || !json.success || !json.data) {
+        setErrorMsg(
+          json.error ||
+            `Không thể tải dữ liệu phân tích (${res.status}).`,
+        );
+        return;
+      }
+
+      setData(json.data);
     } catch {
-      toast.error("Lỗi khi tải chi tiết SKU.");
+      if (cancelled || controller.signal.aborted) {
+        return;
+      }
+
+      setErrorMsg(
+        "Lỗi kết nối máy chủ phân tích. Vui lòng thử lại.",
+      );
     } finally {
-      setDrilldownLoading(false);
+      if (!cancelled && !controller.signal.aborted) {
+        setLoading(false);
+      }
     }
   };
+
+  void loadAnalytics();
+
+  return () => {
+    cancelled = true;
+    controller.abort();
+  };
+}, [range, category, utmSource, severity, refreshTick]);
+    const openDrilldown = async (targetCat: string) => {
+  drilldownAbortRef.current?.abort();
+
+  const controller = new AbortController();
+  drilldownAbortRef.current = controller;
+
+  setDrilldownCategory(targetCat);
+  setDrilldownSkus([]);
+  setDrilldownError(null);
+  setDrilldownLoading(true);
+
+  try {
+    const qs = new URLSearchParams({
+      category: targetCat,
+      range,
+      utmSource,
+    });
+
+    const res = await fetch(
+      `/api/analytics/drilldown?${qs.toString()}`,
+      {
+        cache: "no-store",
+        signal: controller.signal,
+      },
+    );
+
+    const json = (await res.json()) as {
+      success: boolean;
+      error?: string;
+      data?: { skus: DrilldownSku[] };
+    };
+
+    if (controller.signal.aborted) return;
+
+    if (!res.ok || !json.success || !json.data) {
+      setDrilldownError(
+        json.error || "Không thể tải chi tiết danh mục.",
+      );
+      return;
+    }
+
+    setDrilldownSkus(json.data.skus);
+  } catch {
+    if (controller.signal.aborted) return;
+
+    setDrilldownError(
+      "Lỗi kết nối khi tải chi tiết SKU. Vui lòng thử lại.",
+    );
+  } finally {
+    if (
+      !controller.signal.aborted &&
+      drilldownAbortRef.current === controller
+    ) {
+      setDrilldownLoading(false);
+      drilldownAbortRef.current = null;
+    }
+  }
+};
+  const closeDrilldown = () => {
+  drilldownAbortRef.current?.abort();
+  drilldownAbortRef.current = null;
+
+  setDrilldownCategory(null);
+  setDrilldownSkus([]);
+  setDrilldownError(null);
+  setDrilldownLoading(false);
+};
 
   const resetFilters = () => {
     setRange("180d");
@@ -872,124 +955,324 @@ export function AdminDashboardClient() {
 
   // ==================== 4. Time-series Stacked Bar by UTM Source ====================
   const timeSeriesOption = useMemo<EChartsOption>(() => {
-    if (!data) return {};
-    const { buckets, series } = data.timeSeries;
+  if (!data) return {};
+
+  const { buckets, series } = data.timeSeries;
+
+  return {
+    backgroundColor: "transparent",
+
+    tooltip: {
+      trigger: "item",
+      renderMode: "richText",
+      confine: true,
+      backgroundColor: "#020617",
+      borderColor: "#334155",
+      padding: 12,
+
+      textStyle: {
+        color: "#f8fafc",
+        fontSize: 12,
+        lineHeight: 22,
+      },
+
+      formatter: (params: unknown) => {
+        const p = params as {
+          dataIndex?: number;
+          seriesName?: string;
+        };
+
+        const index = p.dataIndex ?? 0;
+
+        const channel = series.find(
+          (s) => s.utmSource === p.seriesName,
+        );
+
+        const point = channel?.points[index];
+
+        if (!channel || !point) return "";
+
+        return [
+          `THỜI GIAN: ${buckets[index] || ""}`,
+          `Kênh UTM: ${channel.utmSource}`,
+          "",
+          `Doanh thu: ${formatVnd(point.revenue)}`,
+          `Lợi nhuận gộp: ${formatVnd(point.profit)}`,
+          `Số đơn hàng: ${point.orders}`,
+          `AOV: ${formatVnd(point.aov)}`,
+          "",
+          "Bấm vào cột để lọc nguồn UTM",
+        ].join("\n");
+      },
+    },
+
+    legend: {
+      type: "scroll",
+      data: series.map((s) => s.utmSource),
+      bottom: 8,
+      left: "center",
+      itemWidth: 14,
+      itemHeight: 12,
+      itemGap: 16,
+
+      textStyle: {
+        color: "#94a3b8",
+        fontSize: 11,
+      },
+
+      pageTextStyle: {
+        color: "#94a3b8",
+      },
+
+      pageIconColor: "#22d3ee",
+      pageIconInactiveColor: "#475569",
+    },
+
+    grid: {
+      left: 65,
+      right: 30,
+      top: 45,
+      bottom: 85,
+    },
+
+    xAxis: {
+      type: "category",
+      data: buckets,
+
+      axisLabel: {
+        color: "#cbd5e1",
+        fontSize: 11,
+        rotate: data.timeSeries.granularity === "day" ? 30 : 0,
+        hideOverlap: true,
+      },
+
+      axisLine: {
+        lineStyle: {
+          color: "#334155",
+        },
+      },
+    },
+
+    yAxis: {
+      type: "value",
+      name: "Triệu đồng",
+
+      nameTextStyle: {
+        color: "#94a3b8",
+        fontSize: 11,
+      },
+
+      axisLabel: {
+        color: "#94a3b8",
+        fontSize: 11,
+      },
+
+      splitLine: {
+        lineStyle: {
+          color: "#1e293b",
+        },
+      },
+    },
+
+    series: series.map((s) => ({
+      name: s.utmSource,
+      type: "bar",
+      stack: "utm",
+      barMaxWidth: 80,
+
+      emphasis: {
+        focus: "self",
+      },
+
+      itemStyle: {
+        color: UTM_COLORS[s.utmSource] || "#38bdf8",
+
+        opacity:
+          utmSource === "ALL" ||
+          utmSource === s.utmSource
+            ? 1
+            : 0.25,
+      },
+
+      data: s.points.map(
+        (pt) => pt.revenue / 1_000_000,
+      ),
+    })),
+  };
+}, [data, utmSource]);
+const utmSummary = useMemo(() => {
+  if (!data) return [];
+
+  const rows = data.timeSeries.series.map((channel) => {
+    const revenue = channel.points.reduce(
+      (sum, point) => sum + point.revenue,
+      0,
+    );
+
+    const profit = channel.points.reduce(
+      (sum, point) => sum + point.profit,
+      0,
+    );
+
+    const orders = channel.points.reduce(
+      (sum, point) => sum + point.orders,
+      0,
+    );
 
     return {
-      backgroundColor: "transparent",
-      tooltip: {
-        trigger: "axis",
-        axisPointer: { type: "shadow" },
-        backgroundColor: "#020617",
-        borderColor: "#1e293b",
-        textStyle: { color: "#f8fafc", fontSize: 12 },
-        formatter: (params: unknown) => {
-          const arr = Array.isArray(params) ? params : [];
-          if (arr.length === 0) return "";
-          const bIdx = (arr[0] as { dataIndex?: number }).dataIndex ?? 0;
-          const bucketLabel = buckets[bIdx] || "";
-          const lines = series.map((s) => {
-            const pt = s.points[bIdx];
-            if (!pt || pt.orders === 0) return null;
-            return `<div style="display:flex;justify-content:space-between;gap:12px">
-              <span style="color:${UTM_COLORS[s.utmSource] || "#cbd5e1"}">● ${s.utmSource}</span>
-              <span>${formatVnd(pt.revenue)} (${pt.orders} đơn | Lãi ${formatVnd(pt.profit)} | AOV ${formatVnd(pt.aov)})</span>
-            </div>`;
-          }).filter(Boolean);
-          return `<div>
-            <strong style="color:#22d3ee">${bucketLabel}</strong>
-            <div style="margin-top:4px">${lines.join("") || "Không có đơn"}</div>
-            <span style="color:#94a3b8;font-size:10px">Click cột để Cross-filter UTM</span>
-          </div>`;
-        },
-      },
-      legend: {
-        data: series.map((s) => s.utmSource),
-        textStyle: { color: "#94a3b8", fontSize: 11 },
-      },
-      grid: { left: 52, right: 18, top: 40, bottom: 32 },
-      xAxis: {
-        type: "category",
-        data: buckets,
-        axisLabel: { color: "#cbd5e1", fontSize: 10 },
-        axisLine: { lineStyle: { color: "#334155" } },
-      },
-      yAxis: {
-        type: "value",
-        name: "Triệu ₫",
-        nameTextStyle: { color: "#64748b", fontSize: 10 },
-        axisLabel: { color: "#94a3b8", fontSize: 10 },
-        splitLine: { lineStyle: { color: "#1e293b" } },
-      },
-      series: series.map((s) => ({
-        name: s.utmSource,
-        type: "bar",
-        stack: "utm",
-        emphasis: { focus: "series" },
-        itemStyle: {
-          color: UTM_COLORS[s.utmSource] || "#38bdf8",
-          opacity:
-            utmSource === "ALL" || utmSource === s.utmSource ? 0.95 : 0.25,
-        },
-        data: s.points.map((pt) => Number((pt.revenue / 1_000_000).toFixed(2))),
-      })),
-    };
-  }, [data, utmSource]);
+      utmSource: channel.utmSource,
+      revenue,
+      profit,
+      orders,
 
+      marginPct:
+        revenue > 0
+          ? (profit / revenue) * 100
+          : 0,
+
+      aov:
+        orders > 0
+          ? Math.round(revenue / orders)
+          : 0,
+    };
+  });
+
+  const totalRevenue = rows.reduce(
+    (sum, row) => sum + row.revenue,
+    0,
+  );
+
+  return rows
+    .map((row) => ({
+      ...row,
+
+      revenueSharePct:
+        totalRevenue > 0
+          ? (row.revenue / totalRevenue) * 100
+          : 0,
+    }))
+    .sort((a, b) => b.revenue - a.revenue);
+}, [data]);
   // ==================== 5. SecurityLog Distribution Chart ====================
   const securityChartOption = useMemo<EChartsOption>(() => {
-    if (!data) return {};
-    const dist = data.security.distribution;
+  if (!data) return {};
 
-    return {
-      backgroundColor: "transparent",
-      tooltip: {
-        trigger: "item",
-        backgroundColor: "#020617",
-        borderColor: "#1e293b",
-        textStyle: { color: "#f8fafc", fontSize: 12 },
-        formatter: (params: unknown) => {
-          const p = params as { dataIndex?: number };
-          const d = dist[p.dataIndex ?? 0];
-          if (!d) return "";
-          return `<div>
-            <strong style="color:#f87171">${d.eventType}</strong><br/>
-            Tổng sự kiện: <strong>${d.count}</strong><br/>
-            CRITICAL: <strong style="color:#fb7185">${d.criticalCount}</strong> • HIGH: <strong style="color:#fbbf24">${d.highCount}</strong>
-          </div>`;
+  const dist = [...data.security.distribution].sort(
+    (a, b) => b.count - a.count,
+  );
+
+  return {
+    backgroundColor: "transparent",
+
+    tooltip: {
+      trigger: "item",
+      renderMode: "richText",
+      confine: true,
+      backgroundColor: "#020617",
+      borderColor: "#334155",
+      padding: 12,
+      textStyle: {
+        color: "#f8fafc",
+        fontSize: 12,
+        lineHeight: 22,
+      },
+
+      formatter: (params: unknown) => {
+        const p = params as { dataIndex?: number };
+        const d = dist[p.dataIndex ?? 0];
+
+        if (!d) return "";
+
+        return [
+          d.eventType,
+          `Tổng sự kiện: ${d.count}`,
+          `CRITICAL: ${d.criticalCount}`,
+          `HIGH: ${d.highCount}`,
+          `Mức độ khác: ${
+            d.count - d.criticalCount - d.highCount
+          }`,
+        ].join("\n");
+      },
+    },
+
+    grid: {
+      left: 190,
+      right: 45,
+      top: 20,
+      bottom: 45,
+    },
+
+    xAxis: {
+      type: "value",
+      name: "Số sự kiện",
+      nameLocation: "middle",
+      nameGap: 28,
+      minInterval: 1,
+      nameTextStyle: {
+        color: "#94a3b8",
+        fontSize: 11,
+      },
+      axisLabel: {
+        color: "#94a3b8",
+        fontSize: 11,
+      },
+      splitLine: {
+        lineStyle: {
+          color: "#1e293b",
+          type: "dashed",
         },
       },
-      grid: { left: 170, right: 24, top: 16, bottom: 24 },
-      xAxis: {
-        type: "value",
-        axisLabel: { color: "#94a3b8", fontSize: 10 },
-        splitLine: { lineStyle: { color: "#1e293b" } },
+    },
+
+    yAxis: {
+      type: "category",
+      inverse: true,
+      data: dist.map((d) => d.eventType),
+      axisLabel: {
+        color: "#cbd5e1",
+        fontSize: 10,
+        width: 175,
+        overflow: "break",
       },
-      yAxis: {
-        type: "category",
-        data: dist.map((d) => d.eventType),
-        axisLabel: { color: "#cbd5e1", fontSize: 10 },
-        axisLine: { lineStyle: { color: "#334155" } },
-      },
-      series: [
-        {
-          type: "bar",
-          data: dist.map((d) => ({
-            value: d.count,
-            itemStyle: {
-              color:
-                d.criticalCount > 0
-                  ? "#f43f5e"
-                  : d.highCount > 0
-                    ? "#f59e0b"
-                    : "#38bdf8",
-              borderRadius: [0, 4, 4, 0],
-            },
-          })),
+      axisLine: {
+        lineStyle: {
+          color: "#334155",
         },
-      ],
-    };
-  }, [data]);
+      },
+      axisTick: {
+        show: false,
+      },
+    },
+
+    series: [
+      {
+        type: "bar",
+        barMaxWidth: 32,
+
+        label: {
+          show: true,
+          position: "right",
+          color: "#e2e8f0",
+          fontSize: 12,
+          fontWeight: "bold",
+        },
+
+        data: dist.map((d) => ({
+          value: d.count,
+          itemStyle: {
+            color:
+              d.criticalCount > 0
+                ? "#f43f5e"
+                : d.highCount > 0
+                  ? "#f59e0b"
+                  : "#38bdf8",
+            borderRadius: [0, 5, 5, 0],
+          },
+        })),
+      },
+    ],
+  };
+}, [data]);
 
   const handleCategoryChartClick = (params: EChartsClickParams) => {
     if (!params.name) return;
@@ -1060,9 +1343,14 @@ export function AdminDashboardClient() {
             </div>
 
             <Select value={category} onValueChange={(v) => v && setCategory(v)}>
-              <SelectTrigger className="w-40 border-slate-800 bg-slate-950 text-xs">
-                <SelectValue />
-              </SelectTrigger>
+              <SelectTrigger
+  aria-label="Danh mục linh kiện"
+  className="w-44 border-slate-800 bg-slate-950 text-xs"
+>
+  <SelectValue>
+    {category === "ALL" ? "Tất cả danh mục" : category}
+  </SelectValue>
+</SelectTrigger>
               <SelectContent className="border-slate-800 bg-slate-950 text-slate-100">
                 {CATEGORIES.map((c) => (
                   <SelectItem key={c} value={c}>
@@ -1073,9 +1361,14 @@ export function AdminDashboardClient() {
             </Select>
 
             <Select value={utmSource} onValueChange={(v) => v && setUtmSource(v)}>
-              <SelectTrigger className="w-44 border-slate-800 bg-slate-950 text-xs">
-                <SelectValue />
-              </SelectTrigger>
+              <SelectTrigger
+  aria-label="Nguồn UTM"
+  className="w-48 border-slate-800 bg-slate-950 text-xs"
+>
+  <SelectValue>
+    {utmSource === "ALL" ? "Tất cả kênh UTM" : utmSource}
+  </SelectValue>
+</SelectTrigger>
               <SelectContent className="border-slate-800 bg-slate-950 text-slate-100">
                 {UTM_LIST.map((u) => (
                   <SelectItem key={u.value} value={u.value}>
@@ -1087,12 +1380,36 @@ export function AdminDashboardClient() {
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
-            {(category !== "ALL" || utmSource !== "ALL") && (
-              <Badge className="border border-amber-500/40 bg-amber-500/15 font-mono text-[11px] text-amber-300">
-                Cross-filter: {category !== "ALL" ? category : ""}{" "}
-                {utmSource !== "ALL" ? utmSource : ""}
-              </Badge>
-            )}
+            {[
+  {
+    label: `Danh mục: ${category}`,
+    active: category !== "ALL",
+    clear: () => setCategory("ALL"),
+  },
+  {
+    label: `UTM: ${utmSource}`,
+    active: utmSource !== "ALL",
+    clear: () => setUtmSource("ALL"),
+  },
+  {
+    label: `Bảo mật: ${severity}`,
+    active: severity !== "ALL",
+    clear: () => setSeverity("ALL"),
+  },
+]
+  .filter((item) => item.active)
+  .map((item) => (
+    <button
+      key={item.label}
+      type="button"
+      onClick={item.clear}
+      aria-label={`Bỏ lọc ${item.label}`}
+      className="inline-flex items-center gap-1.5 rounded-full border border-cyan-500/30 bg-cyan-500/10 px-3 py-1.5 text-xs font-medium text-cyan-300 transition hover:bg-cyan-500/20"
+    >
+      {item.label}
+      <X className="h-3.5 w-3.5" />
+    </button>
+  ))}
             <Button
               variant="outline"
               size="sm"
@@ -1114,18 +1431,114 @@ export function AdminDashboardClient() {
           </div>
         </CardContent>
       </Card>
+      <div className="rounded-xl border border-slate-800 bg-slate-900/50 p-4">
+  <p className="mb-3 text-xs font-semibold uppercase tracking-wider text-cyan-400">
+    Phạm vi áp dụng bộ lọc
+  </p>
 
-      {errorMsg && (
-        <Card className="border-rose-500/40 bg-rose-950/30">
-          <CardContent className="p-4 text-sm text-rose-200">{errorMsg}</CardContent>
-        </Card>
-      )}
+  <div className="grid gap-3 text-xs leading-relaxed text-slate-400 sm:grid-cols-2 lg:grid-cols-4">
+    <div>
+      <p className="mb-1 font-semibold text-slate-200">
+        Khoảng thời gian
+      </p>
+      <p>
+        Áp dụng cho tất cả nhóm dữ liệu phân tích.
+      </p>
+    </div>
 
-      {loading && !data ? (
-        <div className="flex h-72 items-center justify-center rounded-2xl border border-slate-800 bg-slate-900/60">
-          <Loader2 className="h-8 w-8 animate-spin text-cyan-400" />
+    <div>
+      <p className="mb-1 font-semibold text-slate-200">
+        Danh mục linh kiện
+      </p>
+      <p>
+        Áp dụng cho KPI tài chính, cặp linh kiện mua kèm
+        và doanh thu theo UTM. Không lọc phễu Build PC.
+      </p>
+    </div>
+
+    <div>
+      <p className="mb-1 font-semibold text-slate-200">
+        Nguồn UTM
+      </p>
+      <p>
+        Áp dụng cho phân tích kinh doanh và phễu Build PC.
+        Biểu đồ UTM giữ các kênh để so sánh.
+      </p>
+    </div>
+
+    <div>
+      <p className="mb-1 font-semibold text-slate-200">
+        Mức độ bảo mật
+      </p>
+      <p>
+        Áp dụng cho danh sách nhật ký bảo mật,
+        không thay đổi các chỉ số kinh doanh.
+      </p>
+    </div>
+  </div>
+</div>
+
+      {errorMsg && !loading && (
+  <Card className="border-rose-500/40 bg-rose-950/30">
+    <CardContent
+      role="alert"
+      className="flex flex-col items-start gap-4 p-5 sm:flex-row sm:items-center sm:justify-between"
+    >
+      <div className="flex items-start gap-3">
+        <ShieldAlert className="mt-1 h-5 w-5 shrink-0 text-rose-400" />
+
+        <div className="space-y-1">
+          <p className="text-sm font-semibold text-rose-300">
+            Không thể tải dữ liệu Dashboard
+          </p>
+
+          <p className="text-xs leading-relaxed text-rose-200/80">
+            {errorMsg}
+          </p>
+
+          <p className="text-xs text-slate-400">
+            Vui lòng kiểm tra kết nối và thử lại.
+          </p>
         </div>
-      ) : (
+      </div>
+
+      <Button
+        type="button"
+        variant="outline"
+        size="sm"
+        onClick={fetchAnalytics}
+        className="shrink-0 gap-2 border-rose-500/40 bg-slate-950"
+      >
+        <RefreshCw className="h-4 w-4" />
+        Thử lại
+      </Button>
+    </CardContent>
+  </Card>
+)}
+
+{loading && !data ? (
+  <div
+    role="status"
+    aria-live="polite"
+    className="flex h-72 flex-col items-center justify-center gap-4 rounded-2xl border border-slate-800 bg-slate-900/60"
+  >
+    <Loader2 className="h-9 w-9 animate-spin text-cyan-400" />
+
+    <div className="space-y-2 px-4 text-center">
+      <p className="text-sm font-semibold text-slate-200">
+        Đang tải dữ liệu phân tích...
+      </p>
+
+      <p className="text-xs text-slate-400">
+        Đang cập nhật số liệu theo bộ lọc đã chọn.
+      </p>
+
+      <p className="font-mono text-[11px] text-slate-500">
+        {range} • {category} • {utmSource}
+      </p>
+    </div>
+  </div>
+) : (
         data && (
           <>
             {/* 2. 4 KPI Cards */}
@@ -1207,8 +1620,11 @@ export function AdminDashboardClient() {
                     <DeltaBadge delta={data.kpis.securityDeltaPct} inverseGood />
                   </div>
                   <p className="font-mono text-[11px] text-slate-400">
-                    Sai checksum VNPay: {data.security.paymentIntegrity.invalidChecksumEvents} sự kiện ({data.security.paymentIntegrity.checksumErrorRatePct}%)
-                  </p>
+  Sự kiện lỗi checksum VNPay:{" "}
+  <span className="font-semibold text-rose-400">
+    {data.security.paymentIntegrity.invalidChecksumEvents}
+  </span>
+</p>
                 </CardContent>
               </Card>
             </div>
@@ -1833,11 +2249,148 @@ export function AdminDashboardClient() {
                   </div>
                 </CardHeader>
                 <CardContent>
-                  <EChartsBox
-                    option={timeSeriesOption}
-                    className="h-[360px] w-full"
-                    onChartClick={handleTimeSeriesClick}
-                  />
+                  {utmSummary.some((row) => row.orders > 0) ? (
+  <EChartsBox
+    option={timeSeriesOption}
+    className="h-[420px] w-full"
+    onChartClick={handleTimeSeriesClick}
+  />
+) : (
+  <div className="flex h-[300px] flex-col items-center justify-center gap-3 rounded-xl border border-dashed border-slate-700 text-center">
+    <TrendingUp className="h-10 w-10 text-slate-600" />
+
+    <p className="font-medium text-slate-300">
+      Chưa có dữ liệu doanh thu theo UTM
+    </p>
+
+    <p className="max-w-sm px-4 text-xs text-slate-500">
+      Không tìm thấy đơn hàng phù hợp với khoảng
+      thời gian và danh mục linh kiện đã chọn.
+    </p>
+
+    <Button
+      type="button"
+      size="sm"
+      variant="outline"
+      onClick={resetFilters}
+      className="gap-1.5 border-slate-700 bg-slate-950"
+    >
+      <RotateCcw className="h-3.5 w-3.5" />
+      Đặt lại bộ lọc
+    </Button>
+  </div>
+)}
+                  <div className="mt-6 space-y-3 border-t border-slate-800 pt-5">
+  <h3 className="text-sm font-semibold text-slate-100">
+    Tổng hợp hiệu quả theo kênh UTM
+  </h3>
+
+  <p className="text-xs text-slate-400">
+    Bấm vào tên kênh để áp dụng hoặc bỏ bộ lọc UTM.
+  </p>
+
+  <div className="overflow-x-auto rounded-xl border border-slate-800">
+    <Table>
+      <TableHeader className="bg-slate-950">
+        <TableRow className="border-slate-800">
+          <TableHead>Kênh UTM</TableHead>
+          <TableHead className="text-right">Doanh thu</TableHead>
+          <TableHead className="text-right">Lợi nhuận gộp</TableHead>
+          <TableHead className="text-right">Biên lợi nhuận</TableHead>
+          <TableHead className="text-right">Số đơn</TableHead>
+          <TableHead className="text-right">AOV</TableHead>
+          <TableHead className="text-right">Tỷ trọng DT</TableHead>
+        </TableRow>
+      </TableHeader>
+
+      <TableBody>
+        {utmSummary.map((row) => (
+          <TableRow
+            key={row.utmSource}
+            className={`border-slate-800 ${
+              utmSource === row.utmSource
+                ? "bg-cyan-500/10"
+                : "hover:bg-slate-800/40"
+            }`}
+          >
+            <TableCell>
+              <button
+                type="button"
+                onClick={() =>
+                  setUtmSource((prev) =>
+                    prev === row.utmSource
+                      ? "ALL"
+                      : row.utmSource,
+                  )
+                }
+                className="flex items-center gap-2 font-semibold hover:underline"
+              >
+                <span
+                  className="h-2.5 w-2.5 shrink-0 rounded-full"
+                  style={{
+                    backgroundColor:
+                      UTM_COLORS[row.utmSource] || "#38bdf8",
+                  }}
+                />
+
+                {row.utmSource}
+              </button>
+            </TableCell>
+
+            <TableCell className="text-right font-mono text-cyan-400">
+              {formatVnd(row.revenue)}
+            </TableCell>
+
+            <TableCell
+              className={`text-right font-mono ${
+                row.profit >= 0
+                  ? "text-emerald-400"
+                  : "text-rose-400"
+              }`}
+            >
+              {formatVnd(row.profit)}
+            </TableCell>
+
+            <TableCell className="text-right font-mono text-amber-300">
+              {row.revenue > 0
+                ? `${row.marginPct.toFixed(2)}%`
+                : "N/A"}
+            </TableCell>
+
+            <TableCell className="text-right font-mono">
+              {row.orders}
+            </TableCell>
+
+            <TableCell className="text-right font-mono">
+              {formatVnd(row.aov)}
+            </TableCell>
+
+            <TableCell className="text-right font-mono text-purple-300">
+              {row.revenueSharePct.toFixed(2)}%
+            </TableCell>
+          </TableRow>
+        ))}
+      </TableBody>
+    </Table>
+  </div>
+
+  <div className="rounded-lg border border-slate-800 bg-slate-950/50 p-3 text-xs leading-relaxed text-slate-400">
+    <p>
+      • Các kênh UTM được sắp xếp theo doanh thu giảm dần.
+    </p>
+    <p>
+      • AOV = Tổng doanh thu / Tổng số đơn hàng.
+    </p>
+    <p>
+      • Tỷ trọng doanh thu được tính trên tổng doanh thu
+      của tất cả kênh trong phạm vi thời gian và danh mục.
+    </p>
+    <p>
+      • Giữ tất cả kênh để so sánh, kể cả khi đang
+      áp dụng bộ lọc UTM.
+    </p>
+  </div>
+</div>
                 </CardContent>
               </Card>
             </div>
@@ -1852,15 +2405,18 @@ export function AdminDashboardClient() {
                       Giám sát An toàn Vận hành &amp; Toàn vẹn Thanh toán VNPay
                     </CardTitle>
                     <p className="mt-1 text-xs text-slate-400">
-                      Tổng giao dịch: <strong>{data.security.paymentIntegrity.totalPayments}</strong> •
-                      Thất bại: <strong className="text-amber-300">{data.security.paymentIntegrity.failedPayments} ({data.security.paymentIntegrity.paymentErrorRatePct}%)</strong> •
-                      Sai checksum VNPay: <strong className="text-rose-400">{data.security.paymentIntegrity.invalidChecksumEvents} ({data.security.paymentIntegrity.checksumErrorRatePct}%)</strong>
-                    </p>
+  Theo dõi trạng thái thanh toán, tính toàn vẹn
+  checksum VNPay và các sự kiện an toàn hệ thống.
+</p>
                   </div>
 
                   <Select value={severity} onValueChange={(v) => v && setSeverity(v)}>
                     <SelectTrigger className="w-44 border-slate-800 bg-slate-950 text-xs">
-                      <SelectValue />
+                      <SelectValue>
+  {severity === "ALL"
+    ? "Tất cả mức độ"
+    : severity}
+</SelectValue>
                     </SelectTrigger>
                     <SelectContent className="border-slate-800 bg-slate-950 text-slate-100">
                       <SelectItem value="ALL">Tất cả mức độ</SelectItem>
@@ -1874,56 +2430,189 @@ export function AdminDashboardClient() {
               </CardHeader>
 
               <CardContent className="grid gap-6 lg:grid-cols-12">
-                <div className="lg:col-span-5">
-                  <EChartsBox
-                    option={securityChartOption}
-                    className="h-[280px] w-full"
-                  />
-                </div>
+                <div className="col-span-full mb-6 grid min-w-0 w-full grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
+  {[
+    {
+      label: "Tổng bản ghi thanh toán",
+      value: data.security.paymentIntegrity.totalPayments,
+      description: "Tất cả phương thức thanh toán",
+      color: "text-cyan-400",
+    },
+    {
+      label: "Thanh toán thất bại",
+      value: data.security.paymentIntegrity.failedPayments,
+      description:
+        data.security.paymentIntegrity.totalPayments > 0
+          ? `Tỷ lệ: ${data.security.paymentIntegrity.paymentErrorRatePct.toFixed(2)}%`
+          : "Chưa có dữ liệu",
+      color: "text-amber-400",
+    },
+    {
+      label: "Bản ghi thanh toán VNPay",
+      value: data.security.paymentIntegrity.totalVnpayPayments,
+      description: "Riêng phương thức VNPay",
+      color: "text-indigo-400",
+    },
+    {
+      label: "Checksum ghi nhận hợp lệ",
+      value:
+        data.security.paymentIntegrity.validVnpayChecksumPayments,
+      description:
+        data.security.paymentIntegrity.totalVnpayPayments > 0
+          ? `Tỷ lệ: ${data.security.paymentIntegrity.vnpayChecksumValidRatePct.toFixed(2)}%`
+          : "Chưa có dữ liệu VNPay",
+      color: "text-emerald-400",
+    },
+    {
+      label: "Checksum chưa ghi nhận hợp lệ",
+      value:
+        data.security.paymentIntegrity.unverifiedVnpayChecksumPayments,
+      description: "Không đồng nghĩa đã xác định sai checksum",
+      color: "text-amber-400",
+    },
+    {
+      label: "Sự kiện lỗi checksum",
+      value: data.security.paymentIntegrity.invalidChecksumEvents,
+      description: "Nguồn dữ liệu: SecurityLog",
+      color: "text-rose-400",
+    },
+  ].map((item) => (
+    <div
+      key={item.label}
+      className="space-y-2 rounded-xl border border-slate-800 bg-slate-950/60 p-4"
+    >
+      <p className="text-xs font-medium text-slate-400">
+        {item.label}
+      </p>
 
-                <div className="max-h-[290px] overflow-y-auto rounded-xl border border-slate-800 lg:col-span-7">
-                  <Table>
-                    <TableHeader>
-                      <TableRow className="border-slate-800 bg-slate-950/70">
-                        <TableHead className="text-xs text-slate-400">Thời gian</TableHead>
-                        <TableHead className="text-xs text-slate-400">Mức độ</TableHead>
-                        <TableHead className="text-xs text-slate-400">Loại sự kiện</TableHead>
-                        <TableHead className="text-xs text-slate-400">IP / User</TableHead>
-                      </TableRow>
-                    </TableHeader>
-                    <TableBody className="text-xs">
-                      {data.security.logs.map((log) => (
-                        <TableRow key={log.id} className="border-slate-800">
-                          <TableCell className="whitespace-nowrap font-mono text-[11px] text-slate-400">
-                            {new Date(log.createdAt).toLocaleString("vi-VN")}
-                          </TableCell>
-                          <TableCell>
-                            <Badge
-                              className={
-                                log.severity === "CRITICAL"
-                                  ? "bg-rose-500/20 text-rose-300 border border-rose-500/40"
-                                  : log.severity === "HIGH"
-                                    ? "bg-amber-500/20 text-amber-300 border border-amber-500/40"
-                                    : log.severity === "MEDIUM"
-                                      ? "bg-cyan-500/20 text-cyan-300 border border-cyan-500/40"
-                                      : "bg-slate-800 text-slate-300"
-                              }
-                            >
-                              {log.severity}
-                            </Badge>
-                          </TableCell>
-                          <TableCell className="font-mono text-slate-100">
-                            {log.eventType}
-                          </TableCell>
-                          <TableCell className="font-mono text-[11px] text-slate-400">
-                            {log.ipAddress || "—"}
-                            {log.userEmail ? ` • ${log.userEmail}` : ""}
-                          </TableCell>
-                        </TableRow>
-                      ))}
-                    </TableBody>
-                  </Table>
-                </div>
+      <p className={`font-mono text-2xl font-bold ${item.color}`}>
+        {item.value}
+      </p>
+
+      <p className="text-[11px] leading-relaxed text-slate-500">
+        {item.description}
+      </p>
+    </div>
+  ))}
+</div>
+                <div className="col-span-full min-w-0 space-y-3">
+  <h3 className="text-sm font-semibold text-slate-100">
+    Phân bố sự kiện bảo mật
+  </h3>
+
+  {data.security.distribution.length > 0 ? (
+    <EChartsBox
+      option={securityChartOption}
+      className="h-[320px] w-full"
+    />
+  ) : (
+    <div className="flex h-[200px] items-center justify-center rounded-xl border border-dashed border-slate-700 text-sm text-slate-400">
+      Không có sự kiện bảo mật trong khoảng thời gian đã chọn.
+    </div>
+  )}
+
+  <div className="flex flex-wrap gap-4 text-xs text-slate-400">
+    <span className="flex items-center gap-2">
+      <span className="h-2.5 w-2.5 rounded-full bg-rose-500" />
+      Có CRITICAL
+    </span>
+
+    <span className="flex items-center gap-2">
+      <span className="h-2.5 w-2.5 rounded-full bg-amber-500" />
+      Có HIGH, không có CRITICAL
+    </span>
+
+    <span className="flex items-center gap-2">
+      <span className="h-2.5 w-2.5 rounded-full bg-sky-400" />
+      Mức độ khác
+    </span>
+  </div>
+</div>
+
+<div className="col-span-full min-w-0 space-y-3">
+  <div className="flex flex-wrap items-center justify-between gap-2">
+    <h3 className="text-sm font-semibold text-slate-100">
+      Nhật ký sự kiện bảo mật
+    </h3>
+
+    <span className="text-xs text-slate-400">
+      Hiển thị {data.security.logs.length} bản ghi
+      (tối đa 50)
+    </span>
+  </div>
+
+  <div className="max-h-[420px] overflow-auto rounded-xl border border-slate-800">
+    <Table className="min-w-[850px]">
+      <TableHeader className="sticky top-0 z-10 bg-slate-950">
+        <TableRow className="border-slate-800">
+          <TableHead>Thời gian</TableHead>
+          <TableHead>Mức độ</TableHead>
+          <TableHead>Loại sự kiện</TableHead>
+          <TableHead>Địa chỉ IP</TableHead>
+          <TableHead>Email người dùng</TableHead>
+        </TableRow>
+      </TableHeader>
+
+      <TableBody className="text-xs">
+        {data.security.logs.length === 0 ? (
+          <TableRow>
+            <TableCell
+              colSpan={5}
+              className="h-32 text-center text-slate-400"
+            >
+              Không có nhật ký phù hợp với bộ lọc.
+            </TableCell>
+          </TableRow>
+        ) : (
+          data.security.logs.map((log) => (
+            <TableRow
+              key={log.id}
+              className="border-slate-800 hover:bg-slate-800/40"
+            >
+              <TableCell className="whitespace-nowrap font-mono text-[11px] text-slate-400">
+                {new Date(log.createdAt).toLocaleString("vi-VN")}
+              </TableCell>
+
+              <TableCell>
+                <Badge
+                  className={
+                    log.severity === "CRITICAL"
+                      ? "border border-rose-500/40 bg-rose-500/20 text-rose-300"
+                      : log.severity === "HIGH"
+                        ? "border border-amber-500/40 bg-amber-500/20 text-amber-300"
+                        : log.severity === "MEDIUM"
+                          ? "border border-cyan-500/40 bg-cyan-500/20 text-cyan-300"
+                          : "bg-slate-800 text-slate-300"
+                  }
+                >
+                  {log.severity}
+                </Badge>
+              </TableCell>
+
+              <TableCell className="whitespace-nowrap font-mono text-slate-100">
+                {log.eventType}
+              </TableCell>
+
+              <TableCell className="whitespace-nowrap font-mono text-[11px] text-slate-400">
+                {log.ipAddress || "—"}
+              </TableCell>
+
+              <TableCell className="whitespace-nowrap text-xs text-slate-300">
+                {log.userEmail || "—"}
+              </TableCell>
+            </TableRow>
+          ))
+        )}
+      </TableBody>
+    </Table>
+  </div>
+
+  <p className="text-xs leading-relaxed text-slate-500">
+    Bộ lọc mức độ nghiêm trọng chỉ áp dụng cho danh sách
+    nhật ký. Biểu đồ và các chỉ số thanh toán vẫn phản ánh
+    toàn bộ dữ liệu trong khoảng thời gian đã chọn.
+  </p>
+</div>
               </CardContent>
             </Card>
           </>
@@ -1933,11 +2622,13 @@ export function AdminDashboardClient() {
       
       {/* Drill-down Dialog for Category SKUs */}
       <Dialog
-        open={Boolean(drilldownCategory)}
-        onOpenChange={(open) =>
-          !open && setDrilldownCategory(null)
-        }
-      >
+  open={Boolean(drilldownCategory)}
+  onOpenChange={(open) => {
+    if (!open) {
+      closeDrilldown();
+    }
+  }}
+>
         <DialogContent className="max-h-[90vh] overflow-y-auto border-slate-800 bg-slate-950 text-slate-100 sm:max-w-6xl">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2 text-cyan-400">
@@ -1951,10 +2642,54 @@ export function AdminDashboardClient() {
           </DialogHeader>
 
           {drilldownLoading ? (
-            <div className="flex h-48 items-center justify-center">
-              <Loader2 className="h-7 w-7 animate-spin text-cyan-400" />
-            </div>
-          ) : (
+  <div
+    role="status"
+    aria-live="polite"
+    className="flex h-48 flex-col items-center justify-center gap-3"
+  >
+    <Loader2 className="h-8 w-8 animate-spin text-cyan-400" />
+
+    <p className="text-sm font-medium text-slate-200">
+      Đang tải dữ liệu SKU...
+    </p>
+
+    <p className="text-xs text-slate-400">
+      Đang phân tích danh mục {drilldownCategory}
+    </p>
+  </div>
+) : drilldownError ? (
+  <div
+    role="alert"
+    className="flex min-h-48 flex-col items-center justify-center gap-4 rounded-xl border border-rose-500/30 bg-rose-950/20 p-6 text-center"
+  >
+    <ShieldAlert className="h-8 w-8 text-rose-400" />
+
+    <div className="space-y-2">
+      <p className="text-sm font-semibold text-rose-300">
+        Không thể tải chi tiết SKU
+      </p>
+
+      <p className="text-xs text-slate-400">
+        {drilldownError}
+      </p>
+    </div>
+
+    <Button
+      type="button"
+      variant="outline"
+      size="sm"
+      className="gap-2 border-rose-500/40 bg-slate-950"
+      onClick={() => {
+        if (drilldownCategory) {
+          void openDrilldown(drilldownCategory);
+        }
+      }}
+    >
+      <RefreshCw className="h-4 w-4" />
+      Thử lại
+    </Button>
+  </div>
+) : (
             <div className="min-w-0 space-y-4">
 
               <div className="grid grid-cols-2 gap-3 md:grid-cols-4">

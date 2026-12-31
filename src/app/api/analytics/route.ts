@@ -140,15 +140,20 @@ orderBy: [
           orderBy: { createdAt: "desc" },
         }),
         prisma.payment.findMany({
-          where: {
-            createdAt: { gte: currentStart, lte: now },
-          },
-          select: {
-            status: true,
-            checksumValid: true,
-          },
-        }),
-      ]);
+  where: {
+    createdAt: { gte: currentStart, lte: now },
+  },
+  select: {
+    status: true,
+    checksumValid: true,
+    order: {
+      select: {
+        paymentMethod: true,
+      },
+    },
+  },
+}),
+]);
 
     const currentOrders = allOrdersWindow.filter((o) => o.createdAt >= currentStart);
     const prevOrders = allOrdersWindow.filter((o) => o.createdAt < currentStart);
@@ -311,10 +316,30 @@ const prevPurchase = previousConversion.purchaseSessions;
     }
 
     const totalPayments = paymentsCurrent.length;
-    const failedPayments = paymentsCurrent.filter((p) => p.status === "FAILED").length;
-    const invalidChecksumEvents = currentSecLogs.filter(
-      (s) => s.eventType === "INVALID_PAYMENT_CHECKSUM",
-    ).length;
+
+const failedPayments = paymentsCurrent.filter(
+  (p) => p.status === "FAILED",
+).length;
+
+// Chỉ thống kê các bản ghi thanh toán VNPay
+const vnpayPayments = paymentsCurrent.filter(
+  (p) => p.order.paymentMethod === "VNPAY",
+);
+
+const totalVnpayPayments = vnpayPayments.length;
+
+const validVnpayChecksumPayments = vnpayPayments.filter(
+  (p) => p.checksumValid === true,
+).length;
+
+const unverifiedVnpayChecksumPayments = vnpayPayments.filter(
+  (p) => p.checksumValid === false,
+).length;
+
+// Số sự kiện lỗi checksum ghi nhận trong SecurityLog
+const invalidChecksumEvents = currentSecLogs.filter(
+  (s) => s.eventType === "INVALID_PAYMENT_CHECKSUM",
+).length;
 
     const filteredSecurityLogs = currentSecLogs
       .filter((s) => (!severityFilter ? true : s.severity === severityFilter))
@@ -379,21 +404,35 @@ const prevPurchase = previousConversion.purchaseSessions;
           (a, b) => b.count - a.count,
         ),
         paymentIntegrity: {
-          totalPayments,
-          failedPayments,
-          paymentErrorRatePct:
-            totalPayments > 0
-              ? Number(((failedPayments / totalPayments) * 100).toFixed(1))
-              : 0,
-          invalidChecksumEvents,
-          checksumErrorRatePct:
-            totalPayments > 0
-              ? Number(((invalidChecksumEvents / totalPayments) * 100).toFixed(1))
-              : 0,
-        },
-        logs: filteredSecurityLogs,
-      },
-    });
+  totalPayments,
+  failedPayments,
+
+  paymentErrorRatePct:
+    totalPayments > 0
+      ? Number(
+          ((failedPayments / totalPayments) * 100).toFixed(2),
+        )
+      : 0,
+
+  totalVnpayPayments,
+  validVnpayChecksumPayments,
+  unverifiedVnpayChecksumPayments,
+
+  vnpayChecksumValidRatePct:
+    totalVnpayPayments > 0
+      ? Number(
+          (
+            (validVnpayChecksumPayments / totalVnpayPayments) *
+            100
+          ).toFixed(2),
+        )
+      : 0,
+
+        invalidChecksumEvents,
+    },
+    logs: filteredSecurityLogs,
+  },
+});
   } catch (error) {
     console.error("[GET /api/analytics]", error);
     return apiServerError();

@@ -190,3 +190,49 @@ tính chính xác của kết quả và nội dung báo cáo.
 Sinh viên trực tiếp tích hợp, kiểm tra và đánh giá kết quả của mã nguồn được AI hỗ trợ xây dựng. Kết quả được kiểm chứng thông qua kiểm thử tự động, thao tác thực tế trên website và đối chiếu dữ liệu MySQL.
 
 Các giới hạn của thuật toán và những trường hợp chưa được kiểm thử đầy đủ được ghi nhận trong WORKLOG và TEST_REPORT.
+
+## Giai đoạn 6 — Hoàn thiện Dashboard và trải nghiệm quản trị
+
+**Ngày sử dụng:** 01/01/2027
+
+**Công cụ AI:** ChatGPT.
+
+### 1. Mục đích sử dụng AI
+
+- Tham khảo phương án xây dựng thanh điều hướng quản trị theo vai trò ADMIN và STAFF.
+- Hỗ trợ xây dựng và chỉnh sửa mã nguồn Dashboard, bộ lọc và Cross-filter.
+- Hỗ trợ cải thiện biểu đồ ECharts, bảng phân tích UTM và Security Dashboard.
+- Hỗ trợ xây dựng truy vấn SQL để đối chiếu số liệu phân tích với MySQL.
+- Phân tích và đề xuất cách sử dụng AbortController để xử lý request đồng thời.
+- Hỗ trợ triển khai các trạng thái Loading, Error, Retry và Empty State.
+- Phân tích lỗi Blocking Route của Next.js và đề xuất phương án khắc phục.
+- Hỗ trợ xây dựng checklist kiểm thử chức năng, Responsive và kiểm thử hồi quy.
+- Hỗ trợ tổng hợp Worklog và tài liệu kiểm thử.
+
+### 2. Phần công việc sinh viên trực tiếp thực hiện
+
+- Cung cấp mã nguồn hiện tại và thông tin lỗi thực tế để AI hỗ trợ phân tích.
+- Tích hợp, chỉnh sửa và lưu mã nguồn trong VS Code.
+- Chạy ứng dụng trên môi trường local và kiểm tra các chức năng.
+- Thực hiện truy vấn SQL bằng MySQL Workbench để đối chiếu số liệu.
+- Kiểm tra quyền truy cập và điều hướng của ADMIN, STAFF.
+- Sử dụng DevTools để mô phỏng mạng chậm, mất kết nối và kiểm tra cơ chế khôi phục.
+- Kiểm tra giao diện trên các kích thước màn hình Mobile, Tablet và Desktop.
+- Chạy Typecheck, ESLint và các bộ kiểm thử tự động hồi quy.
+- Thu thập, lưu trữ ảnh minh chứng và xác nhận kết quả kiểm thử.
+
+### 3. Kết quả và mức độ sử dụng AI
+
+AI tham gia hỗ trợ đáng kể trong việc đề xuất giải pháp, sinh và chỉnh sửa mã nguồn, phân tích lỗi, xây dựng truy vấn SQL và hướng dẫn kiểm thử.
+
+Sinh viên trực tiếp tích hợp mã nguồn, vận hành ứng dụng, thực hiện kiểm thử, đối chiếu dữ liệu và xác nhận kết quả trên môi trường thực tế.
+
+Các nội dung do AI đề xuất được kiểm tra thông qua quá trình triển khai và kiểm thử. Kết quả kiểm thử được ghi nhận trong WORKLOG.md, TEST_REPORT.md và thư mục ảnh minh chứng.
+
+### 4. Giới hạn
+
+- Chưa thực hiện production build trong giai đoạn này.
+- Kiểm thử Responsive được thực hiện bằng chế độ giả lập kích thước màn hình của trình duyệt, chưa kiểm tra trên nhiều thiết bị vật lý.
+- Số liệu checksum phản ánh trạng thái lưu trong cơ sở dữ liệu và nhật ký bảo mật, không thay thế việc xác minh giao dịch VNPay thực tế.
+- Kiểm thử tích hợp toàn hệ thống sẽ được tiếp tục ở giai đoạn 7.
+

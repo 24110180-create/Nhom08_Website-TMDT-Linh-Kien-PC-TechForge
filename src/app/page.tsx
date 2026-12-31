@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { connection } from "next/server";
 import Link from "next/link";
 import {
   ArrowRight,
@@ -18,6 +19,8 @@ import { formatVnd } from "@/lib/format";
 import prisma from "@/lib/prisma";
 
 async function HomeCatalogContent() {
+  await connection();
+
   const [categories, featuredProducts, sampleBuilds] = await Promise.all([
     prisma.category.findMany({
       orderBy: { sortOrder: "asc" },

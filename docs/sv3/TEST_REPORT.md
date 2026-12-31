@@ -568,3 +568,90 @@ Các kiểm tra Event Tracking, MySQL, TypeScript và ESLint được ghi nhận
 - [127 – Event Tracking](images/127-build-conversion-event-tracking.png)
 - [128 – Automated Tests](images/128-build-conversion-automated-tests.png)
 - [129 – Final Dashboard](images/129-build-conversion-dashboard-final.png)
+
+## Giai đoạn 6 — Kiểm thử hoàn thiện Dashboard
+
+**Ngày kiểm thử:** 01/01/2027
+
+### 1. Môi trường kiểm thử
+
+- Hệ điều hành: Windows.
+- Công cụ phát triển: Visual Studio Code.
+- Cơ sở dữ liệu: MySQL, MySQL Workbench.
+- Ứng dụng: Next.js, Prisma, ECharts.
+- Địa chỉ kiểm thử: http://localhost:3000.
+- Nhánh Git: `feat/sv3-data-bi`.
+- Vai trò kiểm thử: ADMIN, STAFF.
+- Công cụ kiểm thử: DevTools, TypeScript, ESLint và các script kiểm thử tự động.
+
+### 2. Kết quả kiểm thử thủ công
+
+| Mã nhóm | Nội dung kiểm thử | Tổng | PASS | FAIL |
+|---|---|---:|---:|---:|
+| GD6-01 | Điều hướng ADMIN | 7 | 7 | 0 |
+| GD6-02 | Điều hướng STAFF | 6 | 6 | 0 |
+| GD6-03 | Bộ lọc và Cross-filter | 10 | 10 | 0 |
+| GD6-04 | Phân tích doanh thu UTM | 9 | 9 | 0 |
+| GD6-05 | Bộ lọc Severity | 8 | 8 | 0 |
+| GD6-06 | Security Dashboard | 12 | 12 | 0 |
+| GD6-07 | Dashboard Loading, Error, Retry | 5 | 5 | 0 |
+| GD6-08 | SKU Drilldown | 8 | 8 | 0 |
+| GD6-09 | Responsive Mobile | 7 | 7 | 0 |
+| GD6-10 | Responsive Tablet | 5 | 5 | 0 |
+| GD6-11 | Responsive Desktop | 5 | 5 | 0 |
+| GD6-12 | Kiểm thử tích hợp Dashboard | 14 | 14 | 0 |
+| **Tổng** | | **96** | **96** | **0** |
+
+### 3. Kiểm thử tự động hồi quy
+
+| Script kiểm thử | Tổng | PASS | FAIL |
+|---|---:|---:|---:|
+| `scripts/test-market-basket.ts` | 12 | 12 | 0 |
+| `scripts/test-financial-analytics.ts` | 30 | 30 | 0 |
+| `scripts/test-build-conversion.ts` | 20 | 20 | 0 |
+| **Tổng** | **62** | **62** | **0** |
+
+### 4. Kiểm tra mã nguồn
+
+| Lệnh | Kết quả |
+|---|---|
+| `npm.cmd run typecheck` | PASS |
+| `npm.cmd run lint` | PASS |
+
+### 5. Kiểm thử dữ liệu và các trường hợp đặc biệt
+
+- Đối chiếu doanh thu, lợi nhuận, số đơn hàng và AOV theo nguồn UTM với MySQL.
+- Đối chiếu số lượng sự kiện bảo mật theo loại và mức độ nghiêm trọng.
+- Đối chiếu số lượng giao dịch VNPay và trạng thái checksum lưu trong cơ sở dữ liệu.
+- Kiểm tra bộ lọc không có dữ liệu.
+- Kiểm tra Loading khi mô phỏng mạng chậm.
+- Kiểm tra Error khi trình duyệt ở chế độ Offline.
+- Kiểm tra Retry sau khi khôi phục kết nối.
+- Kiểm tra hủy request khi thay đổi bộ lọc hoặc đóng hộp thoại SKU.
+- Kiểm tra Responsive tại các kích thước 390 × 844, 768 × 1024 và 1440 × 900.
+
+### 6. Tổng hợp kết quả
+
+| Hạng mục | Kết quả |
+|---|---:|
+| Lượt kiểm thử thủ công | 96/96 PASS |
+| Kiểm thử tự động hồi quy | 62/62 PASS |
+| **Tổng lượt kiểm thử** | **158/158 PASS** |
+| Tỷ lệ thành công | 100% |
+
+Kết quả được tổng hợp từ các checklist kiểm thử và xác nhận thực hiện trên môi trường local. Một số chức năng được kiểm tra lại trong nhiều nhóm, do đó tổng số lượt kiểm thử không tương đương số test case độc lập.
+
+### 7. Minh chứng
+
+Ảnh minh chứng từ 131 đến 145 được lưu tại thư mục `docs/sv3/images/` và liệt kê chi tiết trong `WORKLOG.md`.
+
+### 8. Giới hạn và công việc tiếp theo
+
+- Chưa thực hiện production build.
+- Chưa kiểm thử trên nhiều thiết bị vật lý.
+- Chưa xác minh giao dịch VNPay thực tế trong phạm vi giai đoạn này.
+- Chưa kiểm thử toàn diện tải đồng thời và hiệu năng hệ thống.
+- Tiếp tục kiểm thử tích hợp toàn hệ thống, phân quyền, bảo mật và production build trong giai đoạn 7.
+
+**Kết luận:** Các nội dung kiểm thử thuộc phạm vi giai đoạn 6 đã đạt kết quả mong đợi.
+
