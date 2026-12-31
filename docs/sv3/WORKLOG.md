@@ -142,3 +142,79 @@ Sử dụng ChatGPT để tham khảo giải pháp, hỗ trợ xây dựng mã n
 - Phát triển và hoàn thiện Market Basket Analysis.
 - Phân tích các cặp linh kiện thường được mua cùng nhau.
 - Cải thiện biểu đồ mạng và kiểm chứng kết quả bằng dữ liệu MySQL.
+
+## Giai đoạn 3 – Market Basket Analysis
+
+**Ngày thực hiện:** 31/12/2026
+
+**Trạng thái:** Hoàn thành triển khai và kiểm thử chức năng.
+
+### Công việc đã thực hiện
+
+- Khảo sát biểu đồ Network Graph hiện có trên Dashboard.
+- Truy vấn MySQL để xác định số đơn hàng hợp lệ và các cặp linh kiện thường được mua cùng nhau.
+- Xây dựng module Market Basket Analysis độc lập.
+- Loại bỏ đơn hàng đã hủy, đơn hàng không có sản phẩm và xử lý sản phẩm trùng lặp trong cùng đơn hàng.
+- Tính toán số lần mua cùng, Support, Confidence hai chiều và Lift.
+- Tích hợp module phân tích vào API Analytics.
+- Giới hạn số lượng node và edge để cải thiện khả năng hiển thị biểu đồ.
+- Cải tiến Network Graph với Force Layout, tooltip chi tiết, kéo thả và thu phóng.
+- Bổ sung bốn chỉ số tổng quan về giỏ hàng.
+- Xây dựng bảng xếp hạng tối đa 50 cặp linh kiện thường được mua cùng nhau.
+- Tích hợp bộ lọc thời gian, danh mục, UTM và Cross-filter.
+- Xử lý trạng thái dữ liệu rỗng.
+- Xây dựng 12 trường hợp kiểm thử tự động cho thuật toán Market Basket.
+- Kiểm tra TypeScript, ESLint và đối chiếu kết quả với MySQL.
+
+### Các file được tạo mới hoặc cập nhật
+
+| File | Nội dung |
+|---|---|
+| `src/lib/market-basket.ts` | Thuật toán phân tích Market Basket |
+| `src/app/api/analytics/route.ts` | Tích hợp kết quả phân tích vào API |
+| `src/components/dashboard/admin-dashboard-client.tsx` | Cải tiến Network Graph và bảng xếp hạng |
+| `scripts/test-market-basket.ts` | Kiểm thử tự động thuật toán |
+
+### Kết quả thực hiện
+
+Với bộ lọc thời gian 180 ngày và không giới hạn danh mục, UTM:
+
+| Chỉ số | Kết quả |
+|---|---:|
+| Tổng đơn hàng phân tích | 25 |
+| Đơn hàng một sản phẩm | 1 |
+| Đơn hàng đa sản phẩm | 24 |
+| Tỷ lệ đơn hàng đa sản phẩm | 96% |
+| Số sản phẩm khác nhau | 42 |
+| Tổng số cặp linh kiện | 135 |
+| Số cặp linh kiện trong bảng xếp hạng | 50 |
+
+Khi lọc danh mục CPU, hệ thống xác định được 37 cặp linh kiện liên quan.
+
+### Kiểm thử
+
+- Kiểm thử thuật toán bằng dữ liệu mẫu.
+- Đối chiếu các chỉ số với truy vấn MySQL.
+- Kiểm thử API Analytics.
+- Kiểm thử tương tác Network Graph.
+- Kiểm thử bảng xếp hạng và các bộ lọc.
+- Kiểm thử trạng thái không có dữ liệu.
+- Kiểm tra TypeScript và ESLint.
+
+Các bước kiểm thử được sinh viên trực tiếp thực hiện trên môi trường local.
+
+### Giới hạn và lưu ý
+
+- Dữ liệu phân tích bao gồm các đơn hàng có sản phẩm và chưa bị hủy, không đồng nghĩa với các giao dịch đã thanh toán thành công.
+- Bộ lọc danh mục giới hạn các cặp được hiển thị nhưng không thay đổi mẫu số tính Support.
+- Biểu đồ giới hạn tối đa 20 node và 32 edge.
+- Support, Confidence và Lift phản ánh mối liên hệ thống kê, không khẳng định quan hệ nhân quả.
+- Chưa thực hiện kiểm thử hiệu năng trên tập dữ liệu lớn.
+
+### Minh chứng
+
+Ảnh minh chứng được lưu trong thư mục `docs/sv3/images/`, từ ảnh số 88 đến 115.
+
+### Công việc tiếp theo
+
+Giai đoạn 4 – Phân tích doanh thu, lợi nhuận và biên lợi nhuận theo danh mục sản phẩm.

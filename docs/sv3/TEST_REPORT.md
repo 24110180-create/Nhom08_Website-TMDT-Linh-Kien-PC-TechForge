@@ -255,3 +255,93 @@ TypeScript và ESLint được ghi nhận riêng, không tính vào tổng số 
 - Chưa triển khai nghiệp vụ hủy đơn, hoàn tiền và hoàn trả tồn kho.
 - Chưa có bộ kiểm thử tự động đầy đủ cho chức năng quản lý đơn hàng.
 - Cần tiếp tục kiểm thử tích hợp với các chức năng của thành viên khác.
+
+## Giai đoạn 3 – Kiểm thử Market Basket Analysis
+
+**Ngày kiểm thử:** 31/12/2026.
+
+**Môi trường:** Localhost, Next.js, Prisma, MySQL Workbench.
+
+### 1. Kiểm thử tự động thuật toán
+
+| ID | Nội dung kiểm thử | Kết quả mong đợi |
+|---|---|---|
+| MB01 | Thống kê số đơn hàng | Đếm đúng đơn một món và đa món |
+| MB02 | Sản phẩm trùng trong cùng đơn | Không đếm trùng |
+| MB03 | Đơn hàng đã hủy | Không đưa vào phân tích |
+| MB04 | Đơn hàng không có sản phẩm | Không đưa vào phân tích |
+| MB05 | Tính Support | Đúng tỷ lệ xuất hiện đồng thời |
+| MB06 | Tính Confidence hai chiều | Đúng xác suất có điều kiện |
+| MB07 | Tính Lift | Đúng công thức |
+| MB08 | Lọc danh mục | Đúng cặp liên quan, giữ nguyên mẫu số |
+| MB09 | Xếp hạng các cặp | Giảm dần theo số đơn mua cùng |
+| MB10 | Giới hạn node, edge và topPairs | Không vượt giới hạn cấu hình |
+| MB11 | Tập dữ liệu rỗng | Trả về giá trị 0 và danh sách rỗng |
+| MB12 | Ngưỡng số lần mua cùng | Loại bỏ các cặp dưới ngưỡng |
+
+Lệnh kiểm thử:
+
+`npx.cmd tsx scripts/test-market-basket.ts`
+
+Minh chứng: ảnh 99 và 115.
+
+### 2. Kiểm thử MySQL và API
+
+| ID | Nội dung kiểm thử | Kết quả |
+|---|---|---|
+| MB13 | Thống kê giỏ hàng bằng MySQL | PASS |
+| MB14 | Truy vấn các cặp mua cùng | PASS |
+| MB15 | Tính các chỉ số bằng SQL | PASS |
+| MB16 | API trả về chỉ số Market Basket | PASS |
+| MB17 | Đối chiếu tổng số đơn hàng | PASS |
+| MB18 | Đối chiếu cặp linh kiện đứng đầu | PASS |
+| MB19 | API lọc theo danh mục | PASS |
+| MB20 | API lọc theo thời gian | PASS |
+| MB21 | API lọc theo UTM và đối chiếu MySQL | PASS |
+
+Minh chứng: ảnh 89–98.
+
+### 3. Kiểm thử giao diện
+
+| ID | Nội dung kiểm thử | Kết quả |
+|---|---|---|
+| MB22 | Hiển thị Network Graph | PASS |
+| MB23 | Tooltip của node | PASS |
+| MB24 | Tooltip của edge | PASS |
+| MB25 | Kéo thả và thu phóng biểu đồ | PASS |
+| MB26 | Hiển thị bảng xếp hạng | PASS |
+| MB27 | Đối chiếu chỉ số trong bảng | PASS |
+| MB28 | Cuộn bảng và kiểm tra thứ tự | PASS |
+| MB29 | Lọc danh mục trên Network Graph | PASS |
+| MB30 | Lọc danh mục trên bảng xếp hạng | PASS |
+| MB31 | Cross-filter từ biểu đồ danh mục | PASS |
+| MB32 | Lọc theo thời gian | PASS |
+| MB33 | Lọc theo UTM | PASS |
+| MB34 | Trạng thái không có dữ liệu | PASS |
+| MB35 | Khôi phục bộ lọc mặc định | PASS |
+
+Minh chứng: ảnh 100–112.
+
+### 4. Kiểm tra chất lượng mã nguồn
+
+| Công cụ | Lệnh | Minh chứng |
+|---|---|---|
+| TypeScript | `npm.cmd run typecheck` | Ảnh 113 |
+| ESLint | `npm.cmd run lint` | Ảnh 114 |
+| Automated Tests | `npx.cmd tsx scripts/test-market-basket.ts` | Ảnh 115 |
+
+### 5. Tổng kết
+
+- Số trường hợp kiểm thử tự động: 12.
+- Số trường hợp kiểm thử MySQL và API: 9.
+- Số trường hợp kiểm thử giao diện: 14.
+- Tổng số trường hợp kiểm thử: 35.
+- Kiểm thử thủ công: 23/23 PASS theo xác nhận của sinh viên thực hiện.
+- Kết quả kiểm thử tự động và kiểm tra chất lượng mã nguồn được lưu trong ảnh minh chứng Terminal.
+
+### 6. Giới hạn kiểm thử
+
+- Kiểm thử được thực hiện trên dữ liệu mẫu của dự án.
+- Chưa kiểm thử hiệu năng với số lượng đơn hàng lớn.
+- Chưa thực hiện kiểm thử tải đồng thời.
+- Chưa thực hiện kiểm thử hồi quy toàn bộ hệ thống sau khi tích hợp các nhánh của nhóm.

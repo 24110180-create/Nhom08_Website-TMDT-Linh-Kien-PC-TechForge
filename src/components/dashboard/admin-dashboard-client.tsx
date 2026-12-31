@@ -50,7 +50,11 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { formatVnd } from "@/lib/format";
-
+import type {
+  MarketBasketNode,
+  MarketBasketEdge,
+  MarketBasketPair,
+} from "@/lib/market-basket";
 interface AnalyticsResponse {
   filters: {
     range: string;
@@ -82,21 +86,16 @@ interface AnalyticsResponse {
     unitsSold: number;
     aov: number;
   }>;
-  marketBasket: {
+    marketBasket: {
+    totalOrderCount: number;
     basketOrderCount: number;
-    nodes: Array<{
-      id: string;
-      sku: string;
-      name: string;
-      category: string;
-      orderCount: number;
-    }>;
-    edges: Array<{
-      source: string;
-      target: string;
-      count: number;
-      supportPct: number;
-    }>;
+    singleProductOrderCount: number;
+    multiProductOrderPct: number;
+    uniqueProductCount: number;
+    totalPairCount: number;
+    nodes: MarketBasketNode[];
+    edges: MarketBasketEdge[];
+    topPairs: MarketBasketPair[];
   };
   funnel: Array<{
     step: string;
@@ -325,33 +324,61 @@ export function AdminDashboardClient() {
     setSeverity("ALL");
   };
 
+  
   // ==================== 1. Market Basket Network Graph Option ====================
   const networkOption = useMemo<EChartsOption>(() => {
     if (!data) return {};
-    const { nodes, edges } = data.marketBasket;
-    const maxEdgeCount = Math.max(1, ...edges.map((e) => e.count));
-    const maxNodeOrders = Math.max(1, ...nodes.map((n) => n.orderCount));
 
-    const categoryIndex = new Map<string, number>();
-    const categories = Array.from(new Set(nodes.map((n) => n.category))).map(
-      (cat, idx) => {
-        categoryIndex.set(cat, idx);
-        return {
-          name: cat,
-          itemStyle: { color: CATEGORY_COLORS[cat] || "#38bdf8" },
-        };
-      },
+    const { nodes, edges } = data.marketBasket;
+
+    const maxEdgeCount = Math.max(
+      1,
+      ...edges.map((e) => e.count),
     );
 
-    const nodeLookup = new Map(nodes.map((n) => [n.id, n]));
+    const maxNodeOrders = Math.max(
+      1,
+      ...nodes.map((n) => n.orderCount),
+    );
+
+    const categoryIndex = new Map<string, number>();
+
+    const categories = Array.from(
+      new Set(nodes.map((n) => n.category)),
+    ).map((cat, idx) => {
+      categoryIndex.set(cat, idx);
+
+      return {
+        name: cat,
+        itemStyle: {
+          color: CATEGORY_COLORS[cat] || "#38bdf8",
+        },
+      };
+    });
+
+    const nodeLookup = new Map(
+      nodes.map((n) => [n.id, n]),
+    );
 
     return {
       backgroundColor: "transparent",
+
+      animationDurationUpdate: 500,
+
       tooltip: {
         trigger: "item",
+        renderMode: "richText",
+        confine: true,
         backgroundColor: "#020617",
-        borderColor: "#1e293b",
-        textStyle: { color: "#f8fafc", fontSize: 12 },
+        borderColor: "#334155",
+        padding: 12,
+
+        textStyle: {
+          color: "#f8fafc",
+          fontSize: 12,
+          lineHeight: 22,
+        },
+
         formatter: (params: unknown) => {
           const p = params as {
             dataType?: string;
@@ -361,66 +388,148 @@ export function AdminDashboardClient() {
               target?: string;
               value?: number;
               supportPct?: number;
+              confidenceAB?: number;
+              confidenceBA?: number;
+              lift?: number;
             };
           };
+
           if (p.dataType === "edge" && p.data) {
-            const s = nodeLookup.get(p.data.source || "");
-            const t = nodeLookup.get(p.data.target || "");
-            return `<div style="max-width:280px;white-space:normal">
-              <strong style="color:#22d3ee">Cặp linh kiện mua kèm</strong><br/>
-              • ${s?.sku || p.data.source}: ${s?.name || ""}<br/>
-              • ${t?.sku || p.data.target}: ${t?.name || ""}<br/>
-              <hr style="border-color:#334155;margin:4px 0"/>
-              Tần suất đồng xuất hiện: <strong style="color:#34d399">${p.data.value} đơn</strong> (${p.data.supportPct}%)
-            </div>`;
+            const source = nodeLookup.get(
+              p.data.source || "",
+            );
+
+            const target = nodeLookup.get(
+              p.data.target || "",
+            );
+
+            return [
+              "CẶP LINH KIỆN MUA KÈM",
+              `A: ${source?.sku || p.data.source}`,
+              `B: ${target?.sku || p.data.target}`,
+              "",
+              `Số đơn mua cùng: ${p.data.value}`,
+              `Support: ${p.data.supportPct}%`,
+              `Confidence A → B: ${p.data.confidenceAB}%`,
+              `Confidence B → A: ${p.data.confidenceBA}%`,
+              `Lift: ${p.data.lift}`,
+            ].join("\n");
           }
-          const node = nodeLookup.get(p.data?.id || "");
+
+          const node = nodeLookup.get(
+            p.data?.id || "",
+          );
+
           if (!node) return "";
-          return `<div style="max-width:240px;white-space:normal">
-            <strong style="color:${CATEGORY_COLORS[node.category] || "#22d3ee"}">${node.category}</strong> • <code>${node.sku}</code><br/>
-            ${node.name}<br/>
-            Xuất hiện trong: <strong>${node.orderCount}</strong> đơn hàng
-          </div>`;
+
+          return [
+            `Danh mục: ${node.category}`,
+            `SKU: ${node.sku}`,
+            node.name,
+            `Xuất hiện trong: ${node.orderCount} đơn`,
+          ].join("\n");
         },
       },
+
       legend: {
+        type: "scroll",
         data: categories.map((c) => c.name),
-        bottom: 0,
-        textStyle: { color: "#94a3b8", fontSize: 11 },
+        bottom: 8,
+        left: "center",
+        itemWidth: 12,
+        itemHeight: 12,
+        itemGap: 14,
+
+        textStyle: {
+          color: "#94a3b8",
+          fontSize: 11,
+        },
+
+        pageTextStyle: {
+          color: "#94a3b8",
+        },
+
+        pageIconColor: "#22d3ee",
+        pageIconInactiveColor: "#475569",
       },
+
       series: [
         {
           type: "graph",
-          layout: "circular",
-          circular: { rotateLabel: true },
+          layout: "force",
+
+          left: 30,
+          right: 30,
+          top: 25,
+          bottom: 65,
+
           roam: true,
+          draggable: true,
+
+          scaleLimit: {
+            min: 0.5,
+            max: 3,
+          },
+
+          force: {
+            repulsion: 350,
+            gravity: 0.12,
+            edgeLength: [90, 180],
+            friction: 0.6,
+            layoutAnimation: true,
+          },
+
+          label: {
+            show: false,
+          },
+
           emphasis: {
             focus: "adjacency",
-            lineStyle: { width: 5 },
+
+            label: {
+              show: true,
+              color: "#f8fafc",
+              fontSize: 11,
+              position: "top",
+            },
+
+            lineStyle: {
+              opacity: 1,
+            },
           },
+
           categories,
+
           data: nodes.map((n) => ({
             id: n.id,
             name: n.sku,
             category: categoryIndex.get(n.category) ?? 0,
-            symbolSize: 14 + (n.orderCount / maxNodeOrders) * 26,
+
+            symbolSize:
+              18 + (n.orderCount / maxNodeOrders) * 26,
+
             value: n.orderCount,
-            label: {
-              show: true,
-              color: "#cbd5e1",
-              fontSize: 10,
-              position: "right",
+
+            itemStyle: {
+              borderColor: "#0f172a",
+              borderWidth: 2,
             },
           })),
+
           links: edges.map((e) => ({
             source: e.source,
             target: e.target,
             value: e.count,
+
             supportPct: e.supportPct,
+            confidenceAB: e.confidenceAB,
+            confidenceBA: e.confidenceBA,
+            lift: e.lift,
+
             lineStyle: {
-              width: 1 + (e.count / maxEdgeCount) * 6,
-              curveness: 0.22,
-              opacity: 0.55,
+              width: 1 + (e.count / maxEdgeCount) * 4,
+              curveness: 0.12,
+              opacity: 0.45,
               color: "#38bdf8",
             },
           })),
@@ -428,6 +537,8 @@ export function AdminDashboardClient() {
       ],
     };
   }, [data]);
+
+
 
   // ==================== 2. Category Revenue / Cost / Margin (Bar + Line) ====================
   const categoryOption = useMemo<EChartsOption>(() => {
@@ -971,24 +1082,292 @@ export function AdminDashboardClient() {
 
             {/* 4. Row 2: Market Basket Graph + Time-series UTM */}
             <div className="grid gap-6 lg:grid-cols-12">
-              <Card className="border-slate-800 bg-slate-900/80 lg:col-span-6">
-                <CardHeader className="pb-2">
-                  <div className="flex items-center justify-between gap-2">
-                    <CardTitle className="flex items-center gap-2 text-base text-slate-100">
-                      <Network className="h-4 w-4 text-cyan-400" />
-                      Mạng lưới Market Basket (Linh kiện mua kèm)
-                    </CardTitle>
-                    <Badge variant="outline" className="border-slate-700 font-mono text-[11px] text-slate-300">
-                      {data.marketBasket.basketOrderCount} giỏ đa món
-                    </Badge>
-                  </div>
+              
+              <Card className="min-w-0 border-slate-800 bg-slate-900/80 lg:col-span-12">
+                <CardHeader className="pb-3">
+                  <CardTitle className="flex items-center gap-2 text-base text-slate-100">
+                    <Network className="h-4 w-4 text-cyan-400" />
+                    Mạng lưới Market Basket — Linh kiện mua kèm
+                  </CardTitle>
+
+                  <p className="text-xs text-slate-400">
+                    Phân tích các cặp linh kiện xuất hiện trong cùng đơn hàng.
+                  </p>
                 </CardHeader>
-                <CardContent>
-                  <EChartsBox option={networkOption} className="h-[360px] w-full" />
+
+                <CardContent className="space-y-4">
+                  <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+                    {[
+                      {
+                        label: "Tổng đơn phân tích",
+                        value: data.marketBasket.totalOrderCount,
+                        color: "text-cyan-400",
+                      },
+                      {
+                        label: "Đơn đa món",
+                        value: data.marketBasket.basketOrderCount,
+                        color: "text-emerald-400",
+                      },
+                      {
+                        label: "Tỷ lệ đơn đa món",
+                        value: `${data.marketBasket.multiProductOrderPct}%`,
+                        color: "text-purple-400",
+                      },
+                      {
+                        label: "Số cặp linh kiện",
+                        value: data.marketBasket.totalPairCount,
+                        color: "text-amber-400",
+                      },
+                    ].map((item) => (
+                      <div
+                        key={item.label}
+                        className="rounded-xl border border-slate-800 bg-slate-950/60 p-4"
+                      >
+                        <p className="text-xs text-slate-400">
+                          {item.label}
+                        </p>
+                        <p
+                          className={`mt-2 font-mono text-2xl font-bold ${item.color}`}
+                        >
+                          {item.value}
+                        </p>
+                      </div>
+                    ))}
+                  </div>
+
+                  {data.marketBasket.edges.length > 0 ? (
+                    <>
+                      <div className="rounded-xl border border-slate-800 bg-slate-950/40">
+                        <EChartsBox
+                          option={networkOption}
+                          className="h-[500px] w-full"
+                        />
+                      </div>
+
+                      <div className="flex flex-wrap gap-x-5 gap-y-2 text-xs text-slate-400">
+                        <span>
+                          Node: {data.marketBasket.nodes.length}
+                        </span>
+                        <span>
+                          Liên kết: {data.marketBasket.edges.length}
+                        </span>
+                        <span>
+                          Sản phẩm trong tập dữ liệu:{" "}
+                          {data.marketBasket.uniqueProductCount}
+                        </span>
+                      </div>
+
+                      <div className="rounded-lg border border-slate-800 bg-slate-950/50 p-3 text-xs leading-relaxed text-slate-400">
+                        <p>
+                          • Kích thước node thể hiện số đơn chứa linh kiện.
+                        </p>
+                        <p>
+                          • Độ dày liên kết thể hiện số đơn chứa đồng thời hai linh kiện.
+                        </p>
+                        <p>
+                          • Rê chuột để xem Support, Confidence và Lift.
+                        </p>
+                        <p>
+                          • Cuộn chuột để thu phóng, kéo thả để di chuyển node.
+                        </p>
+                      </div>
+                    </>
+                  ) : (
+                    <div className="flex h-64 flex-col items-center justify-center gap-3 rounded-xl border border-dashed border-slate-700 text-slate-400">
+                      <Network className="h-9 w-9 text-slate-600" />
+                      <p className="text-sm">
+                        Không có cặp linh kiện phù hợp với bộ lọc.
+                      </p>
+                    </div>
+                  )}
+
+                  <p className="text-[11px] leading-relaxed text-slate-500">
+                    Phạm vi phân tích: đơn hàng có sản phẩm và chưa bị hủy.
+                    Support được tính trên toàn bộ đơn thuộc khoảng thời gian
+                    và nguồn UTM đã chọn. Bộ lọc danh mục chỉ giới hạn các
+                    cặp linh kiện hiển thị.
+                  </p>
                 </CardContent>
               </Card>
 
-              <Card className="border-slate-800 bg-slate-900/80 lg:col-span-6">
+              {/* Market Basket - Top Product Pairs */}
+              <Card className="min-w-0 border-slate-800 bg-slate-900/80 lg:col-span-12">
+                <CardHeader className="pb-3">
+                  <CardTitle className="flex items-center gap-2 text-base text-slate-100">
+                    <BarChart3 className="h-4 w-4 text-cyan-400" />
+                    Xếp hạng các cặp linh kiện mua kèm
+                  </CardTitle>
+
+                  <p className="text-xs text-slate-400">
+                    Hiển thị {data.marketBasket.topPairs.length}/
+                    {data.marketBasket.totalPairCount} cặp linh kiện,
+                    sắp xếp theo số đơn mua cùng giảm dần.
+                  </p>
+                </CardHeader>
+
+                <CardContent className="space-y-4">
+                  <div className="max-h-[480px] overflow-auto rounded-xl border border-slate-800">
+                    <Table>
+                      <TableHeader className="sticky top-0 z-10 bg-slate-950">
+                        <TableRow className="border-slate-800">
+                          <TableHead className="text-xs text-slate-400">
+                            Hạng
+                          </TableHead>
+                          <TableHead className="text-xs text-slate-400">
+                            Linh kiện A
+                          </TableHead>
+                          <TableHead className="text-xs text-slate-400">
+                            Linh kiện B
+                          </TableHead>
+                          <TableHead className="whitespace-nowrap text-right text-xs text-slate-400">
+                            Số đơn
+                          </TableHead>
+                          <TableHead className="text-right text-xs text-slate-400">
+                            Support
+                          </TableHead>
+                          <TableHead className="whitespace-nowrap text-right text-xs text-slate-400">
+                            Confidence A → B
+                          </TableHead>
+                          <TableHead className="whitespace-nowrap text-right text-xs text-slate-400">
+                            Confidence B → A
+                          </TableHead>
+                          <TableHead className="text-right text-xs text-slate-400">
+                            Lift
+                          </TableHead>
+                        </TableRow>
+                      </TableHeader>
+
+                      <TableBody>
+                        {data.marketBasket.topPairs.length === 0 ? (
+                          <TableRow className="border-slate-800">
+                            <TableCell
+                              colSpan={8}
+                              className="py-10 text-center text-sm text-slate-400"
+                            >
+                              Không có cặp linh kiện phù hợp.
+                            </TableCell>
+                          </TableRow>
+                        ) : (
+                          data.marketBasket.topPairs.map((pair, index) => (
+                            <TableRow
+                              key={`${pair.source}-${pair.target}`}
+                              className="border-slate-800 hover:bg-slate-800/40"
+                            >
+                              <TableCell className="font-mono text-slate-400">
+                                {index + 1}
+                              </TableCell>
+
+                              <TableCell className="min-w-[180px] whitespace-normal">
+                                <p className="text-xs font-semibold text-slate-100">
+                                  {pair.productA.name}
+                                </p>
+                                <p className="mt-1 font-mono text-[11px] text-slate-400">
+                                  {pair.productA.sku}
+                                </p>
+                                <span
+                                  className="text-[11px]"
+                                  style={{
+                                    color:
+                                      CATEGORY_COLORS[pair.productA.category] ||
+                                      "#94a3b8",
+                                  }}
+                                >
+                                  {pair.productA.category}
+                                </span>
+                              </TableCell>
+
+                              <TableCell className="min-w-[180px] whitespace-normal">
+                                <p className="text-xs font-semibold text-slate-100">
+                                  {pair.productB.name}
+                                </p>
+                                <p className="mt-1 font-mono text-[11px] text-slate-400">
+                                  {pair.productB.sku}
+                                </p>
+                                <span
+                                  className="text-[11px]"
+                                  style={{
+                                    color:
+                                      CATEGORY_COLORS[pair.productB.category] ||
+                                      "#94a3b8",
+                                  }}
+                                >
+                                  {pair.productB.category}
+                                </span>
+                              </TableCell>
+
+                              <TableCell className="text-right font-mono font-bold text-cyan-400">
+                                {pair.count}
+                              </TableCell>
+
+                              <TableCell className="text-right font-mono text-slate-200">
+                                {pair.supportPct.toFixed(2)}%
+                              </TableCell>
+
+                              <TableCell className="text-right font-mono text-purple-300">
+                                {pair.confidenceAB.toFixed(2)}%
+                              </TableCell>
+
+                              <TableCell className="text-right font-mono text-purple-300">
+                                {pair.confidenceBA.toFixed(2)}%
+                              </TableCell>
+
+                              <TableCell
+                                className={`text-right font-mono font-bold ${
+                                  pair.lift > 1
+                                    ? "text-emerald-400"
+                                    : pair.lift < 1
+                                      ? "text-amber-400"
+                                      : "text-slate-300"
+                                }`}
+                              >
+                                {pair.lift.toFixed(4)}
+                              </TableCell>
+                            </TableRow>
+                          ))
+                        )}
+                      </TableBody>
+                    </Table>
+                  </div>
+
+                  <div className="grid gap-3 text-xs text-slate-400 md:grid-cols-3">
+                    <div className="rounded-lg border border-slate-800 bg-slate-950/50 p-3">
+                      <p className="mb-1 font-semibold text-cyan-400">
+                        Support
+                      </p>
+                      Tỷ lệ đơn hàng chứa đồng thời cả hai linh kiện
+                      trên tổng số đơn được phân tích.
+                    </div>
+
+                    <div className="rounded-lg border border-slate-800 bg-slate-950/50 p-3">
+                      <p className="mb-1 font-semibold text-purple-400">
+                        Confidence
+                      </p>
+                      Tỷ lệ đơn chứa B trong các đơn chứa A,
+                      hoặc ngược lại.
+                    </div>
+
+                    <div className="rounded-lg border border-slate-800 bg-slate-950/50 p-3">
+                      <p className="mb-1 font-semibold text-emerald-400">
+                        Lift
+                      </p>
+                      Lớn hơn 1: liên hệ dương.
+                      Bằng 1: độc lập theo tần suất quan sát.
+                      Nhỏ hơn 1: liên hệ âm.
+                    </div>
+                  </div>
+
+                  <p className="text-[11px] text-slate-500">
+                    Các chỉ số phản ánh mối liên hệ trong dữ liệu
+                    lịch sử, không khẳng định quan hệ nhân quả.
+                    Cần xem xét số đơn mua cùng trước khi đề xuất
+                    chương trình bán kèm.
+                  </p>
+                </CardContent>
+              </Card>
+
+
+
+              <Card className="min-w-0 border-slate-800 bg-slate-900/80 lg:col-span-12">
                 <CardHeader className="pb-2">
                   <div className="flex items-center justify-between gap-2">
                     <CardTitle className="flex items-center gap-2 text-base text-slate-100">

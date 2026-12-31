@@ -80,3 +80,34 @@ Nhật ký này sẽ được cập nhật theo các hạng mục tiếp theo c�
 AI được sử dụng để hỗ trợ phân tích, cung cấp mã nguồn, hướng dẫn triển khai, xử lý lỗi và soạn tài liệu. Sinh viên trực tiếp tích hợp mã nguồn, thực hiện kiểm thử, kiểm tra kết quả và chịu trách nhiệm đối với phần công việc được phân công.
 
 Các đề xuất của AI được kiểm tra trong môi trường dự án trước khi đưa vào nhánh phát triển. Kết quả kiểm thử và minh chứng được thu thập từ môi trường thực hành của sinh viên.
+
+## Giai đoạn 3 – Market Basket Analysis (31/12/2026)
+
+**Công cụ AI sử dụng:** ChatGPT (OpenAI).
+
+### Nội dung được AI hỗ trợ
+
+- Phân tích mã nguồn Analytics API và Dashboard hiện có.
+- Đề xuất phương pháp phân tích các cặp linh kiện thường được mua cùng nhau.
+- Giải thích công thức Support, Confidence và Lift.
+- Hỗ trợ xây dựng truy vấn SQL để đối chiếu kết quả phân tích.
+- Hỗ trợ viết mã nguồn module Market Basket và tích hợp vào API Analytics.
+- Hỗ trợ cải tiến Network Graph, tooltip và bảng xếp hạng.
+- Hỗ trợ xây dựng các trường hợp kiểm thử tự động và thủ công.
+- Hỗ trợ xử lý trạng thái dữ liệu rỗng và kiểm tra bộ lọc.
+- Hỗ trợ tổng hợp tài liệu và minh chứng thực hiện.
+
+### Công việc sinh viên trực tiếp thực hiện
+
+- Khảo sát mã nguồn và cung cấp thông tin cấu trúc dự án.
+- Tích hợp mã nguồn vào dự án trên nhánh cá nhân.
+- Thực hiện các truy vấn kiểm tra bằng MySQL Workbench.
+- Chạy ứng dụng và kiểm tra dữ liệu trả về từ API.
+- Đối chiếu các chỉ số phân tích giữa MySQL, API và Dashboard.
+- Kiểm tra tương tác biểu đồ, bảng xếp hạng và các bộ lọc.
+- Thực thi các lệnh kiểm thử tự động, TypeScript và ESLint.
+- Thu thập, lưu trữ ảnh minh chứng và cập nhật tài liệu tiến độ.
+
+### Phạm vi và trách nhiệm
+
+AI được sử dụng để tham khảo phương pháp, hỗ trợ xây dựng mã nguồn, giải thích thuật toán và hướng dẫn kiểm thử. Sinh viên trực tiếp tích hợp, vận hành và kiểm tra kết quả trên môi trường phát triển cá nhân, đồng thời chịu trách nhiệm rà soát và giải thích phần chức năng được triển khai.

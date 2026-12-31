@@ -2,7 +2,7 @@ import type { CategoryCode, Prisma, SecuritySeverity } from "@/generated/prisma/
 import { apiServerError, apiSuccess } from "@/lib/api-response";
 import { requireRoleWithAudit } from "@/lib/auth";
 import prisma from "@/lib/prisma";
-
+import { analyzeMarketBasket } from "@/lib/market-basket";
 const RANGE_DAYS: Record<string, number> = {
   "7d": 7,
   "30d": 30,
@@ -254,94 +254,14 @@ export async function GET(request: Request) {
       },
     );
 
-    // 2. Market Basket Co-occurrence Graph (from OrderItem in same orderId)
-    const productMetaMap = new Map<
-      string,
-      { id: string; sku: string; name: string; category: CategoryCode; orderCount: number }
-    >();
-    const pairCountMap = new Map<string, number>();
-    let basketOrderCount = 0;
-
-    for (const order of currentOrders) {
-      if (order.status === "CANCELLED") continue;
-      const uniqueProducts = Array.from(
-        new Map(order.items.map((it) => [it.productId, it.product])).values(),
-      );
-
-      if (uniqueProducts.length < 2) continue;
-
-      if (
-        categoryFilter &&
-        !uniqueProducts.some((p) => p.category.code === categoryFilter)
-      ) {
-        continue;
-      }
-
-      basketOrderCount += 1;
-      for (const p of uniqueProducts) {
-        const existing = productMetaMap.get(p.id);
-        if (existing) {
-          existing.orderCount += 1;
-        } else {
-          productMetaMap.set(p.id, {
-            id: p.id,
-            sku: p.sku,
-            name: p.name,
-            category: p.category.code,
-            orderCount: 1,
-          });
-        }
-      }
-
-      for (let i = 0; i < uniqueProducts.length; i++) {
-        for (let j = i + 1; j < uniqueProducts.length; j++) {
-          const a = uniqueProducts[i];
-          const b = uniqueProducts[j];
-          if (
-            categoryFilter &&
-            a.category.code !== categoryFilter &&
-            b.category.code !== categoryFilter
-          ) {
-            continue;
-          }
-          const [first, second] = a.id < b.id ? [a.id, b.id] : [b.id, a.id];
-          const key = `${first}::${second}`;
-          pairCountMap.set(key, (pairCountMap.get(key) ?? 0) + 1);
-        }
-      }
-    }
-
-    const topEdgesRaw = Array.from(pairCountMap.entries())
-      .sort((a, b) => b[1] - a[1])
-      .slice(0, 32);
-
-    const activeNodeIds = new Set<string>();
-    for (const [key] of topEdgesRaw) {
-      const [source, target] = key.split("::");
-      activeNodeIds.add(source);
-      activeNodeIds.add(target);
-    }
-
-    const networkNodes = Array.from(activeNodeIds)
-      .map((id) => productMetaMap.get(id))
-      .filter((n): n is NonNullable<typeof n> => Boolean(n))
-      .slice(0, 20);
-    const keptNodeIds = new Set(networkNodes.map((n) => n.id));
-
-    const networkEdges = topEdgesRaw
-      .map(([key, count]) => {
-        const [source, target] = key.split("::");
-        return {
-          source,
-          target,
-          count,
-          supportPct:
-            basketOrderCount > 0
-              ? Number(((count / basketOrderCount) * 100).toFixed(1))
-              : 0,
-        };
-      })
-      .filter((e) => keptNodeIds.has(e.source) && keptNodeIds.has(e.target));
+    // 2. Market Basket Analysis
+    const marketBasket = analyzeMarketBasket(currentOrders, {
+      categoryFilter,
+      maxNodes: 20,
+      maxEdges: 32,
+      maxPairs: 50,
+      minPairCount: 1,
+    });
 
     // 3. Time-series Revenue by UTM Source (always show all UTMs for cross-filter unless UTM is filtered)
     const useDailyBuckets = days <= 30;
@@ -492,11 +412,7 @@ export async function GET(request: Request) {
         securityDeltaPct: calcDeltaPct(securityAlertCount, prevSecurityAlertCount),
       },
       categoryPerformance,
-      marketBasket: {
-        basketOrderCount,
-        nodes: networkNodes,
-        edges: networkEdges,
-      },
+       marketBasket,
       funnel,
       timeSeries,
       security: {
