@@ -15,7 +15,7 @@ const RANGE_DAYS: Record<string, number> = {
   "90d": 90,
   "180d": 180,
 };
-
+import { analyzeBuildConversion } from "@/lib/build-conversion";
 const VALID_CATEGORIES = new Set<string>([
   "CPU",
   "MAINBOARD",
@@ -101,14 +101,34 @@ export async function GET(request: Request) {
             createdAt: { gte: currentStart, lte: now },
             ...(utmFilter ? { utmSource: utmFilter } : {}),
           },
-          select: { eventName: true, deviceType: true, utmSource: true },
+          select: {
+  sessionId: true,
+  eventName: true,
+  createdAt: true,
+  metadata: true,
+  deviceType: true,
+  utmSource: true,
+},
+orderBy: [
+  { createdAt: "asc" },
+  { id: "asc" },
+],
         }),
         prisma.eventLog.findMany({
           where: {
             createdAt: { gte: prevStart, lt: currentStart },
             ...(utmFilter ? { utmSource: utmFilter } : {}),
           },
-          select: { eventName: true },
+          select: {
+  sessionId: true,
+  eventName: true,
+  createdAt: true,
+  metadata: true,
+},
+orderBy: [
+  { createdAt: "asc" },
+  { id: "asc" },
+],
         }),
         prisma.securityLog.findMany({
           where: {
@@ -145,29 +165,23 @@ export async function GET(request: Request) {
     );
 
     // Funnel metrics (current & previous)
-    const countEvent = (rows: Array<{ eventName: string }>, name: string) =>
-      rows.filter((r) => r.eventName === name).length;
+const currentConversion = analyzeBuildConversion(eventLogsCurrent);
+const previousConversion = analyzeBuildConversion(eventLogsPrev);
 
-    const funnel = FUNNEL_STEPS.map((step, idx) => {
-      const count = countEvent(eventLogsCurrent, step.key);
-      const firstCount = countEvent(eventLogsCurrent, FUNNEL_STEPS[0].key);
-      const prevStepCount =
-        idx === 0 ? count : countEvent(eventLogsCurrent, FUNNEL_STEPS[idx - 1].key);
-      return {
-        step: step.key,
-        label: step.label,
-        count,
-        overallConversionPct:
-          firstCount > 0 ? Number(((count / firstCount) * 100).toFixed(1)) : 0,
-        stepConversionPct:
-          prevStepCount > 0 ? Number(((count / prevStepCount) * 100).toFixed(1)) : 0,
-      };
-    });
+const funnel = currentConversion.funnel.map((step) => ({
+  step: step.eventName,
+  label: step.label,
+  count: step.count,
+  overallConversionPct: step.conversionPct,
+  stepConversionPct: step.stepConversionPct,
+  dropOffCount: step.dropOffCount,
+  dropOffPct: step.dropOffPct,
+}));
 
-    const curBuildStart = countEvent(eventLogsCurrent, "build_pc_start");
-    const curPurchase = countEvent(eventLogsCurrent, "purchase");
-    const prevBuildStart = countEvent(eventLogsPrev, "build_pc_start");
-    const prevPurchase = countEvent(eventLogsPrev, "purchase");
+    const curBuildStart = currentConversion.startedSessions;
+const curPurchase = currentConversion.purchaseSessions;
+const prevBuildStart = previousConversion.startedSessions;
+const prevPurchase = previousConversion.purchaseSessions;
 
     const buildConversionPct =
       curBuildStart > 0 ? Number(((curPurchase / curBuildStart) * 100).toFixed(1)) : 0;

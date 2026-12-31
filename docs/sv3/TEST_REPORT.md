@@ -473,3 +473,98 @@ không tính vào tổng số test case.
 - [SKU drill-down](images/122-financial-sku-drilldown.png)
 - [Automated tests](images/123-financial-automated-tests.png)
 - [Financial KPI final](images/124-financial-kpi-final.png)
+
+## Giai đoạn 5 – Kiểm thử Build PC Conversion Funnel
+
+**Ngày kiểm thử:** 31/12/2026
+
+### 1. Kiểm thử tự động
+
+**File:** `scripts/test-build-conversion.ts`
+
+| STT | Nội dung kiểm thử | Kết quả |
+|---|---|---|
+| 1 | Đếm phiên bắt đầu duy nhất | PASS |
+| 2 | Đếm phiên hoàn thành | PASS |
+| 3 | Đếm phiên thêm vào giỏ hàng | PASS |
+| 4 | Đếm phiên bắt đầu thanh toán | PASS |
+| 5 | Đếm phiên ghi nhận mua hàng | PASS |
+| 6 | Tính tỷ lệ hoàn thành | PASS |
+| 7 | Tính tỷ lệ chuyển đổi tổng thể | PASS |
+| 8 | Tính tỷ lệ chuyển đổi từng giai đoạn so với bước đầu | PASS |
+| 9 | Tính tỷ lệ chuyển đổi giữa hai bước liên tiếp | PASS |
+| 10 | Tính số phiên rời bỏ | PASS |
+| 11 | Tính tỷ lệ rời bỏ | PASS |
+| 12 | Xử lý sự kiện trùng lặp | PASS |
+| 13 | Loại bỏ hành trình sai thứ tự | PASS |
+| 14 | Sắp xếp sự kiện theo thời gian | PASS |
+| 15 | Loại bỏ mua hàng không qua Build PC | PASS |
+| 16 | Loại bỏ sự kiện giỏ hàng riêng lẻ có nguồn xác định | PASS |
+| 17 | Tương thích dữ liệu cũ thiếu metadata | PASS |
+| 18 | Xử lý dữ liệu rỗng | PASS |
+| 19 | Xử lý dữ liệu không hợp lệ | PASS |
+| 20 | Kiểm tra tính hợp lệ của số phiên và tỷ lệ | PASS |
+
+**Kết quả: 20/20 PASS.**
+
+### 2. Kiểm thử tích hợp Dashboard
+
+| STT | Nội dung kiểm thử | Kết quả |
+|---|---|---|
+| 1 | Funnel với bộ lọc 180 ngày | PASS |
+| 2 | KPI Conversion Rate 33,3% | PASS |
+| 3 | Bảng thống kê năm giai đoạn | PASS |
+| 4 | Tooltip chuyển đổi và rời bỏ | PASS |
+| 5 | Bộ lọc UTM | PASS |
+| 6 | Trạng thái không có dữ liệu | PASS |
+| 7 | Tương thích Market Basket | PASS |
+| 8 | Tương thích Financial Analytics | PASS |
+
+**Kết quả: 8/8 PASS.**
+
+### 3. Kiểm thử Event Tracking thực tế
+
+- Ghi nhận thành công hành trình Build PC tự động đến Checkout.
+- Session ID nhất quán trong cùng hành trình.
+- Ghi nhận đầy đủ các sự kiện build_pc_start, build_pc_complete, add_to_cart và begin_checkout.
+- Phát hiện sự kiện begin_checkout trùng lặp; thuật toán Funnel xử lý theo phiên duy nhất.
+- Kiểm tra lại UTM bằng đường dẫn nhập trực tiếp và xác nhận nguồn user_share.
+- Không phát sinh purchase do chưa xác nhận đặt hàng.
+- Xóa thành công 11 bản ghi kiểm thử.
+- Xác nhận Safe Update Mode đã được bật lại.
+
+### 4. Kiểm thử hồi quy
+
+| Bộ kiểm thử | Kết quả |
+|---|---|
+| Market Basket | 12/12 PASS |
+| Financial Analytics | 30/30 PASS |
+| TypeScript Typecheck | PASS |
+| ESLint | PASS |
+
+### 5. Tổng hợp kết quả
+
+| Nhóm kiểm thử định lượng | Số lượng | PASS | FAIL |
+|---|---:|---:|---:|
+| Build Conversion tự động | 20 | 20 | 0 |
+| Tích hợp Dashboard | 8 | 8 | 0 |
+| Hồi quy Market Basket | 12 | 12 | 0 |
+| Hồi quy Financial Analytics | 30 | 30 | 0 |
+| **Tổng cộng** | **70** | **70** | **0** |
+
+Các kiểm tra Event Tracking, MySQL, TypeScript và ESLint được ghi nhận riêng, không cộng vào tổng 70 trường hợp trên.
+
+### 6. Giới hạn kiểm thử
+
+- Chưa kiểm thử toàn bộ hành trình đặt hàng và thanh toán VNPay Sandbox thực tế.
+- Chưa kiểm thử riêng hành trình hoàn chỉnh của Build PC thủ công và AI Advisor trên trình duyệt.
+- Chưa kiểm thử hết hạn phiên sau 30 phút trong điều kiện thực tế.
+- Chưa xác minh đầy đủ thứ tự sự kiện khi nhiều yêu cầu được gửi đồng thời.
+- Conversion Funnel phản ánh hành vi theo phiên, không phải tỷ lệ thanh toán thành công.
+
+### 7. Minh chứng
+
+- [126 – MySQL Validation](images/126-build-conversion-mysql-validation.png)
+- [127 – Event Tracking](images/127-build-conversion-event-tracking.png)
+- [128 – Automated Tests](images/128-build-conversion-automated-tests.png)
+- [129 – Final Dashboard](images/129-build-conversion-dashboard-final.png)

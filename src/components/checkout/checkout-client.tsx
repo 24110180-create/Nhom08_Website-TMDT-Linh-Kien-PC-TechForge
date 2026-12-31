@@ -32,7 +32,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { useAuth, useCart } from "@/components/providers/app-providers";
 import type { ShippingQuote } from "@/components/map/ShippingMap";
 import { formatVnd } from "@/lib/format";
-import { trackEvent } from "@/lib/tracker";
+import { trackEvent, captureUtmParams } from "@/lib/tracker";
 
 const ShippingMap = dynamic(() => import("@/components/map/ShippingMap"), {
   ssr: false,
@@ -143,14 +143,7 @@ export function CheckoutClient({
 
     setSubmitting(true);
     try {
-      const utmSource =
-        typeof window !== "undefined"
-          ? sessionStorage.getItem("techforge_utm_source") || "direct"
-          : "direct";
-      const utmCampaign =
-        typeof window !== "undefined"
-          ? sessionStorage.getItem("techforge_utm_campaign")
-          : null;
+      const { utmSource, utmCampaign } = captureUtmParams();
 
       const orderRes = await fetch("/api/orders", {
         method: "POST",

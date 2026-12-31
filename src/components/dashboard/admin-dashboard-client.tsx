@@ -763,55 +763,112 @@ export function AdminDashboardClient() {
 
   // ==================== 3. Conversion Funnel Chart ====================
   const funnelOption = useMemo<EChartsOption>(() => {
-    if (!data) return {};
-    const rows = data.funnel;
+  if (!data) return {};
 
-    return {
-      backgroundColor: "transparent",
-      tooltip: {
-        trigger: "item",
-        backgroundColor: "#020617",
-        borderColor: "#1e293b",
-        textStyle: { color: "#f8fafc", fontSize: 12 },
-        formatter: (params: unknown) => {
-          const p = params as { dataIndex?: number };
-          const row = rows[p.dataIndex ?? 0];
-          if (!row) return "";
-          return `<div>
-            <strong style="color:#22d3ee">${row.label}</strong><br/>
-            Số sự kiện: <strong>${row.count.toLocaleString("vi-VN")}</strong><br/>
-            Tỷ lệ giữ chân so với bước đầu: <strong style="color:#34d399">${row.overallConversionPct}%</strong><br/>
-            Tỷ lệ chuyển từ bước trước: <strong style="color:#fbbf24">${row.stepConversionPct}%</strong>
-          </div>`;
-        },
+  const rows = data.funnel;
+
+  return {
+    backgroundColor: "transparent",
+
+    tooltip: {
+      trigger: "item",
+      renderMode: "richText",
+      confine: true,
+      backgroundColor: "#020617",
+      borderColor: "#1e293b",
+      textStyle: {
+        color: "#f8fafc",
+        fontSize: 12,
       },
-      color: ["#22d3ee", "#38bdf8", "#818cf8", "#c084fc", "#10b981"],
-      series: [
-        {
-          name: "Phễu Build PC",
-          type: "funnel",
-          left: "8%",
-          top: 16,
-          bottom: 16,
-          width: "84%",
-          minSize: "18%",
-          maxSize: "100%",
-          sort: "descending",
-          gap: 4,
-          label: {
-            show: true,
-            position: "inside",
-            color: "#020617",
-            fontWeight: "bold",
-            fontSize: 11,
-            formatter: "{b}: {c}",
+      formatter: (params: unknown) => {
+        const p = params as { dataIndex?: number };
+        const index = p.dataIndex ?? 0;
+        const row = rows[index];
+
+        if (!row) return "";
+
+        const previousCount =
+          index === 0
+            ? row.count
+            : rows[index - 1].count;
+
+        const dropOffCount = Math.max(
+          0,
+          previousCount - row.count,
+        );
+
+        const dropOffPct =
+          previousCount > 0
+            ? (dropOffCount / previousCount) * 100
+            : 0;
+
+        return [
+          row.label,
+          `Số phiên: ${row.count.toLocaleString("vi-VN")}`,
+          `Chuyển đổi tổng thể: ${row.overallConversionPct.toFixed(2)}%`,
+          `Chuyển đổi từng bước: ${row.stepConversionPct.toFixed(2)}%`,
+          `Số phiên rời bỏ: ${dropOffCount}`,
+          `Tỷ lệ rời bỏ: ${dropOffPct.toFixed(2)}%`,
+        ].join("\n");
+      },
+    },
+
+    color: [
+      "#22d3ee",
+      "#38bdf8",
+      "#818cf8",
+      "#c084fc",
+      "#10b981",
+    ],
+
+    series: [
+      {
+        name: "Phễu Build PC",
+        type: "funnel",
+        left: "5%",
+        top: 16,
+        bottom: 16,
+        width: "90%",
+        min: 0,
+        max: Math.max(rows[0]?.count ?? 0, 1),
+        minSize: "35%",
+        maxSize: "100%",
+        sort: "none",
+        gap: 6,
+
+        label: {
+          show: true,
+          position: "inside",
+          color: "#020617",
+          fontWeight: "bold",
+          fontSize: 12,
+
+          formatter: (params: unknown) => {
+            const p = params as { dataIndex?: number };
+            const row = rows[p.dataIndex ?? 0];
+
+            if (!row) return "";
+
+            return (
+              `${row.label}\n` +
+              `${row.count} phiên (${row.overallConversionPct.toFixed(1)}%)`
+            );
           },
-          itemStyle: { borderColor: "#020617", borderWidth: 1 },
-          data: rows.map((r) => ({ name: r.label, value: r.count })),
         },
-      ],
-    };
-  }, [data]);
+
+        itemStyle: {
+          borderColor: "#020617",
+          borderWidth: 1,
+        },
+
+        data: rows.map((r) => ({
+          name: r.label,
+          value: r.count,
+        })),
+      },
+    ],
+  };
+}, [data]);
 
   // ==================== 4. Time-series Stacked Bar by UTM Source ====================
   const timeSeriesOption = useMemo<EChartsOption>(() => {
@@ -1197,18 +1254,118 @@ export function AdminDashboardClient() {
                 </CardContent>
               </Card>
 
-              <Card className="border-slate-800 bg-slate-900/80 lg:col-span-5">
-                <CardHeader className="pb-2">
-                  <CardTitle className="flex items-center gap-2 text-base text-slate-100">
-                    <Activity className="h-4 w-4 text-purple-400" />
-                    Phễu chuyển đổi Build PC → Mua hàng
-                  </CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <EChartsBox option={funnelOption} className="h-[360px] w-full" />
-                </CardContent>
-              </Card>
-            </div>
+             <Card className="border-slate-800 bg-slate-900/80 lg:col-span-5">
+  <CardHeader className="pb-2">
+    <CardTitle className="flex items-center gap-2 text-base text-slate-100">
+      <Activity className="h-4 w-4 text-purple-400" />
+      Phễu chuyển đổi Build PC → Mua hàng
+    </CardTitle>
+
+    <p className="text-xs text-slate-400">
+      Phân tích hành trình theo phiên truy cập duy nhất
+    </p>
+  </CardHeader>
+
+  <CardContent className="space-y-4">
+    {(data.funnel[0]?.count ?? 0) > 0 ? (
+      <>
+        <EChartsBox
+          option={funnelOption}
+          className="h-[360px] w-full"
+        />
+
+        <div className="overflow-x-auto rounded-lg border border-slate-800">
+          <Table>
+            <TableHeader>
+              <TableRow className="border-slate-800">
+                <TableHead className="text-slate-400">
+                  Giai đoạn
+                </TableHead>
+                <TableHead className="text-right text-slate-400">
+                  Số phiên
+                </TableHead>
+                <TableHead className="text-right text-slate-400">
+                  Chuyển đổi bước
+                </TableHead>
+                <TableHead className="text-right text-slate-400">
+                  Rời bỏ
+                </TableHead>
+              </TableRow>
+            </TableHeader>
+
+            <TableBody>
+              {data.funnel.map((step, index) => {
+                const previousCount =
+                  index === 0
+                    ? step.count
+                    : data.funnel[index - 1].count;
+
+                const dropOffCount = Math.max(
+                  0,
+                  previousCount - step.count,
+                );
+
+                return (
+                  <TableRow
+                    key={step.step}
+                    className="border-slate-800"
+                  >
+                    <TableCell className="text-xs text-slate-200">
+                      {step.label}
+                    </TableCell>
+
+                    <TableCell className="text-right font-medium text-slate-100">
+                      {step.count}
+                    </TableCell>
+
+                    <TableCell className="text-right text-emerald-400">
+                      {step.stepConversionPct.toFixed(2)}%
+                    </TableCell>
+
+                    <TableCell className="text-right text-rose-400">
+                      {dropOffCount}
+                    </TableCell>
+                  </TableRow>
+                );
+              })}
+            </TableBody>
+          </Table>
+        </div>
+      </>
+    ) : (
+      <div className="flex h-[360px] flex-col items-center justify-center gap-3 text-center">
+        <Activity className="h-10 w-10 text-slate-600" />
+
+        <p className="font-medium text-slate-300">
+          Chưa có dữ liệu chuyển đổi Build PC
+        </p>
+
+        <p className="max-w-xs text-xs text-slate-500">
+          Không tìm thấy phiên bắt đầu Build PC trong
+          khoảng thời gian và nguồn UTM đã chọn.
+        </p>
+      </div>
+    )}
+
+    <div className="space-y-1 rounded-lg border border-slate-800 bg-slate-950/40 p-3 text-xs leading-relaxed text-slate-400">
+      <p>
+        • Mỗi phiên chỉ được tính một lần tại mỗi giai đoạn.
+      </p>
+      <p>
+        • Các sự kiện phải diễn ra theo đúng trình tự.
+      </p>
+      <p>
+        • Áp dụng bộ lọc thời gian và nguồn UTM,
+        không áp dụng bộ lọc danh mục.
+      </p>
+      <p>
+        • Ghi nhận mua hàng không đồng nghĩa với
+        thanh toán thành công.
+      </p>
+    </div>
+  </CardContent>
+</Card>
+</div>
 
             {/* 4. Row 2: Market Basket Graph + Time-series UTM */}
 

@@ -232,18 +232,67 @@ export function BuildPcStudio({
     Math.round((compatibility.recommendedPsuWatt / psuBarMax) * 100),
   );
 
-  const selectProductForSlot = (slot: CategorySlot, product: StudioProduct) => {
-    if (selectedList.length === 0) {
-      trackEvent("build_pc_start", { metadata: { firstSlot: slot } });
-    }
-    setSelectedMap((prev) => ({
-      ...prev,
-      [slot]: { slotRole: slot, quantity: 1, product },
-    }));
-    setPickerSlot(null);
-    setPickerQuery("");
-    toast.success(`Đã chọn ${slot}: ${product.name}`);
+  const selectProductForSlot = (
+  slot: CategorySlot,
+  product: StudioProduct,
+) => {
+  if (selectedList.length === 0) {
+    trackEvent("build_pc_start", {
+      metadata: {
+        source: "manual",
+        firstSlot: slot,
+      },
+    });
+  }
+
+  const nextMap = {
+    ...selectedMap,
+    [slot]: {
+      slotRole: slot,
+      quantity: 1,
+      product,
+    },
   };
+
+  const nextList = SLOTS_META.map(
+    (m) => nextMap[m.slot],
+  ).filter(
+    (x): x is StudioSelection => Boolean(x),
+  );
+
+  const nextCompatibility = checkPcCompatibility(
+    nextList.map((item) => ({
+      slotRole: item.slotRole,
+      quantity: item.quantity,
+      name: item.product.name,
+      salePrice: item.product.salePrice,
+      spec: item.product.spec,
+    })),
+  );
+
+  const wasComplete =
+    selectedList.length === SLOTS_META.length &&
+    compatibility.isCompatible;
+
+  const isComplete =
+    nextList.length === SLOTS_META.length &&
+    nextCompatibility.isCompatible;
+
+  if (isComplete && !wasComplete) {
+    trackEvent("build_pc_complete", {
+      metadata: {
+        source: "manual",
+        targetSegment: nextCompatibility.targetSegment,
+        itemCount: nextList.length,
+      },
+    });
+  }
+
+  setSelectedMap(nextMap);
+  setPickerSlot(null);
+  setPickerQuery("");
+  toast.success(`Đã chọn ${slot}: ${product.name}`);
+};
 
   const removeSlot = (slot: CategorySlot) => {
     setSelectedMap((prev) => {
@@ -352,6 +401,9 @@ export function BuildPcStudio({
 
   const handleAutoBuild = async () => {
     setAutoLoading(true);
+    trackEvent("build_pc_start", {
+  metadata: { source: "auto_budget" },
+});
     try {
       const res = await fetch("/api/build-pc/auto", {
         method: "POST",
@@ -1314,7 +1366,18 @@ export function BuildPcStudio({
 
                 <Button
                   onClick={() => {
-                    applyBuiltItems(aiResponse.items, aiResponse.targetSegment);
+                    trackEvent("build_pc_start", {
+  metadata: { source: "ai_advisor" },
+});
+
+applyBuiltItems(aiResponse.items, aiResponse.targetSegment);
+
+trackEvent("build_pc_complete", {
+  metadata: {
+    source: "ai_advisor",
+    targetSegment: aiResponse.targetSegment,
+  },
+});
                     setAiOpen(false);
                     toast.success("Đã áp dụng cấu hình AI vào Build PC Studio!");
                   }}

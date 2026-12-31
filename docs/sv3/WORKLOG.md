@@ -293,3 +293,56 @@ Giai đoạn 4 – Phân tích doanh thu, lợi nhuận và biên lợi nhuận 
 - [122 - SKU drill-down](images/122-financial-sku-drilldown.png)
 - [123 - Automated tests](images/123-financial-automated-tests.png)
 - [124 - Financial KPI final](images/124-financial-kpi-final.png)
+
+## Giai đoạn 5 – Build PC Conversion Funnel
+
+**Ngày thực hiện:** 31/12/2026
+
+**Trạng thái:** Hoàn thành triển khai và kiểm thử.
+
+### 1. Công việc thực hiện
+
+- Cải tiến Session Tracking với thời gian hết hạn phiên sau 30 phút không có hoạt động.
+- Đồng bộ cơ chế ghi nhận UTM giữa Event Tracking và Checkout.
+- Bổ sung sự kiện bắt đầu và hoàn thành cấu hình cho Build PC thủ công, tự động và AI Advisor.
+- Xây dựng module `build-conversion.ts` để phân tích tỷ lệ chuyển đổi theo Session ID.
+- Loại bỏ việc đếm trùng sự kiện và kiểm tra trình tự hành trình khách hàng.
+- Tích hợp thuật toán vào API Analytics và KPI Conversion Rate.
+- Cải tiến biểu đồ Funnel, tooltip, bảng thống kê tỷ lệ chuyển đổi và số phiên rời bỏ.
+- Bổ sung trạng thái không có dữ liệu và chú thích phạm vi phân tích.
+
+### 2. Kết quả thực hiện
+
+| Giai đoạn | Số phiên |
+|---|---:|
+| Bắt đầu Build PC | 24 |
+| Hoàn thành cấu hình | 16 |
+| Thêm vào giỏ hàng | 13 |
+| Bắt đầu thanh toán | 10 |
+| Ghi nhận mua hàng | 8 |
+
+- Tỷ lệ hoàn thành cấu hình: 66,67%.
+- Tỷ lệ chuyển đổi tổng thể: 33,33%.
+- Đối chiếu kết quả phân tích với MySQL.
+- Kiểm thử tự động Build Conversion: 20/20 PASS.
+- Kiểm thử hồi quy Market Basket và Financial Analytics: 42/42 PASS.
+- Kiểm thử tích hợp Dashboard: 8/8 PASS.
+- Kiểm tra Event Tracking thực tế từ Build PC đến Checkout.
+- Xóa 11 bản ghi EventLog phục vụ kiểm thử và khôi phục Safe Update Mode.
+
+### 3. Giới hạn hiện tại
+
+- Funnel phản ánh hành vi theo phiên truy cập, không xác nhận tuyệt đối quan hệ giữa cấu hình PC và đơn hàng.
+- Sự kiện purchase không đồng nghĩa với thanh toán thành công.
+- Chưa kiểm thử toàn bộ luồng purchase thực tế và callback VNPay Sandbox trong giai đoạn này.
+- Dữ liệu lịch sử thiếu metadata nguồn giỏ hàng vẫn được chấp nhận để đảm bảo tương thích.
+- UTM được lưu theo tab trình duyệt.
+- Thứ tự sự kiện dựa trên thời điểm lưu tại máy chủ.
+- Cấu hình thủ công được xem là hoàn thành khi đủ tám khe linh kiện và tương thích; đây là quy ước phục vụ phân tích.
+
+### 4. Minh chứng
+
+- [126 – Đối chiếu Conversion Funnel với MySQL](images/126-build-conversion-mysql-validation.png)
+- [127 – Kiểm thử Event Tracking và UTM](images/127-build-conversion-event-tracking.png)
+- [128 – Kết quả kiểm thử tự động](images/128-build-conversion-automated-tests.png)
+- [129 – Dashboard Conversion Funnel hoàn chỉnh](images/129-build-conversion-dashboard-final.png)

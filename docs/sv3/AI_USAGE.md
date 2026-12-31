@@ -158,3 +158,35 @@ kiểm tra và xác nhận kết quả trên môi trường dự án.
 
 Sinh viên chịu trách nhiệm về mã nguồn được sử dụng,
 tính chính xác của kết quả và nội dung báo cáo.
+
+## Giai đoạn 5 – Build PC Conversion Funnel
+
+**Ngày sử dụng AI:** 31/12/2026
+
+**Công cụ:** ChatGPT.
+
+### 1. Nội dung sử dụng AI hỗ trợ
+
+- Phân tích mã nguồn Event Tracking, Build PC Studio, Checkout và API Analytics.
+- Đề xuất cải tiến quản lý Session ID và ghi nhận nguồn UTM.
+- Hỗ trợ xây dựng mã nguồn thuật toán Conversion Funnel theo phiên truy cập.
+- Hỗ trợ tích hợp thuật toán vào API Analytics và cải tiến giao diện Dashboard.
+- Hỗ trợ xây dựng 20 trường hợp kiểm thử tự động và câu truy vấn SQL đối chiếu kết quả.
+- Phân tích kết quả Event Tracking thực tế, hỗ trợ xử lý vấn đề UTM và lỗi MySQL Safe Update Mode.
+- Hỗ trợ tổng hợp tài liệu kỹ thuật và minh chứng thực hiện.
+
+### 2. Công việc sinh viên trực tiếp thực hiện
+
+- Đọc, chỉnh sửa và tích hợp mã nguồn vào nhánh `feat/sv3-data-bi`.
+- Thực hiện kiểm tra TypeScript, ESLint và các bộ kiểm thử tự động.
+- Thao tác trực tiếp trên website để kiểm tra hành trình Build PC đến Checkout.
+- Thực hiện truy vấn MySQL để đối chiếu dữ liệu và kiểm tra Session ID, UTM.
+- Dọn dữ liệu kiểm thử, kiểm tra khôi phục Safe Update Mode.
+- Kiểm tra giao diện Dashboard và các chức năng phân tích đã triển khai trước đó.
+- Thu thập, lưu trữ ảnh minh chứng và cập nhật tài liệu dự án.
+
+### 3. Kiểm chứng và trách nhiệm
+
+Sinh viên trực tiếp tích hợp, kiểm tra và đánh giá kết quả của mã nguồn được AI hỗ trợ xây dựng. Kết quả được kiểm chứng thông qua kiểm thử tự động, thao tác thực tế trên website và đối chiếu dữ liệu MySQL.
+
+Các giới hạn của thuật toán và những trường hợp chưa được kiểm thử đầy đủ được ghi nhận trong WORKLOG và TEST_REPORT.
