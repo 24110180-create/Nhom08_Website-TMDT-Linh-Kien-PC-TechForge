@@ -1,58 +1,50 @@
-import { ModuleSkeleton } from "@/components/layout/module-skeleton";
+﻿import { Suspense } from "react";
+import type { Metadata } from "next";
+import Link from "next/link";
+import { ArrowLeft } from "lucide-react";
+import { BuildPcStudio } from "@/components/store/build-pc-studio";
+import { loadCatalogFromManifest } from "@/lib/catalog-manifest";
 
-export default function SharedBuildPage() {
+export const metadata: Metadata = {
+  title: "Cấu hình Build PC chia sẻ | TechForge PC",
+  description: "Xem và chỉnh sửa cấu hình PC được chia sẻ từ TechForge Build PC Studio.",
+};
+
+interface ShareBuildPageProps {
+  params: Promise<{ shareCode: string }>;
+}
+
+async function ShareBuildContent({ params }: ShareBuildPageProps) {
+  const { shareCode } = await params;
+  const items = loadCatalogFromManifest();
+
   return (
-    <ModuleSkeleton
-      route="/build-pc/[shareCode]"
-      title="Xem & Clone Cấu hình PC Chia sẻ (User-Generated Traffic)"
-      subtitle="Trang đích khi người dùng bấm vào link chia sẻ cấu hình (Affiliate / Referral nội bộ) kèm tham số ?utm_source=user_share để thu hút traffic tự nhiên."
-      filePath="src/app/(store)/build-pc/[shareCode]/page.tsx"
-      owners={[
-        {
-          role: "SV2",
-          task: "Dựng giao diện xem chi tiết 8 linh kiện trong cấu hình, nút 'Clone vào Studio' và 'Mua cả bộ', tự động lưu utm_source=user_share để đo hiệu quả lan truyền.",
-        },
-        {
-          role: "SV1",
-          task: "Truy vấn PcBuild theo shareCode (kèm PcBuildItem & ProductSpec) và hỗ trợ xuất báo giá PDF hoặc nạp vào giỏ hàng.",
-        },
-      ]}
-      requirements={[
-        "Hiển thị tên cấu hình, mã shareCode (TFB-...), phân khúc, tổng công suất, trạng thái tương thích và bảng 8 linh kiện.",
-        "Nút 'Clone cấu hình' chuyển sang /build-pc kèm toàn bộ linh kiện đã chọn.",
-        "Nút 'Mua cả bộ' đưa đủ 8 linh kiện vào giỏ hàng và giữ nguyên utmSource=user_share đến bước thanh toán.",
-        "Ghi nhận pagePath + utmSource=user_share vào EventLog để Dashboard đếm chính xác lượt click, lượt clone và tỷ lệ chuyển đổi ra đơn từ link chia sẻ.",
-      ]}
-      apis={[
-        {
-          method: "GET",
-          endpoint: "/api/build-pc?shareCode=TFB-00031",
-          note: "Lấy thông tin PcBuild & 8 món linh kiện theo shareCode.",
-        },
-        {
-          method: "POST",
-          endpoint: "/api/events",
-          note: "Ghi nhận page_view với utmSource=user_share.",
-        },
-      ]}
-      resources={[
-        "src/components/build-pc/",
-        "src/lib/contracts.ts (UTM_SOURCES)",
-      ]}
-      wireframeBlocks={[
-        {
-          title: "Header Cấu hình chia sẻ",
-          description: "Tên cấu hình, badge phân khúc GAMING/WORKSTATION/OFFICE, tổng giá & nút Copy link chia sẻ.",
-          span: "full",
-        },
-        {
-          title: "Bảng 8 linh kiện & Nút hành động",
-          description: "Danh sách linh kiện kèm đơn giá, nút Clone vào Studio và Mua cả bộ.",
-          span: "full",
-        },
-      ]}
-      prevLink={{ href: "/build-pc", label: "Build PC Studio" }}
-      nextLink={{ href: "/cart", label: "Giỏ hàng & Remarketing" }}
-    />
+    <div className="space-y-2">
+      <div className="mx-auto flex w-full max-w-[1600px] items-center justify-between px-3 pt-4 sm:px-5 lg:px-6">
+        <Link
+          href="/build-pc"
+          className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-300 hover:text-rose-300"
+        >
+          <ArrowLeft className="h-4 w-4" />
+          Quay lại Build PC Studio
+        </Link>
+        <span className="font-mono text-xs text-emerald-400">Share Code: {shareCode}</span>
+      </div>
+      <BuildPcStudio items={items} initialShareCode={shareCode} />
+    </div>
+  );
+}
+
+export default function ShareBuildPage(props: ShareBuildPageProps) {
+  return (
+    <Suspense
+      fallback={
+        <div className="mx-auto w-full max-w-[1600px] px-3 py-8 sm:px-5 lg:px-6">
+          Đang tải cấu hình chia sẻ...
+        </div>
+      }
+    >
+      <ShareBuildContent params={props.params} />
+    </Suspense>
   );
 }

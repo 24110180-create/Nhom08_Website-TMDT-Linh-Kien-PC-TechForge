@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
@@ -10,6 +10,7 @@ import {
   ShieldCheck,
   ShoppingCart,
   Wrench,
+  X,
 } from "lucide-react";
 
 const NAV_LINKS = [
@@ -24,31 +25,54 @@ const NAV_LINKS = [
 export function Navbar() {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
+  const [lastPathname, setLastPathname] = useState(pathname);
+
+  if (pathname !== lastPathname) {
+    setLastPathname(pathname);
+    if (open) {
+      setOpen(false);
+    }
+  }
+
+  useEffect(() => {
+    if (!open) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setOpen(false);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener("keydown", onKeyDown);
+    };
+  }, [open]);
 
   return (
-    <header className="sticky top-0 z-40 px-3 pt-3 sm:px-6">
-      <div className="mx-auto max-w-7xl rounded-2xl border border-slate-200/85 bg-white/85 shadow-[0_8px_30px_-12px_rgba(15,23,42,0.12),inset_0_1px_0_rgba(255,255,255,0.9)] backdrop-blur-xl transition-all duration-300 ease-[cubic-bezier(0.32,0.72,0,1)]">
-        <div className="flex h-14 items-center justify-between px-4 sm:px-5">
-          {/* Brand */}
+    <>
+      <header className="sticky top-0 z-40 border-b border-slate-800/80 bg-slate-900/95 text-white backdrop-blur-md">
+        <div className="mx-auto flex h-16 w-full max-w-[1600px] items-center justify-between gap-4 px-3 sm:px-5 lg:px-6">
           <Link
             href="/"
-            className="group flex items-center gap-3 text-slate-900 focus-visible:rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600/40"
+            className="group flex shrink-0 items-center gap-3 focus-visible:rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500/60"
           >
-            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-slate-900 text-white shadow-[0_4px_12px_-4px_rgba(15,23,42,0.35)] transition-transform duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] group-hover:scale-105 group-hover:bg-blue-600">
-              <Cpu className="h-4 w-4" strokeWidth={1.75} />
+            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-rose-600 text-white shadow-sm transition-transform duration-200 group-hover:scale-105">
+              <Cpu className="h-4 w-4" strokeWidth={1.85} />
             </span>
             <div className="leading-none">
-              <span className="block text-sm font-bold tracking-tight text-slate-900">
-                TechForge <span className="text-blue-600">PC</span>
+              <span className="block text-sm font-bold tracking-tight text-white">
+                TechForge <span className="text-rose-400">PC</span>
               </span>
-              <span className="mt-1 block font-mono text-[10px] tracking-wider text-slate-500">
-                NHÓM 08 · MAIN SKELETON
+              <span className="mt-1 block font-mono text-[10px] tracking-wider text-slate-400">
+                NHÓM 08 · STOREFRONT
               </span>
             </div>
           </Link>
 
-          {/* Desktop nav */}
-          <nav className="hidden items-center gap-0.5 lg:flex" aria-label="Điều hướng chính">
+          <nav
+            className="hidden items-center gap-1 lg:flex"
+            aria-label="Điều hướng chính"
+          >
             {NAV_LINKS.map((item) => {
               const active =
                 pathname === item.href || pathname.startsWith(`${item.href}/`);
@@ -57,15 +81,17 @@ export function Navbar() {
                 <Link
                   key={item.href}
                   href={item.href}
-                  className={`inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-[13px] font-medium transition-all duration-200 ease-[cubic-bezier(0.32,0.72,0,1)] ${
+                  className={`inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-[13px] font-medium transition ${
                     active
-                      ? "bg-slate-900/[0.06] text-slate-950 font-semibold"
-                      : "text-slate-600 hover:bg-slate-900/[0.04] hover:text-slate-900"
+                      ? "bg-white/12 font-semibold text-white"
+                      : "text-slate-300 hover:bg-white/8 hover:text-white"
                   }`}
                 >
                   {Icon && (
                     <Icon
-                      className={`h-3.5 w-3.5 ${active ? "text-blue-600" : "text-slate-400"}`}
+                      className={`h-3.5 w-3.5 ${
+                        active ? "text-rose-400" : "text-slate-400"
+                      }`}
                       strokeWidth={1.75}
                     />
                   )}
@@ -75,41 +101,39 @@ export function Navbar() {
             })}
           </nav>
 
-          {/* Desktop actions */}
-          <div className="hidden items-center gap-2 lg:flex">
+          <div className="hidden shrink-0 items-center gap-2 lg:flex">
             <Link
               href="/admin/dashboard"
-              className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-semibold transition-all duration-200 ease-[cubic-bezier(0.32,0.72,0,1)] active:scale-[0.98] ${
+              className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-semibold transition ${
                 pathname.startsWith("/admin")
-                  ? "border-blue-600/30 bg-blue-50 text-blue-700"
-                  : "border-slate-200 bg-[#F6F7FB] text-slate-700 hover:border-slate-300 hover:bg-white hover:text-slate-950"
+                  ? "border-rose-500/40 bg-rose-500/15 text-rose-200"
+                  : "border-slate-700 bg-slate-800/80 text-slate-200 hover:border-slate-600 hover:bg-slate-800"
               }`}
             >
-              <BarChart3 className="h-3.5 w-3.5 text-blue-600" strokeWidth={1.75} />
+              <BarChart3 className="h-3.5 w-3.5 text-rose-400" strokeWidth={1.75} />
               Admin BI
             </Link>
 
             <Link
               href="/login"
-              className="group inline-flex items-center gap-2 rounded-full bg-slate-900 py-1 pr-1 pl-3.5 text-xs font-semibold text-white shadow-[0_8px_20px_-8px_rgba(15,23,42,0.45)] transition-all duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] hover:bg-blue-600 active:scale-[0.97]"
+              className="group inline-flex items-center gap-2 rounded-full bg-rose-600 py-1 pr-1 pl-3.5 text-xs font-semibold text-white transition hover:bg-rose-500 active:scale-[0.98]"
             >
               <span>Đăng nhập</span>
-              <span className="flex h-6 w-6 items-center justify-center rounded-full bg-white/15 transition-transform duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] group-hover:translate-x-0.5 group-hover:-translate-y-0.5">
+              <span className="flex h-6 w-6 items-center justify-center rounded-full bg-white/15 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5">
                 <ArrowUpRight className="h-3.5 w-3.5" strokeWidth={2} />
               </span>
             </Link>
           </div>
 
-          {/* Animated hamburger */}
           <button
             type="button"
             onClick={() => setOpen((v) => !v)}
-            className="relative flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200 bg-[#F6F7FB] text-slate-800 transition hover:bg-slate-100 lg:hidden"
+            className="relative flex h-9 w-9 items-center justify-center rounded-xl border border-slate-700 bg-slate-800 text-slate-100 transition hover:bg-slate-700 lg:hidden"
             aria-label="Mở menu điều hướng"
             aria-expanded={open}
           >
             <span
-              className={`absolute h-0.5 w-4 rounded-full bg-current transition-all duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] ${
+              className={`absolute h-0.5 w-4 rounded-full bg-current transition-all duration-200 ${
                 open ? "rotate-45" : "-translate-y-1.5"
               }`}
             />
@@ -119,17 +143,43 @@ export function Navbar() {
               }`}
             />
             <span
-              className={`absolute h-0.5 w-4 rounded-full bg-current transition-all duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] ${
+              className={`absolute h-0.5 w-4 rounded-full bg-current transition-all duration-200 ${
                 open ? "-rotate-45" : "translate-y-1.5"
               }`}
             />
           </button>
         </div>
+      </header>
 
-        {/* Mobile drawer */}
-        {open && (
-          <div className="border-t border-slate-200/80 px-3 py-3 lg:hidden">
-            <div className="grid gap-1">
+      {open && (
+        <div
+          className="fixed inset-0 z-[70] flex h-[100dvh] lg:hidden"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Menu điều hướng di động"
+        >
+          <button
+            type="button"
+            aria-label="Đóng menu"
+            onClick={() => setOpen(false)}
+            className="fixed inset-0 bg-slate-950/70 backdrop-blur-sm"
+          />
+          <aside className="relative z-10 ml-auto flex h-full w-80 max-w-[85vw] flex-col border-l border-slate-800 bg-slate-900 p-4 text-white shadow-2xl">
+            <div className="flex items-center justify-between border-b border-slate-800 pb-3">
+              <span className="text-sm font-bold">
+                TechForge <span className="text-rose-400">PC</span>
+              </span>
+              <button
+                type="button"
+                onClick={() => setOpen(false)}
+                className="flex h-8 w-8 items-center justify-center rounded-lg border border-slate-700 text-slate-300 hover:bg-slate-800 hover:text-white"
+                aria-label="Đóng menu"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+
+            <nav className="mt-3 flex flex-1 flex-col gap-1 overflow-y-auto">
               {NAV_LINKS.map((item) => {
                 const active =
                   pathname === item.href || pathname.startsWith(`${item.href}/`);
@@ -138,36 +188,37 @@ export function Navbar() {
                     key={item.href}
                     href={item.href}
                     onClick={() => setOpen(false)}
-                    className={`rounded-xl px-3 py-2 text-sm font-medium transition ${
+                    className={`rounded-xl px-3 py-2.5 text-sm font-medium transition ${
                       active
-                        ? "bg-slate-900/[0.06] font-semibold text-slate-950"
-                        : "text-slate-600 hover:bg-slate-900/[0.04]"
+                        ? "bg-white/12 font-semibold text-white"
+                        : "text-slate-300 hover:bg-white/8 hover:text-white"
                     }`}
                   >
                     {item.label}
                   </Link>
                 );
               })}
-              <div className="mt-2 grid grid-cols-2 gap-2 border-t border-slate-200/80 pt-3">
-                <Link
-                  href="/admin/dashboard"
-                  onClick={() => setOpen(false)}
-                  className="rounded-xl border border-slate-200 bg-[#F6F7FB] px-3 py-2 text-center text-xs font-semibold text-blue-700"
-                >
-                  Admin BI
-                </Link>
-                <Link
-                  href="/login"
-                  onClick={() => setOpen(false)}
-                  className="rounded-xl bg-slate-900 px-3 py-2 text-center text-xs font-semibold text-white"
-                >
-                  Đăng nhập
-                </Link>
-              </div>
+            </nav>
+
+            <div className="grid grid-cols-2 gap-2 border-t border-slate-800 pt-3">
+              <Link
+                href="/admin/dashboard"
+                onClick={() => setOpen(false)}
+                className="rounded-xl border border-slate-700 bg-slate-800 px-3 py-2 text-center text-xs font-semibold text-slate-100 hover:bg-slate-700"
+              >
+                Admin BI
+              </Link>
+              <Link
+                href="/login"
+                onClick={() => setOpen(false)}
+                className="rounded-xl bg-rose-600 px-3 py-2 text-center text-xs font-semibold text-white hover:bg-rose-500"
+              >
+                Đăng nhập
+              </Link>
             </div>
-          </div>
-        )}
-      </div>
-    </header>
+          </aside>
+        </div>
+      )}
+    </>
   );
 }
