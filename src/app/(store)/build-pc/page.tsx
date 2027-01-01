@@ -1,3 +1,4 @@
+﻿import { Suspense } from "react";
 import type { Metadata } from "next";
 import { BuildPcStudio } from "@/components/store/build-pc-studio";
 import { loadCatalogFromManifest } from "@/lib/catalog-manifest";
@@ -15,7 +16,7 @@ interface BuildPcPageProps {
   }>;
 }
 
-export default async function BuildPcPage({ searchParams }: BuildPcPageProps) {
+async function BuildPcContent({ searchParams }: BuildPcPageProps) {
   const params = await searchParams;
   const items = loadCatalogFromManifest();
   const skuIndex = params.sku ? Number(params.sku) : undefined;
@@ -26,5 +27,19 @@ export default async function BuildPcPage({ searchParams }: BuildPcPageProps) {
       initialSlot={params.slot}
       initialSkuIndex={Number.isFinite(skuIndex) ? skuIndex : undefined}
     />
+  );
+}
+
+export default function BuildPcPage(props: BuildPcPageProps) {
+  return (
+    <Suspense
+      fallback={
+        <div className="mx-auto w-full max-w-[1600px] px-3 py-8 sm:px-5 lg:px-6">
+          Đang tải Build PC Studio...
+        </div>
+      }
+    >
+      <BuildPcContent searchParams={props.searchParams} />
+    </Suspense>
   );
 }

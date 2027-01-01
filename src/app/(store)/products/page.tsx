@@ -1,3 +1,4 @@
+﻿import { Suspense } from "react";
 import type { Metadata } from "next";
 import { ProductsCatalog } from "@/components/store/products-catalog";
 import { loadCatalogFromManifest } from "@/lib/catalog-manifest";
@@ -17,7 +18,7 @@ interface ProductsPageProps {
   }>;
 }
 
-export default async function ProductsPage({ searchParams }: ProductsPageProps) {
+async function ProductsContent({ searchParams }: ProductsPageProps) {
   const params = await searchParams;
   const items = loadCatalogFromManifest();
 
@@ -29,5 +30,19 @@ export default async function ProductsPage({ searchParams }: ProductsPageProps) 
       initialQuery={params.q}
       initialSku={params.sku}
     />
+  );
+}
+
+export default function ProductsPage(props: ProductsPageProps) {
+  return (
+    <Suspense
+      fallback={
+        <div className="mx-auto w-full max-w-[1600px] px-3 py-8 sm:px-5 lg:px-6">
+          Đang tải danh mục linh kiện...
+        </div>
+      }
+    >
+      <ProductsContent searchParams={props.searchParams} />
+    </Suspense>
   );
 }

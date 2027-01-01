@@ -1,3 +1,4 @@
+﻿import { Suspense } from "react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { ProductDetailClient } from "@/components/store/product-detail-client";
@@ -21,10 +22,15 @@ export async function generateMetadata({
   return {
     title: `${product.name} (${product.sku}) | TechForge PC`,
     description: `${product.specSummary} — ${product.brand}, giá chính hãng tại TechForge PC.`,
+    openGraph: {
+      title: `${product.name} | TechForge PC`,
+      description: `${product.specSummary} — ${product.brand}, giá chính hãng tại TechForge PC.`,
+      images: product.image ? [{ url: product.image }] : undefined,
+    },
   };
 }
 
-export default async function ProductDetailPage({ params }: ProductDetailPageProps) {
+async function ProductDetailContent({ params }: ProductDetailPageProps) {
   const { slug } = await params;
   const items = loadCatalogFromManifest();
   const product = items.find((item) => item.slug === slug);
@@ -38,4 +44,18 @@ export default async function ProductDetailPage({ params }: ProductDetailPagePro
     .slice(0, 4);
 
   return <ProductDetailClient product={product} related={related} />;
+}
+
+export default function ProductDetailPage(props: ProductDetailPageProps) {
+  return (
+    <Suspense
+      fallback={
+        <div className="mx-auto w-full max-w-[1600px] px-3 py-8 sm:px-5 lg:px-6">
+          Đang tải thông tin sản phẩm...
+        </div>
+      }
+    >
+      <ProductDetailContent params={props.params} />
+    </Suspense>
+  );
 }

@@ -1,3 +1,4 @@
+﻿import { Suspense } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
@@ -13,7 +14,7 @@ interface ShareBuildPageProps {
   params: Promise<{ shareCode: string }>;
 }
 
-export default async function ShareBuildPage({ params }: ShareBuildPageProps) {
+async function ShareBuildContent({ params }: ShareBuildPageProps) {
   const { shareCode } = await params;
   const items = loadCatalogFromManifest();
 
@@ -31,5 +32,19 @@ export default async function ShareBuildPage({ params }: ShareBuildPageProps) {
       </div>
       <BuildPcStudio items={items} initialShareCode={shareCode} />
     </div>
+  );
+}
+
+export default function ShareBuildPage(props: ShareBuildPageProps) {
+  return (
+    <Suspense
+      fallback={
+        <div className="mx-auto w-full max-w-[1600px] px-3 py-8 sm:px-5 lg:px-6">
+          Đang tải cấu hình chia sẻ...
+        </div>
+      }
+    >
+      <ShareBuildContent params={props.params} />
+    </Suspense>
   );
 }

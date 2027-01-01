@@ -1,18 +1,26 @@
-import type { Metadata } from "next";
+import { Suspense } from "react";
 import { OrdersClient } from "@/components/store/orders-client";
 
-export const metadata: Metadata = {
-  title: "Đơn hàng của bạn | TechForge PC",
-  description: "Theo dõi đơn hàng đã đặt và trạng thái thanh toán tại TechForge PC.",
+type OrdersPageProps = {
+  searchParams: Promise<{ created?: string; code?: string }>;
 };
 
-interface OrdersPageProps {
-  searchParams: Promise<{
-    created?: string;
-  }>;
+async function OrdersContent({ searchParams }: OrdersPageProps) {
+  const params = await searchParams;
+  const createdCode = params.created ?? params.code;
+  return <OrdersClient createdCode={createdCode} />;
 }
 
-export default async function OrdersPage({ searchParams }: OrdersPageProps) {
-  const params = await searchParams;
-  return <OrdersClient createdCode={params.created} />;
+export default function OrdersPage(props: OrdersPageProps) {
+  return (
+    <Suspense
+      fallback={
+        <div className="mx-auto w-full max-w-[1600px] px-3 py-8 sm:px-5 lg:px-6">
+          Đang tải lịch sử đơn hàng...
+        </div>
+      }
+    >
+      <OrdersContent searchParams={props.searchParams} />
+    </Suspense>
+  );
 }
