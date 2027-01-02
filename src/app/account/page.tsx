@@ -10,27 +10,87 @@ async function AccountContent() {
   const user = await getSessionUser();
   if (!user) redirect("/login?next=/account");
 
-  const [orders, builds, vouchers] = await Promise.all([
-    prisma.order.findMany({
-      where: { userId: user.id },
-      orderBy: { createdAt: "desc" },
-      include: {
-        items: { include: { product: { select: { name: true, slug: true, sku: true } } } },
-        payments: { orderBy: { createdAt: "desc" }, take: 1 },
-      },
-      take: 30,
-    }),
-    prisma.pcBuild.findMany({
-      where: { userId: user.id },
-      orderBy: { createdAt: "desc" },
-      include: { _count: { select: { items: true } } },
-      take: 20,
-    }),
-    prisma.voucher.findMany({
-      where: { isActive: true, endAt: { gte: new Date() } },
-      orderBy: { discountValue: "desc" },
-    }),
-  ]);
+  const [dbUser, orders, completedAgg, builds, vouchers, reviewCount, invoices] =
+    await Promise.all([
+      prisma.user.findUnique({
+        where: { id: user.id },
+        select: { createdAt: true },
+      }),
+      prisma.order.findMany({
+        where: { userId: user.id },
+        orderBy: { createdAt: "desc" },
+        include: {
+          voucher: { select: { code: true } },
+          items: {
+            include: {
+              product: {
+                select: {
+                  id: true,
+                  name: true,
+                  slug: true,
+                  sku: true,
+                  imageUrl: true,
+                  stock: true,
+                  isActive: true,
+                  category: { select: { code: true } },
+                },
+              },
+            },
+          },
+          payments: { orderBy: { createdAt: "desc" }, take: 1 },
+        },
+        take: 100,
+      }),
+      prisma.order.aggregate({
+        where: { userId: user.id, status: "COMPLETED" },
+        _sum: { totalAmount: true },
+        _count: { _all: true },
+      }),
+      prisma.pcBuild.findMany({
+        where: { userId: user.id },
+        orderBy: { createdAt: "desc" },
+        include: {
+          items: {
+            include: {
+              product: {
+                select: {
+                  id: true,
+                  name: true,
+                  sku: true,
+                  slug: true,
+                  price: true,
+                  stock: true,
+                  isActive: true,
+                  category: { select: { code: true } },
+                },
+              },
+            },
+            orderBy: { slotCode: "asc" },
+          },
+        },
+        take: 30,
+      }),
+      prisma.voucher.findMany({
+        where: { isActive: true, endAt: { gte: new Date() } },
+        include: { category: { select: { name: true } } },
+        orderBy: { discountValue: "desc" },
+      }),
+      prisma.review.count({
+        where: { userId: user.id },
+      }),
+      prisma.digitalDocument.findMany({
+        where: { userId: user.id, docType: "ORDER_INVOICE" },
+        select: { docCode: true, referenceId: true },
+        orderBy: { createdAt: "desc" },
+      }),
+    ]);
+
+  const invoiceByOrderId = new Map<string, string>();
+  for (const doc of invoices) {
+    if (!invoiceByOrderId.has(doc.referenceId)) {
+      invoiceByOrderId.set(doc.referenceId, doc.docCode);
+    }
+  }
 
   return (
     <AccountPortal
@@ -40,6 +100,12 @@ async function AccountContent() {
         email: user.email,
         phone: user.phone ?? null,
         role: user.role,
+        createdAt: dbUser?.createdAt.toISOString() ?? new Date().toISOString(),
+      }}
+      stats={{
+        totalSpent: Number(completedAgg._sum.totalAmount ?? 0),
+        completedOrders: completedAgg._count._all,
+        reviewCount,
       }}
       orders={orders.map((o) => ({
         id: o.id,
@@ -49,6 +115,8 @@ async function AccountContent() {
         discountAmount: Number(o.discountAmount),
         shippingFee: Number(o.shippingFee),
         totalAmount: Number(o.totalAmount),
+        voucherCode: o.voucher?.code ?? null,
+        shippingAddress: o.shippingAddress,
         province: o.province,
         distanceKm: Number(o.distanceKm),
         createdAt: o.createdAt.toISOString(),
@@ -56,13 +124,18 @@ async function AccountContent() {
         paymentStatus: o.payments[0]?.paymentStatus ?? null,
         installmentMonths: o.payments[0]?.installmentMonths ?? null,
         monthlyPayment: o.payments[0]?.monthlyPayment ? Number(o.payments[0].monthlyPayment) : null,
+        invoiceDocCode: invoiceByOrderId.get(o.id) ?? null,
         items: o.items.map((it) => ({
           id: it.id,
+          productId: it.product.id,
           quantity: it.quantity,
           unitPrice: Number(it.unitPrice),
           productName: it.product.name,
           productSlug: it.product.slug,
           productSku: it.product.sku,
+          imageUrl: it.product.imageUrl,
+          categoryCode: it.product.category.code,
+          inStock: it.product.isActive && it.product.stock > 0,
         })),
       }))}
       builds={builds.map((b) => ({
@@ -74,7 +147,18 @@ async function AccountContent() {
         totalTdp: b.totalTdp,
         isCompatible: b.isCompatible,
         createdAt: b.createdAt.toISOString(),
-        itemCount: b._count.items,
+        itemCount: b.items.length,
+        items: b.items.map((it) => ({
+          productId: it.product.id,
+          slotCode: it.slotCode,
+          quantity: it.quantity,
+          name: it.product.name,
+          sku: it.product.sku,
+          slug: it.product.slug,
+          price: Number(it.product.price),
+          inStock: it.product.isActive && it.product.stock > 0,
+          categoryCode: it.product.category.code,
+        })),
       }))}
       vouchers={vouchers.map((v) => ({
         id: v.id,
@@ -83,6 +167,8 @@ async function AccountContent() {
         discountValue: Number(v.discountValue),
         minOrderAmount: Number(v.minOrderAmount),
         maxDiscount: v.maxDiscount ? Number(v.maxDiscount) : null,
+        categoryName: v.category?.name ?? null,
+        usageLimit: v.usageLimit,
         endAt: v.endAt.toISOString(),
         remaining: Math.max(0, v.usageLimit - v.usedCount),
       }))}
@@ -93,9 +179,6 @@ async function AccountContent() {
 export default function AccountPage() {
   return (
     <div className="mx-auto w-full max-w-[1600px] space-y-5 px-3 py-6 sm:px-5 lg:px-6">
-      <h1 className="text-2xl font-extrabold tracking-tight text-[#0F172A]">
-        Tài khoản Khách hàng
-      </h1>
       <Suspense fallback={<div className="h-96 animate-pulse rounded-2xl bg-white" />}>
         <AccountContent />
       </Suspense>
