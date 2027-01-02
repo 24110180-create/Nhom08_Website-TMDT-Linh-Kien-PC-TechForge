@@ -835,7 +835,7 @@ export function AccountPortal({
                       để lên <strong>{tier.next.name}</strong>.
                     </>
                   ) : (
-                    "Bạn đang ở hạng cao nhất của Tam Sên PC!"
+                    "Bạn đang ở hạng cao nhất của TechForge PC!"
                   )}
                 </p>
               </div>

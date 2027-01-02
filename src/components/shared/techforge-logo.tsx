@@ -204,10 +204,10 @@ export function TechForgeLogo({
 
   const wordmarkCls =
     wordmarkScale === "lg"
-      ? "text-[20px] leading-[1.35]"
+      ? "text-[18.5px] leading-[1.35]"
       : wordmarkScale === "sm"
-        ? "text-[14.5px] leading-[1.35]"
-        : "text-[17px] leading-[1.35]";
+        ? "text-[13px] leading-[1.35]"
+        : "text-[15.5px] leading-[1.35]";
 
   const badgeCls =
     wordmarkScale === "lg"
@@ -229,29 +229,24 @@ export function TechForgeLogo({
 
       {showWordmark && (
         <span className="flex min-w-0 flex-col justify-center">
-          <span className="flex items-center gap-2">
-            {/* Leading-[1.35] + padding top/right rộng rãi để dấu mũ & dấu sắc chữ Ê không bao giờ bị bg-clip-text cắt */}
+          <span className="flex items-center gap-1.5">
             <span
-              className={`relative flex items-center gap-1.5 font-black uppercase tracking-[0.02em] whitespace-nowrap italic ${wordmarkCls}`}
+              className={`relative flex items-center font-black uppercase tracking-[0.025em] whitespace-nowrap italic ${wordmarkCls}`}
             >
               <span className={isDarkSurface ? "text-white" : "text-[#0F172A]"}>
-                TAM
+                TECH
               </span>
               <span
-                aria-hidden="true"
-                className="inline-block h-3.5 w-[2.5px] skew-x-[-16deg] rounded-full bg-gradient-to-b from-rose-300 to-[#E11D48] transition-transform duration-300 group-hover/logo:scale-y-115"
-              />
-              <span
-                className={`inline-block pr-1.5 pt-1 -mt-1 bg-clip-text text-transparent ${
+                className={`inline-block pr-1 bg-clip-text text-transparent ${
                   isDarkSurface ? "ts-wordmark-dark" : "ts-wordmark-light"
                 }`}
               >
-                SÊN
+                FORGE
               </span>
               {/* Speed-slash underline echoing airflow */}
               <span
                 aria-hidden="true"
-                className="absolute right-1 bottom-[1px] h-[2px] w-[38%] skew-x-[-18deg] rounded-full bg-gradient-to-r from-[#E11D48] via-rose-400 to-rose-200 opacity-90 shadow-[0_0_8px_rgba(225,29,72,0.5)] transition-all duration-300 group-hover/logo:w-[calc(100%-4px)]"
+                className="absolute right-0.5 bottom-[1px] h-[2px] w-[48%] skew-x-[-18deg] rounded-full bg-gradient-to-r from-[#E11D48] via-rose-400 to-rose-200 opacity-90 shadow-[0_0_8px_rgba(225,29,72,0.5)] transition-all duration-300 group-hover/logo:w-[calc(100%-2px)]"
               />
             </span>
             <span
