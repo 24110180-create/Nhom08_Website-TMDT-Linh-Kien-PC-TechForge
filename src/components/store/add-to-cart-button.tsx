@@ -53,6 +53,7 @@ export function AddToCartButton({
         return;
       }
 
+      window.dispatchEvent(new Event("tf-cart-updated"));
       toast.success(`Đã thêm "${productName}" vào Giỏ hàng!`);
     } catch {
       toast.error("Lỗi kết nối máy chủ.");

@@ -1,8 +1,8 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { ArrowRight, Flame, Lock, ShoppingCart, Tag, Trash2 } from "lucide-react";
+import { ArrowRight, Flame, Lock, ShoppingCart, Tag, Trash2, Truck } from "lucide-react";
 import { toast } from "sonner";
 import { CopyableCode } from "@/components/shared/copyable-code";
 import { ProductImage } from "@/components/shared/product-image";
@@ -44,16 +44,11 @@ export function CartClient() {
   const [voucherCode, setVoucherCode] = useState("");
   const [discountAmount, setDiscountAmount] = useState(0);
   const [appliedCode, setAppliedCode] = useState<string | null>(null);
+  const syncedRef = useRef(false);
 
   async function loadCart() {
     setLoading(true);
     try {
-      // Nếu vừa login và còn giỏ tạm localStorage thì đồng bộ lên DB trước
-      const rawLocal = localStorage.getItem(LOCAL_CART_KEY);
-      const localItems = rawLocal
-        ? (JSON.parse(rawLocal) as Array<{ productId: string; quantity: number }>)
-        : [];
-
       const initialRes = await fetch("/api/cart", { credentials: "include" });
       if (initialRes.status === 401) {
         setUnauth(true);
@@ -61,25 +56,41 @@ export function CartClient() {
       }
       setUnauth(false);
 
-      if (localItems.length > 0) {
-        const syncRes = await fetch("/api/cart", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          credentials: "include",
-          body: JSON.stringify({ items: localItems }),
-        });
-        if (syncRes.ok) {
+      // Consume localStorage đúng 1 lần duy nhất (ngăn React Strict Mode / reload cộng trùng!)
+      if (!syncedRef.current) {
+        syncedRef.current = true;
+        const rawLocal = localStorage.getItem(LOCAL_CART_KEY);
+        const localItems = rawLocal
+          ? (JSON.parse(rawLocal) as Array<{ productId: string; quantity: number }>)
+          : [];
+
+        if (localItems.length > 0) {
           localStorage.removeItem(LOCAL_CART_KEY);
-          const syncJson = (await syncRes.json()) as { data?: { cart: CartDTO } };
-          if (syncJson.data?.cart) {
-            setCart(syncJson.data.cart);
-            return;
+          const syncRes = await fetch("/api/cart", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            credentials: "include",
+            body: JSON.stringify({ items: localItems }),
+          });
+          if (syncRes.ok) {
+            const syncJson = (await syncRes.json()) as { data?: { cart: CartDTO } };
+            if (syncJson.data?.cart) {
+              setCart(syncJson.data.cart);
+              window.dispatchEvent(new Event("tf-cart-updated"));
+              return;
+            }
+          } else {
+            // Khôi phục lại nếu request đồng bộ bị lỗi mạng
+            localStorage.setItem(LOCAL_CART_KEY, rawLocal!);
           }
         }
       }
 
       const json = (await initialRes.json()) as { data?: { cart: CartDTO } };
-      if (json.data?.cart) setCart(json.data.cart);
+      if (json.data?.cart) {
+        setCart(json.data.cart);
+        window.dispatchEvent(new Event("tf-cart-updated"));
+      }
     } finally {
       setLoading(false);
     }
@@ -104,6 +115,7 @@ export function CartClient() {
       setCart(json.data.cart);
       setAppliedCode(null);
       setDiscountAmount(0);
+      window.dispatchEvent(new Event("tf-cart-updated"));
     }
   }
 
@@ -297,9 +309,34 @@ export function CartClient() {
             )}
             <div className="flex justify-between text-[#475569]">
               <span>Phí vận chuyển:</span>
-              <span>Tính theo Leaflet Map</span>
+              <span className={Math.max(0, cart.subtotal - discountAmount) >= 30_000_000 ? "font-bold text-emerald-700" : ""}>
+                {Math.max(0, cart.subtotal - discountAmount) >= 30_000_000
+                  ? "MIỄN PHÍ"
+                  : "Tính theo bản đồ ở bước sau"}
+              </span>
             </div>
           </div>
+
+          {Math.max(0, cart.subtotal - discountAmount) < 30_000_000 && (
+            <div className="rounded-xl bg-emerald-50/70 px-3 py-2 text-[11px] text-emerald-800 ring-1 ring-emerald-200/70">
+              <p className="flex items-center gap-1.5 font-semibold">
+                <Truck className="h-3.5 w-3.5 shrink-0" />
+                Mua thêm{" "}
+                <strong className="font-mono tabular-nums">
+                  {formatVnd(30_000_000 - Math.max(0, cart.subtotal - discountAmount))}
+                </strong>{" "}
+                để được miễn phí vận chuyển!
+              </p>
+              <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-emerald-100">
+                <div
+                  className="h-full rounded-full bg-emerald-500 transition-all"
+                  style={{
+                    width: `${Math.min(100, Math.round((Math.max(0, cart.subtotal - discountAmount) / 30_000_000) * 100))}%`,
+                  }}
+                />
+              </div>
+            </div>
+          )}
 
           <div className="flex items-baseline justify-between border-t border-slate-100 pt-3">
             <span className="text-sm font-bold text-[#0F172A]">Tổng tạm tính:</span>

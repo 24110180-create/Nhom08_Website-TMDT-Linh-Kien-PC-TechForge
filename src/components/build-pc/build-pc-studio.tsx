@@ -110,6 +110,7 @@ export function BuildPcStudio({
   const [exportingPdf, setExportingPdf] = useState(false);
   const [sharing, setSharing] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [addingToCart, setAddingToCart] = useState(false);
 
   // Tải draft từ localStorage nếu không có shareCode (hoãn vào microtask để tránh cascading render)
   useEffect(() => {
@@ -388,45 +389,60 @@ export function BuildPcStudio({
   }
 
   async function handleAddAllToCart() {
-    if (selectedItemsList.length === 0) {
-      toast.error("Chưa có linh kiện nào để thêm vào giỏ.");
+    if (selectedItemsList.length === 0 || addingToCart) {
+      if (selectedItemsList.length === 0) toast.error("Chưa có linh kiện nào để thêm vào giỏ.");
       return;
     }
-    // Đồng bộ vào giỏ localStorage & gọi /api/cart nếu đã đăng nhập
+    setAddingToCart(true);
     try {
-      const raw = localStorage.getItem(LOCAL_CART_KEY);
-      const localCart = raw ? (JSON.parse(raw) as Array<{ productId: string; quantity: number }>) : [];
-      const map = new Map(localCart.map((c) => [c.productId, c.quantity]));
-      for (const it of selectedItemsList) {
-        map.set(it.product.id, (map.get(it.product.id) ?? 0) + it.quantity);
-      }
-      localStorage.setItem(
-        LOCAL_CART_KEY,
-        JSON.stringify(Array.from(map.entries()).map(([productId, quantity]) => ({ productId, quantity }))),
-      );
+      const payloadItems = selectedItemsList.map((it) => ({
+        productId: it.product.id,
+        quantity: it.quantity,
+      }));
 
-      // Thử sync DB nếu API sẵn sàng & user đã đăng nhập
+      // Gọi trực tiếp /api/cart trước — CHỈ ghi localStorage khi khách chưa đăng nhập (401)
+      // Tránh lỗi ghi cả localStorage lẫn DB khiến /cart sync lặp và nhân đôi số lượng!
       const res = await fetch("/api/cart", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         credentials: "include",
-        body: JSON.stringify({
-          items: selectedItemsList.map((it) => ({
-            productId: it.product.id,
-            quantity: it.quantity,
-          })),
-        }),
-      }).catch(() => null);
+        body: JSON.stringify({ items: payloadItems }),
+      });
 
-      if (res && res.status === 401) {
+      if (res.status === 401) {
+        const raw = localStorage.getItem(LOCAL_CART_KEY);
+        const localCart = raw
+          ? (JSON.parse(raw) as Array<{ productId: string; quantity: number }>)
+          : [];
+        const map = new Map(localCart.map((c) => [c.productId, c.quantity]));
+        for (const it of payloadItems) {
+          map.set(it.productId, (map.get(it.productId) ?? 0) + it.quantity);
+        }
+        localStorage.setItem(
+          LOCAL_CART_KEY,
+          JSON.stringify(
+            Array.from(map.entries()).map(([productId, quantity]) => ({ productId, quantity })),
+          ),
+        );
         toast.info("Đã lưu tạm cấu hình vào giỏ. Đăng nhập để tiếp tục đặt hàng!");
         router.push("/login?next=/cart");
         return;
       }
+
+      if (!res.ok) {
+        toast.error("Không thể thêm cấu hình vào Giỏ hàng.");
+        return;
+      }
+
+      // Đảm bảo không còn bản nháp giỏ tạm cũ gây cộng trùng khi mở /cart
+      localStorage.removeItem(LOCAL_CART_KEY);
+      window.dispatchEvent(new Event("tf-cart-updated"));
       toast.success(`Đã thêm ${selectedItemsList.length} linh kiện vào Giỏ hàng!`);
       router.push("/cart");
     } catch {
       toast.error("Không thể thêm vào giỏ hàng.");
+    } finally {
+      setAddingToCart(false);
     }
   }
 
@@ -798,11 +814,11 @@ export function BuildPcStudio({
               <button
                 type="button"
                 onClick={handleAddAllToCart}
-                disabled={selectedItemsList.length === 0}
+                disabled={addingToCart || selectedItemsList.length === 0}
                 className="flex w-full items-center justify-center gap-2 rounded-lg bg-[#E11D48] px-4 py-3 text-sm font-bold text-white shadow-sm transition-all hover:bg-[#BE123C] disabled:opacity-45 active:scale-95"
               >
                 <ShoppingCart className="h-4 w-4" />
-                Thêm cấu hình vào Giỏ hàng
+                {addingToCart ? "Đang thêm vào giỏ..." : "Thêm cấu hình vào Giỏ hàng"}
               </button>
 
               <div className="grid grid-cols-2 gap-2">
