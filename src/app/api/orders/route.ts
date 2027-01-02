@@ -32,6 +32,8 @@ const createOrderSchema = z.object({
   installmentMonths: z.union([z.literal(3), z.literal(6), z.literal(9), z.literal(12)]).optional(),
   voucherCode: z.string().trim().max(50).optional().nullable(),
   pcBuildId: z.string().optional().nullable(),
+  /** false = Mua ngay trực tiếp (giữ nguyên toàn bộ giỏ hàng); true/undefined = xóa đúng các productId đã đặt khỏi giỏ */
+  removeFromCart: z.boolean().optional(),
   items: z
     .array(
       z.object({
@@ -299,9 +301,17 @@ export async function POST(request: NextRequest) {
         include: { payments: true },
       });
 
-      // Xóa giỏ hàng sau khi tạo đơn
-      if (userCart) {
-        await tx.cartItem.deleteMany({ where: { cartId: userCart.id } });
+      // CHỈ xóa đúng các sản phẩm thực sự được đặt từ giỏ hàng (giữ nguyên các món chưa chọn!)
+      if (userCart && parsed.data.removeFromCart !== false) {
+        const orderedIds = lineItems.map((li) => li.productId);
+        if (orderedIds.length > 0) {
+          await tx.cartItem.deleteMany({
+            where: {
+              cartId: userCart.id,
+              productId: { in: orderedIds },
+            },
+          });
+        }
       }
 
       // Ghi event purchase vào funnel tracking

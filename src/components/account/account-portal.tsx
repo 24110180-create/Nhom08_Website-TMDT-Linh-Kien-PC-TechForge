@@ -507,26 +507,12 @@ export function AccountPortal({
     }
     setBuildCartId(build.id);
     try {
-      const res = await fetch("/api/cart", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        credentials: "include",
-        body: JSON.stringify({
-          items: available.map((it) => ({
-            productId: it.productId,
-            quantity: Math.min(20, it.quantity),
-          })),
-        }),
-      });
-      if (!res.ok) {
-        toast.error("Không thể thêm cấu hình vào giỏ hàng.");
-        return;
-      }
-      window.dispatchEvent(new Event("tf-cart-updated"));
-      toast.success(`Đã thêm ${available.length} linh kiện vào giỏ hàng!`);
-      router.push("/cart");
-    } catch {
-      toast.error("Lỗi kết nối máy chủ.");
+      // Đặt mua riêng cấu hình PC đã lưu qua ?buy=...&buildId=... — KHÔNG gộp ép các món khác trong giỏ!
+      const buyParam = available
+        .map((it) => `${encodeURIComponent(it.productId)}:${Math.min(20, it.quantity)}`)
+        .join(",");
+      toast.success(`Chuyển tới thanh toán riêng bộ "${build.name}"!`);
+      router.push(`/checkout?buy=${buyParam}&buildId=${encodeURIComponent(build.id)}`);
     } finally {
       setBuildCartId(null);
     }

@@ -111,6 +111,7 @@ export function BuildPcStudio({
   const [sharing, setSharing] = useState(false);
   const [saving, setSaving] = useState(false);
   const [addingToCart, setAddingToCart] = useState(false);
+  const [buyingNow, setBuyingNow] = useState(false);
 
   // Tải draft từ localStorage nếu không có shareCode (hoãn vào microtask để tránh cascading render)
   useEffect(() => {
@@ -388,6 +389,32 @@ export function BuildPcStudio({
     }
   }
 
+  async function handleBuyBuildNow() {
+    if (selectedItemsList.length === 0 || buyingNow) {
+      if (selectedItemsList.length === 0) toast.error("Chưa có linh kiện nào để mua.");
+      return;
+    }
+    setBuyingNow(true);
+    try {
+      const buyParam = selectedItemsList
+        .map((it) => `${encodeURIComponent(it.product.id)}:${it.quantity}`)
+        .join(",");
+      const meRes = await fetch("/api/auth/me", { credentials: "include" }).catch(() => null);
+      const meJson =
+        meRes && meRes.ok
+          ? ((await meRes.json().catch(() => null)) as { data?: { user?: unknown | null } } | null)
+          : null;
+      if (!meJson?.data?.user) {
+        toast.info("Đăng nhập để thanh toán bộ PC này — giỏ hàng cũ vẫn được giữ nguyên!");
+        router.push(`/login?next=${encodeURIComponent(`/checkout?buy=${buyParam}`)}`);
+        return;
+      }
+      router.push(`/checkout?buy=${buyParam}`);
+    } finally {
+      setBuyingNow(false);
+    }
+  }
+
   async function handleAddAllToCart() {
     if (selectedItemsList.length === 0 || addingToCart) {
       if (selectedItemsList.length === 0) toast.error("Chưa có linh kiện nào để thêm vào giỏ.");
@@ -400,8 +427,7 @@ export function BuildPcStudio({
         quantity: it.quantity,
       }));
 
-      // Gọi trực tiếp /api/cart trước — CHỈ ghi localStorage khi khách chưa đăng nhập (401)
-      // Tránh lỗi ghi cả localStorage lẫn DB khiến /cart sync lặp và nhân đôi số lượng!
+      // Lưu cấu hình vào giỏ để dành — KHÔNG ép chuyển sang thanh toán ngay!
       const res = await fetch("/api/cart", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -424,8 +450,7 @@ export function BuildPcStudio({
             Array.from(map.entries()).map(([productId, quantity]) => ({ productId, quantity })),
           ),
         );
-        toast.info("Đã lưu tạm cấu hình vào giỏ. Đăng nhập để tiếp tục đặt hàng!");
-        router.push("/login?next=/cart");
+        toast.info("Đã giữ tạm bộ PC vào giỏ. Đăng nhập để đồng bộ nhé!");
         return;
       }
 
@@ -434,11 +459,9 @@ export function BuildPcStudio({
         return;
       }
 
-      // Đảm bảo không còn bản nháp giỏ tạm cũ gây cộng trùng khi mở /cart
       localStorage.removeItem(LOCAL_CART_KEY);
       window.dispatchEvent(new Event("tf-cart-updated"));
-      toast.success(`Đã thêm ${selectedItemsList.length} linh kiện vào Giỏ hàng!`);
-      router.push("/cart");
+      toast.success(`Đã thêm ${selectedItemsList.length} linh kiện vào Giỏ hàng để dành!`);
     } catch {
       toast.error("Không thể thêm vào giỏ hàng.");
     } finally {
@@ -813,12 +836,22 @@ export function BuildPcStudio({
             <div className="space-y-2.5 pt-1">
               <button
                 type="button"
-                onClick={handleAddAllToCart}
-                disabled={addingToCart || selectedItemsList.length === 0}
+                onClick={handleBuyBuildNow}
+                disabled={buyingNow || selectedItemsList.length === 0}
                 className="flex w-full items-center justify-center gap-2 rounded-lg bg-[#E11D48] px-4 py-3 text-sm font-bold text-white shadow-sm transition-all hover:bg-[#BE123C] disabled:opacity-45 active:scale-95"
               >
-                <ShoppingCart className="h-4 w-4" />
-                {addingToCart ? "Đang thêm vào giỏ..." : "Thêm cấu hình vào Giỏ hàng"}
+                <Zap className="h-4 w-4" />
+                {buyingNow ? "Đang chuyển..." : "Mua ngay bộ PC này"}
+              </button>
+
+              <button
+                type="button"
+                onClick={handleAddAllToCart}
+                disabled={addingToCart || selectedItemsList.length === 0}
+                className="flex w-full items-center justify-center gap-2 rounded-lg border border-rose-200 bg-rose-50 px-4 py-2.5 text-xs font-bold text-[#E11D48] transition-all hover:bg-rose-100 disabled:opacity-45 active:scale-95"
+              >
+                <ShoppingCart className="h-3.5 w-3.5" />
+                {addingToCart ? "Đang thêm..." : "Thêm vào Giỏ hàng để đó"}
               </button>
 
               <div className="grid grid-cols-2 gap-2">

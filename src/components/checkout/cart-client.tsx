@@ -73,7 +73,56 @@ export function CartClient() {
   const [addons, setAddons] = useState<AddonProductDTO[]>([]);
   const [addonTab, setAddonTab] = useState<AddonTab>("ALL");
   const [addingAddonId, setAddingAddonId] = useState<string | null>(null);
+  const [selectedIds, setSelectedIds] = useState<string[]>([]);
+  const initSelectedRef = useRef(false);
   const syncedRef = useRef(false);
+
+  function syncSelectionDefaults(items: CartItemDTO[]) {
+    if (!initSelectedRef.current) {
+      initSelectedRef.current = true;
+      setSelectedIds(items.map((i) => i.productId));
+      return;
+    }
+    const valid = new Set(items.map((i) => i.productId));
+    setSelectedIds((prev) => prev.filter((id) => valid.has(id)));
+  }
+
+  function toggleSelectItem(productId: string) {
+    setSelectedIds((prev) =>
+      prev.includes(productId)
+        ? prev.filter((id) => id !== productId)
+        : [...prev, productId],
+    );
+    setAppliedCode(null);
+    setDiscountAmount(0);
+  }
+
+  function toggleSelectAll() {
+    if (selectedIds.length === cart.items.length) {
+      setSelectedIds([]);
+    } else {
+      setSelectedIds(cart.items.map((i) => i.productId));
+    }
+    setAppliedCode(null);
+    setDiscountAmount(0);
+  }
+
+  async function removeSelectedItems() {
+    if (selectedIds.length === 0) return;
+    await Promise.all(
+      selectedIds.map((pid) =>
+        fetch(`/api/cart?productId=${encodeURIComponent(pid)}`, {
+          method: "DELETE",
+          credentials: "include",
+        }),
+      ),
+    );
+    setSelectedIds([]);
+    setAppliedCode(null);
+    setDiscountAmount(0);
+    await loadCart();
+    toast.success("Đã xóa các sản phẩm đã chọn khỏi giỏ.");
+  }
 
   async function loadCart() {
     setLoading(true);
@@ -105,6 +154,7 @@ export function CartClient() {
             const syncJson = (await syncRes.json()) as { data?: { cart: CartDTO } };
             if (syncJson.data?.cart) {
               setCart(syncJson.data.cart);
+              syncSelectionDefaults(syncJson.data.cart.items);
               window.dispatchEvent(new Event("tf-cart-updated"));
               return;
             }
@@ -118,6 +168,7 @@ export function CartClient() {
       const json = (await initialRes.json()) as { data?: { cart: CartDTO } };
       if (json.data?.cart) {
         setCart(json.data.cart);
+        syncSelectionDefaults(json.data.cart.items);
         window.dispatchEvent(new Event("tf-cart-updated"));
       }
     } finally {
@@ -166,10 +217,13 @@ export function CartClient() {
       const json = (await res.json()) as { success: boolean; data?: { cart: CartDTO } };
       if (res.ok && json.success && json.data?.cart) {
         setCart(json.data.cart);
+        setSelectedIds((prev) =>
+          prev.includes(product.id) ? prev : [...prev, product.id],
+        );
         setAppliedCode(null);
         setDiscountAmount(0);
         window.dispatchEvent(new Event("tf-cart-updated"));
-        toast.success(`Đã thêm ${product.name} vào giỏ hàng!`);
+        toast.success(`Đã thêm & chọn ${product.name} trong giỏ hàng!`);
       } else {
         toast.error("Không thể thêm sản phẩm vào giỏ.");
       }
@@ -190,19 +244,29 @@ export function CartClient() {
     const json = (await res.json()) as { success: boolean; data?: { cart: CartDTO } };
     if (json.success && json.data?.cart) {
       setCart(json.data.cart);
+      syncSelectionDefaults(json.data.cart.items);
       setAppliedCode(null);
       setDiscountAmount(0);
       window.dispatchEvent(new Event("tf-cart-updated"));
     }
   }
 
+  const selectedItems = cart.items.filter((it) => selectedIds.includes(it.productId));
+  const selectedSubtotal = selectedItems.reduce((s, i) => s + i.lineTotal, 0);
+  const selectedQtyCount = selectedItems.reduce((s, i) => s + i.quantity, 0);
+  const allChecked = cart.items.length > 0 && selectedItems.length === cart.items.length;
+
   async function applyVoucher(e: React.FormEvent) {
     e.preventDefault();
     if (!voucherCode.trim()) return;
+    if (selectedSubtotal <= 0) {
+      toast.warning("Vui lòng tick chọn ít nhất 1 sản phẩm trước khi áp mã.");
+      return;
+    }
     const res = await fetch("/api/vouchers/validate", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ code: voucherCode.trim(), subtotal: cart.subtotal }),
+      body: JSON.stringify({ code: voucherCode.trim(), subtotal: selectedSubtotal }),
     });
     const json = (await res.json()) as {
       success: boolean;
@@ -270,25 +334,75 @@ export function CartClient() {
     );
   }
 
+  const checkoutParams = new URLSearchParams();
+  if (selectedIds.length > 0) checkoutParams.set("selected", selectedIds.join(","));
+  if (appliedCode) checkoutParams.set("voucher", appliedCode);
+  const checkoutHref = `/checkout?${checkoutParams.toString()}`;
+  const selectedNetSubtotal = Math.max(0, selectedSubtotal - discountAmount);
+
   return (
     <div className="grid gap-6 lg:grid-cols-12">
       <div className="space-y-3 lg:col-span-8">
-        {cart.items.map((it) => (
+        {/* Shopee-style Select All Header Bar */}
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#E2E8F0] bg-white px-4 py-3 text-xs shadow-2xs">
+          <label className="flex cursor-pointer items-center gap-2.5 font-bold text-[#0F172A]">
+            <input
+              type="checkbox"
+              checked={allChecked}
+              onChange={toggleSelectAll}
+              className="h-4 w-4 cursor-pointer rounded accent-[#E11D48]"
+            />
+            <span>
+              Chọn tất cả ({selectedItems.length}/{cart.items.length} sản phẩm)
+            </span>
+          </label>
+          <div className="flex items-center gap-3">
+            <span className="hidden text-[11px] text-[#475569] sm:inline">
+              Món không chọn vẫn được giữ nguyên trong giỏ
+            </span>
+            {selectedItems.length > 0 && (
+              <button
+                type="button"
+                onClick={() => void removeSelectedItems()}
+                className="font-semibold text-slate-500 hover:text-[#E11D48]"
+              >
+                Xóa đã chọn ({selectedItems.length})
+              </button>
+            )}
+          </div>
+        </div>
+
+        {cart.items.map((it) => {
+          const checked = selectedIds.includes(it.productId);
+          return (
           <div
             key={it.id}
-            className="flex flex-col gap-3 rounded-xl border border-[#E2E8F0] bg-white p-4 sm:flex-row sm:items-center"
+            className={`flex flex-col gap-3 rounded-xl border bg-white p-4 transition-all sm:flex-row sm:items-center ${
+              checked
+                ? "border-rose-300 ring-1 ring-rose-100"
+                : "border-[#E2E8F0] opacity-85 hover:opacity-100"
+            }`}
           >
-            <Link
-              href={`/products/${it.product.slug}`}
-              className="h-20 w-20 shrink-0 overflow-hidden rounded-lg border border-slate-100 bg-[#F8FAFC]"
-            >
-              <ProductImage
-                src={it.product.imageUrl}
-                alt={it.product.name}
-                categoryCode={it.product.categoryCode}
-                className="h-full w-full object-cover"
+            <div className="flex items-center gap-3">
+              <input
+                type="checkbox"
+                checked={checked}
+                onChange={() => toggleSelectItem(it.productId)}
+                aria-label={`Chọn thanh toán ${it.product.name}`}
+                className="h-4 w-4 shrink-0 cursor-pointer rounded accent-[#E11D48]"
               />
-            </Link>
+              <Link
+                href={`/products/${it.product.slug}`}
+                className="h-20 w-20 shrink-0 overflow-hidden rounded-lg border border-slate-100 bg-[#F8FAFC]"
+              >
+                <ProductImage
+                  src={it.product.imageUrl}
+                  alt={it.product.name}
+                  categoryCode={it.product.categoryCode}
+                  className="h-full w-full object-cover"
+                />
+              </Link>
+            </div>
             <div className="min-w-0 flex-1">
               <div className="flex flex-wrap items-center gap-1.5">
                 <span className="font-mono text-[10px] font-bold text-[#475569]">
@@ -345,7 +459,8 @@ export function CartClient() {
               </button>
             </div>
           </div>
-        ))}
+          );
+        })}
 
         {/* Quick Peripheral Add-ons right inside /cart */}
         {addons.length > 0 && (
@@ -466,32 +581,36 @@ export function CartClient() {
 
           <div className="space-y-2 border-t border-slate-100 pt-3 text-xs">
             <div className="flex justify-between">
-              <span className="text-[#475569]">Tạm tính ({cart.itemCount} SP):</span>
-              <span className="font-mono font-bold text-[#0F172A]">{formatVnd(cart.subtotal)}</span>
+              <span className="text-[#475569]">Tạm tính ({selectedQtyCount} SP đã chọn):</span>
+              <span className="font-mono font-bold text-[#0F172A] tabular-nums">
+                {formatVnd(selectedSubtotal)}
+              </span>
             </div>
             {discountAmount > 0 && (
               <div className="flex justify-between text-[#10B981]">
                 <span>Giảm giá ({appliedCode}):</span>
-                <span className="font-mono font-bold">-{formatVnd(discountAmount)}</span>
+                <span className="font-mono font-bold tabular-nums">-{formatVnd(discountAmount)}</span>
               </div>
             )}
             <div className="flex justify-between text-[#475569]">
               <span>Phí vận chuyển:</span>
-              <span className={Math.max(0, cart.subtotal - discountAmount) >= 30_000_000 ? "font-bold text-emerald-700" : ""}>
-                {Math.max(0, cart.subtotal - discountAmount) >= 30_000_000
-                  ? "MIỄN PHÍ"
-                  : "Tính theo bản đồ ở bước sau"}
+              <span className={selectedNetSubtotal >= 30_000_000 ? "font-bold text-emerald-700" : ""}>
+                {selectedItems.length === 0
+                  ? "Chưa chọn sản phẩm"
+                  : selectedNetSubtotal >= 30_000_000
+                    ? "MIỄN PHÍ"
+                    : "Tính theo bản đồ ở bước sau"}
               </span>
             </div>
           </div>
 
-          {Math.max(0, cart.subtotal - discountAmount) < 30_000_000 && (
+          {selectedItems.length > 0 && selectedNetSubtotal < 30_000_000 && (
             <div className="rounded-xl bg-emerald-50/70 px-3 py-2 text-[11px] text-emerald-800 ring-1 ring-emerald-200/70">
               <p className="flex items-center gap-1.5 font-semibold">
                 <Truck className="h-3.5 w-3.5 shrink-0" />
-                Mua thêm{" "}
+                Chọn thêm{" "}
                 <strong className="font-mono tabular-nums">
-                  {formatVnd(30_000_000 - Math.max(0, cart.subtotal - discountAmount))}
+                  {formatVnd(30_000_000 - selectedNetSubtotal)}
                 </strong>{" "}
                 để được miễn phí vận chuyển!
               </p>
@@ -499,7 +618,7 @@ export function CartClient() {
                 <div
                   className="h-full rounded-full bg-emerald-500 transition-all"
                   style={{
-                    width: `${Math.min(100, Math.round((Math.max(0, cart.subtotal - discountAmount) / 30_000_000) * 100))}%`,
+                    width: `${Math.min(100, Math.round((selectedNetSubtotal / 30_000_000) * 100))}%`,
                   }}
                 />
               </div>
@@ -507,19 +626,29 @@ export function CartClient() {
           )}
 
           <div className="flex items-baseline justify-between border-t border-slate-100 pt-3">
-            <span className="text-sm font-bold text-[#0F172A]">Tổng tạm tính:</span>
-            <span className="font-mono text-xl font-extrabold text-[#E11D48]">
-              {formatVnd(Math.max(0, cart.subtotal - discountAmount))}
+            <span className="text-sm font-bold text-[#0F172A]">Tổng thanh toán:</span>
+            <span className="font-mono text-xl font-extrabold text-[#E11D48] tabular-nums">
+              {formatVnd(selectedNetSubtotal)}
             </span>
           </div>
 
-          <Link
-            href={appliedCode ? `/checkout?voucher=${encodeURIComponent(appliedCode)}` : "/checkout"}
-            className="flex w-full items-center justify-center gap-2 rounded-lg bg-[#E11D48] px-4 py-3 text-sm font-bold text-white transition-all hover:bg-[#BE123C] active:scale-95"
-          >
-            Tiến hành Thanh toán
-            <ArrowRight className="h-4 w-4" />
-          </Link>
+          {selectedItems.length === 0 ? (
+            <button
+              type="button"
+              disabled
+              className="flex w-full cursor-not-allowed items-center justify-center gap-2 rounded-lg bg-slate-200 px-4 py-3 text-sm font-bold text-slate-500"
+            >
+              Hãy tick chọn sản phẩm muốn mua
+            </button>
+          ) : (
+            <Link
+              href={checkoutHref}
+              className="flex w-full items-center justify-center gap-2 rounded-lg bg-[#E11D48] px-4 py-3 text-sm font-bold text-white transition-all hover:bg-[#BE123C] active:scale-95"
+            >
+              Mua hàng ({selectedQtyCount} SP)
+              <ArrowRight className="h-4 w-4" />
+            </Link>
+          )}
         </div>
       </aside>
     </div>

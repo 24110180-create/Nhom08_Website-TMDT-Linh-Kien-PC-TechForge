@@ -89,14 +89,27 @@ export function CheckoutClient({
   initialVoucher = "",
   returnOrderCode = "",
   returnPaymentStatus = "",
+  directBuyItems = null,
+  selectedCartProductIds = [],
+  pcBuildId = null,
 }: {
   initialVoucher?: string;
   returnOrderCode?: string;
   returnPaymentStatus?: string;
+  directBuyItems?: CartItemSummary[] | null;
+  selectedCartProductIds?: string[];
+  pcBuildId?: string | null;
 }) {
-  const [items, setItems] = useState<CartItemSummary[]>([]);
-  const [subtotal, setSubtotal] = useState(0);
-  const [itemCount, setItemCount] = useState(0);
+  const isDirectBuy = Array.isArray(directBuyItems);
+  const selectedKey = selectedCartProductIds.join(",");
+
+  const [items, setItems] = useState<CartItemSummary[]>(directBuyItems ?? []);
+  const [subtotal, setSubtotal] = useState(
+    directBuyItems ? directBuyItems.reduce((s, i) => s + i.lineTotal, 0) : 0,
+  );
+  const [itemCount, setItemCount] = useState(
+    directBuyItems ? directBuyItems.reduce((s, i) => s + i.quantity, 0) : 0,
+  );
   const [userBrief, setUserBrief] = useState<UserProfileBrief | null>(null);
   const [loading, setLoading] = useState(!returnPaymentStatus);
   const [unauth, setUnauth] = useState(false);
@@ -136,6 +149,49 @@ export function CheckoutClient({
     }
 
     let active = true;
+    // Direct Buy Now / Saved Build mode: chỉ cần kiểm tra session user & voucher (giữ nguyên giỏ hàng!)
+    if (isDirectBuy && directBuyItems) {
+      fetch("/api/auth/me", { credentials: "include" })
+        .then(async (meRes) => {
+          if (!active) return;
+          if (!meRes.ok) {
+            setUnauth(true);
+            return;
+          }
+          const meJson = (await meRes.json()) as {
+            success: boolean;
+            data?: { user?: UserProfileBrief | null };
+          };
+          if (!meJson.data?.user) {
+            setUnauth(true);
+            return;
+          }
+          setUserBrief(meJson.data.user);
+          const directSub = directBuyItems.reduce((s, i) => s + i.lineTotal, 0);
+          if (initialVoucher && directSub > 0) {
+            const vr = await fetch("/api/vouchers/validate", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ code: initialVoucher, subtotal: directSub }),
+            });
+            const vj = (await vr.json()) as {
+              success: boolean;
+              data?: { voucher: { code: string }; discountAmount: number };
+            };
+            if (active && vr.ok && vj.success && vj.data) {
+              setAppliedVoucher(vj.data.voucher.code);
+              setDiscountAmount(vj.data.discountAmount);
+            }
+          }
+        })
+        .finally(() => {
+          if (active) setLoading(false);
+        });
+      return () => {
+        active = false;
+      };
+    }
+
     Promise.all([
       fetch("/api/cart", { credentials: "include" }),
       fetch("/api/auth/me", { credentials: "include" }).catch(() => null),
@@ -161,14 +217,22 @@ export function CheckoutClient({
           data?: { cart: { items: CartItemSummary[]; subtotal: number; itemCount: number } };
         };
         if (json.success && json.data?.cart) {
-          setItems(json.data.cart.items);
-          setSubtotal(json.data.cart.subtotal);
-          setItemCount(json.data.cart.itemCount);
-          if (initialVoucher && json.data.cart.subtotal > 0) {
+          const allCartItems = json.data.cart.items;
+          const selectedSet = selectedKey ? new Set(selectedKey.split(",")) : null;
+          const activeItems = selectedSet
+            ? allCartItems.filter((it) => selectedSet.has(it.productId))
+            : allCartItems;
+          const activeSub = activeItems.reduce((s, i) => s + i.lineTotal, 0);
+          const activeCnt = activeItems.reduce((s, i) => s + i.quantity, 0);
+
+          setItems(activeItems);
+          setSubtotal(activeSub);
+          setItemCount(activeCnt);
+          if (initialVoucher && activeSub > 0) {
             const vr = await fetch("/api/vouchers/validate", {
               method: "POST",
               headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({ code: initialVoucher, subtotal: json.data.cart.subtotal }),
+              body: JSON.stringify({ code: initialVoucher, subtotal: activeSub }),
             });
             const vj = (await vr.json()) as {
               success: boolean;
@@ -187,7 +251,7 @@ export function CheckoutClient({
     return () => {
       active = false;
     };
-  }, [initialVoucher, returnPaymentStatus]);
+  }, [initialVoucher, returnPaymentStatus, isDirectBuy, directBuyItems, selectedKey]);
 
   const netSubtotal = Math.max(0, subtotal - discountAmount);
   const shippingFee = calculateShippingFee(location.distanceKm, netSubtotal);
@@ -251,6 +315,13 @@ export function CheckoutClient({
           paymentMethod,
           installmentMonths: paymentMethod === "INSTALLMENT" ? installmentMonths : undefined,
           voucherCode: appliedVoucher,
+          pcBuildId,
+          // Mua ngay trực tiếp -> không xóa giỏ hàng; Chọn từ giỏ -> chỉ xóa đúng các món đã chọn
+          removeFromCart: !isDirectBuy,
+          items: items.map((it) => ({
+            productId: it.productId,
+            quantity: it.quantity,
+          })),
         }),
       });
       const json = (await res.json()) as {
@@ -922,13 +993,15 @@ export function CheckoutClient({
         <div className="sticky top-20 space-y-4 rounded-2xl border border-[#E2E8F0] bg-white p-5 shadow-xs">
           <div className="flex items-center justify-between border-b border-slate-100 pb-3">
             <h2 className="text-sm font-extrabold text-[#0F172A]">
-              Đơn hàng của bạn ({itemCount} SP)
+              {isDirectBuy
+                ? `Mua ngay (${itemCount} SP)`
+                : `Đơn hàng đã chọn (${itemCount} SP)`}
             </h2>
             <Link
-              href="/cart"
+              href={isDirectBuy ? "/products" : "/cart"}
               className="text-xs font-semibold text-[#E11D48] hover:underline"
             >
-              Chỉnh giỏ hàng
+              {isDirectBuy ? "Tiếp tục xem SP" : "Quay lại Giỏ hàng"}
             </Link>
           </div>
 

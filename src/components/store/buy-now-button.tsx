@@ -6,8 +6,6 @@ import { CreditCard } from "lucide-react";
 import { toast } from "sonner";
 import { trackClientEvent } from "@/components/providers/tracking-provider";
 
-const LOCAL_CART_KEY = "tf_local_cart_v1";
-
 export function BuyNowButton({
   productId,
   productName,
@@ -25,33 +23,24 @@ export function BuyNowButton({
     setLoading(true);
     try {
       trackClientEvent("add_to_cart", productId);
-      const res = await fetch("/api/cart", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        credentials: "include",
-        body: JSON.stringify({ productId, quantity: 1 }),
-      });
-
-      if (res.status === 401) {
-        const raw = localStorage.getItem(LOCAL_CART_KEY);
-        const list = raw ? (JSON.parse(raw) as Array<{ productId: string; quantity: number }>) : [];
-        const existing = list.find((i) => i.productId === productId);
-        if (existing) existing.quantity += 1;
-        else list.push({ productId, quantity: 1 });
-        localStorage.setItem(LOCAL_CART_KEY, JSON.stringify(list));
-
-        toast.info(`Đã giữ "${productName}" — đăng nhập để đi thẳng tới Thanh toán!`);
-        router.push("/login?next=/checkout");
+      const buyParam = `${encodeURIComponent(productId)}:1`;
+      // Kiểm tra đăng nhập trước — Mua ngay đi thẳng /checkout?buy=..., KHÔNG đụng vào giỏ hàng hiện có!
+      const meRes = await fetch("/api/auth/me", { credentials: "include" }).catch(() => null);
+      if (!meRes || meRes.status === 401) {
+        toast.info(`Đăng nhập để mua ngay "${productName}" — giỏ hàng cũ vẫn được giữ nguyên!`);
+        router.push(`/login?next=${encodeURIComponent(`/checkout?buy=${buyParam}`)}`);
+        return;
+      }
+      const meJson = (await meRes.json().catch(() => null)) as {
+        data?: { user?: unknown | null };
+      } | null;
+      if (!meJson?.data?.user) {
+        toast.info(`Đăng nhập để mua ngay "${productName}"!`);
+        router.push(`/login?next=${encodeURIComponent(`/checkout?buy=${buyParam}`)}`);
         return;
       }
 
-      const json = (await res.json()) as { success: boolean; error?: string };
-      if (!res.ok || !json.success) {
-        toast.error(json.error ?? "Không thể tiến hành thanh toán.");
-        return;
-      }
-
-      router.push("/checkout");
+      router.push(`/checkout?buy=${buyParam}`);
     } catch {
       toast.error("Lỗi kết nối máy chủ.");
     } finally {

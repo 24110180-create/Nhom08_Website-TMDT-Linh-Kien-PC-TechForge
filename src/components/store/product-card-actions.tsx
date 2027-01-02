@@ -37,6 +37,23 @@ export function ProductCardActions({
     setBusyMode(goCheckout ? "buy" : "cart");
     try {
       trackClientEvent("add_to_cart", productId);
+
+      // "Mua ngay" đi thẳng thanh toán riêng 1 sản phẩm (?buy=...), KHÔNG ép thanh toán cả giỏ hàng!
+      if (goCheckout) {
+        const buyParam = `${encodeURIComponent(productId)}:1`;
+        const meRes = await fetch("/api/auth/me", { credentials: "include" }).catch(() => null);
+        const meJson = meRes && meRes.ok
+          ? ((await meRes.json().catch(() => null)) as { data?: { user?: unknown | null } } | null)
+          : null;
+        if (!meJson?.data?.user) {
+          toast.info("Đăng nhập để hoàn tất mua ngay sản phẩm này!");
+          router.push(`/login?next=${encodeURIComponent(`/checkout?buy=${buyParam}`)}`);
+          return;
+        }
+        router.push(`/checkout?buy=${buyParam}`);
+        return;
+      }
+
       const res = await fetch("/api/cart", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -46,12 +63,7 @@ export function ProductCardActions({
 
       if (res.status === 401) {
         saveToLocalCart(productId);
-        if (goCheckout) {
-          toast.info("Đăng nhập để hoàn tất thanh toán — sản phẩm đã được giữ sẵn!");
-          router.push("/login?next=/cart");
-        } else {
-          toast.info("Đã giữ tạm vào giỏ. Đăng nhập để đồng bộ & đặt hàng!");
-        }
+        toast.info("Đã giữ tạm vào giỏ. Đăng nhập để đồng bộ & đặt hàng!");
         return;
       }
 
@@ -61,11 +73,8 @@ export function ProductCardActions({
         return;
       }
 
-      if (goCheckout) {
-        router.push("/checkout");
-      } else {
-        toast.success(`Đã thêm "${productName}" vào giỏ hàng!`);
-      }
+      window.dispatchEvent(new Event("tf-cart-updated"));
+      toast.success(`Đã thêm "${productName}" vào giỏ hàng!`);
     } catch {
       toast.error("Lỗi kết nối máy chủ.");
     } finally {
