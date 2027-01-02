@@ -2,7 +2,19 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { ArrowRight, Flame, Lock, ShoppingCart, Tag, Trash2, Truck } from "lucide-react";
+import {
+  ArrowRight,
+  Flame,
+  Keyboard,
+  Lock,
+  Monitor,
+  Mouse,
+  Plus,
+  ShoppingCart,
+  Tag,
+  Trash2,
+  Truck,
+} from "lucide-react";
 import { toast } from "sonner";
 import { CopyableCode } from "@/components/shared/copyable-code";
 import { ProductImage } from "@/components/shared/product-image";
@@ -36,6 +48,20 @@ interface CartDTO {
   itemCount: number;
 }
 
+interface AddonProductDTO {
+  id: string;
+  sku: string;
+  name: string;
+  slug: string;
+  brand: string;
+  price: number;
+  stock: number;
+  imageUrl: string;
+  category: { code: string; name: string };
+}
+
+type AddonTab = "ALL" | "MOUSE" | "KEYBOARD" | "MONITOR";
+
 export function CartClient() {
   const [cart, setCart] = useState<CartDTO>({ id: null, items: [], subtotal: 0, itemCount: 0 });
   const [loading, setLoading] = useState(true);
@@ -44,6 +70,9 @@ export function CartClient() {
   const [voucherCode, setVoucherCode] = useState("");
   const [discountAmount, setDiscountAmount] = useState(0);
   const [appliedCode, setAppliedCode] = useState<string | null>(null);
+  const [addons, setAddons] = useState<AddonProductDTO[]>([]);
+  const [addonTab, setAddonTab] = useState<AddonTab>("ALL");
+  const [addingAddonId, setAddingAddonId] = useState<string | null>(null);
   const syncedRef = useRef(false);
 
   async function loadCart() {
@@ -102,6 +131,54 @@ export function CartClient() {
     }, 0);
     return () => clearTimeout(timer);
   }, []);
+
+  // Tải danh sách sản phẩm phụ (Chuột, Bàn phím, Màn hình) để thêm nhanh ngay trong giỏ hàng
+  useEffect(() => {
+    let active = true;
+    Promise.all([
+      fetch("/api/products?category=MOUSE&limit=4").then((r) => (r.ok ? r.json() : null)),
+      fetch("/api/products?category=KEYBOARD&limit=4").then((r) => (r.ok ? r.json() : null)),
+      fetch("/api/products?category=MONITOR&limit=4").then((r) => (r.ok ? r.json() : null)),
+    ])
+      .then((results) => {
+        if (!active) return;
+        const merged: AddonProductDTO[] = [];
+        for (const r of results as Array<{ data?: { items?: AddonProductDTO[] } } | null>) {
+          if (r?.data?.items) merged.push(...r.data.items);
+        }
+        setAddons(merged.filter((p) => p.stock > 0));
+      })
+      .catch(() => undefined);
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  async function addAddonToCart(product: AddonProductDTO) {
+    setAddingAddonId(product.id);
+    try {
+      const res = await fetch("/api/cart", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+        body: JSON.stringify({ productId: product.id, quantity: 1 }),
+      });
+      const json = (await res.json()) as { success: boolean; data?: { cart: CartDTO } };
+      if (res.ok && json.success && json.data?.cart) {
+        setCart(json.data.cart);
+        setAppliedCode(null);
+        setDiscountAmount(0);
+        window.dispatchEvent(new Event("tf-cart-updated"));
+        toast.success(`Đã thêm ${product.name} vào giỏ hàng!`);
+      } else {
+        toast.error("Không thể thêm sản phẩm vào giỏ.");
+      }
+    } catch {
+      toast.error("Lỗi kết nối máy chủ.");
+    } finally {
+      setAddingAddonId(null);
+    }
+  }
 
   async function updateQty(productId: string, quantity: number) {
     const res = await fetch("/api/cart", {
@@ -269,6 +346,97 @@ export function CartClient() {
             </div>
           </div>
         ))}
+
+        {/* Quick Peripheral Add-ons right inside /cart */}
+        {addons.length > 0 && (
+          <section className="space-y-3 rounded-2xl border border-[#E2E8F0] bg-white p-4 shadow-2xs sm:p-5">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h2 className="text-sm font-extrabold text-[#0F172A]">
+                  Thêm nhanh Phụ kiện &amp; Ngoại vi vào giỏ
+                </h2>
+                <p className="text-[11px] text-[#475569]">
+                  Bấm <strong>+ Thêm</strong> để mua kèm Chuột, Bàn phím, Màn hình mà không cần rời giỏ hàng.
+                </p>
+              </div>
+              <div className="flex gap-1.5 overflow-x-auto">
+                {(
+                  [
+                    { key: "ALL", label: "Tất cả", icon: Plus },
+                    { key: "MOUSE", label: "Chuột", icon: Mouse },
+                    { key: "KEYBOARD", label: "Bàn phím", icon: Keyboard },
+                    { key: "MONITOR", label: "Màn hình", icon: Monitor },
+                  ] as const
+                ).map((t) => {
+                  const Icon = t.icon;
+                  const active = addonTab === t.key;
+                  return (
+                    <button
+                      key={t.key}
+                      type="button"
+                      onClick={() => setAddonTab(t.key)}
+                      className={`inline-flex shrink-0 items-center gap-1 rounded-lg px-2.5 py-1.5 text-[11px] font-bold transition-colors ${
+                        active
+                          ? "bg-[#E11D48] text-white"
+                          : "bg-slate-100 text-[#475569] hover:text-[#0F172A]"
+                      }`}
+                    >
+                      <Icon className="h-3 w-3" />
+                      {t.label}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            <div className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
+              {addons
+                .filter((p) => addonTab === "ALL" || p.category.code === addonTab)
+                .slice(0, addonTab === "ALL" ? 6 : 4)
+                .map((p) => {
+                  const inCart = cart.items.find((ci) => ci.productId === p.id);
+                  return (
+                    <div
+                      key={p.id}
+                      className="flex items-center gap-2.5 rounded-xl border border-slate-200/80 bg-[#F8FAFC] p-2.5 transition-colors hover:border-rose-300 hover:bg-white"
+                    >
+                      <Link
+                        href={`/products/${p.slug}`}
+                        className="h-12 w-12 shrink-0 overflow-hidden rounded-lg border border-slate-200 bg-white"
+                      >
+                        <ProductImage
+                          src={p.imageUrl}
+                          alt={p.name}
+                          categoryCode={p.category.code}
+                          className="h-full w-full object-cover"
+                        />
+                      </Link>
+                      <div className="min-w-0 flex-1">
+                        <Link
+                          href={`/products/${p.slug}`}
+                          className="line-clamp-1 text-xs font-bold text-[#0F172A] hover:text-[#E11D48]"
+                        >
+                          {p.name}
+                        </Link>
+                        <p className="font-mono text-[11px] font-extrabold text-[#E11D48] tabular-nums">
+                          {formatVnd(p.price)}
+                        </p>
+                      </div>
+                      <button
+                        type="button"
+                        disabled={addingAddonId === p.id}
+                        onClick={() => void addAddonToCart(p)}
+                        className="inline-flex h-8 shrink-0 items-center gap-1 rounded-lg bg-slate-900 px-2.5 text-[11px] font-bold text-white transition-all hover:bg-[#E11D48] active:scale-95 disabled:opacity-50"
+                      >
+                        <Plus className="h-3 w-3" />
+                        {addingAddonId === p.id ? "..." : inCart ? `+1 (${inCart.quantity})` : "Thêm"}
+                      </button>
+                    </div>
+                  );
+                })}
+            </div>
+          </section>
+        )}
       </div>
 
       <aside className="lg:col-span-4">

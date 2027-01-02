@@ -1,10 +1,12 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import {
   AlertTriangle,
   CheckCircle2,
+  Clock,
   MapPin,
   Package,
   Search,
@@ -25,12 +27,20 @@ import {
 } from "@/lib/order-status";
 import { formatVnd } from "@/lib/security";
 
+const DynamicOrderRouteMap = dynamic(() => import("@/components/map/order-route-map"), {
+  ssr: false,
+  loading: () => <div className="h-[270px] animate-pulse rounded-xl bg-slate-100" />,
+});
+
 interface TrackResultDTO {
   orderCode: string;
   status: OrderStatusKey;
   recipientMasked: string;
   province: string;
+  destinationLat: number;
+  destinationLng: number;
   distanceKm: number;
+  etaText: string;
   shippingFee: number;
   subtotal: number;
   discountAmount: number;
@@ -198,6 +208,98 @@ export function TrackOrderClient({ initialCode = "" }: { initialCode?: string })
               })}
             </div>
           )}
+
+          {/* Live Delivery Route Map + SPX/GHN-style Tracking Log */}
+          <div className="grid gap-4 lg:grid-cols-12">
+            <div className="space-y-2 lg:col-span-7">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <p className="flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-[#0F172A]">
+                  <Truck className="h-4 w-4 text-[#E11D48]" />
+                  Bản đồ hành trình giao hàng
+                </p>
+                <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-[10.5px] font-semibold text-[#475569]">
+                  {result.etaText}
+                </span>
+              </div>
+              <DynamicOrderRouteMap
+                destinationLat={result.destinationLat}
+                destinationLng={result.destinationLng}
+                province={result.province}
+                distanceKm={result.distanceKm}
+                status={result.status}
+              />
+            </div>
+
+            <div className="space-y-2 lg:col-span-5">
+              <p className="flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-[#0F172A]">
+                <Clock className="h-4 w-4 text-emerald-600" />
+                Nhật ký vận chuyển
+              </p>
+              <ol className="relative space-y-3 rounded-xl border border-slate-200/80 bg-[#F8FAFC] p-4 text-xs">
+                {(
+                  [
+                    {
+                      reached: stepIndex >= 3,
+                      active: result.status === "COMPLETED",
+                      title: "Giao hàng thành công",
+                      desc: `Đã giao tới khu vực ${result.province}.`,
+                    },
+                    {
+                      reached: stepIndex >= 2,
+                      active: result.status === "SHIPPING",
+                      title: "Đang trung chuyển tới điểm giao",
+                      desc: `Kiện hàng rời kho TP. Thủ Đức hướng về ${result.province} (~${result.distanceKm.toFixed(1)} km).`,
+                    },
+                    {
+                      reached: stepIndex >= 1,
+                      active: result.status === "CONFIRMED",
+                      title: "Đã đóng gói & bàn giao ĐVVC",
+                      desc: "Kho trung tâm TechForge PC đã xác nhận và dán mã QR kiện hàng.",
+                    },
+                    {
+                      reached: result.status !== "CANCELLED",
+                      active: result.status === "PENDING",
+                      title: "Đơn hàng đã được tạo",
+                      desc: `Lúc ${new Date(result.createdAt).toLocaleString("vi-VN")}.`,
+                    },
+                  ] as const
+                ).map((ev, idx, arr) => (
+                  <li key={ev.title} className="relative flex items-start gap-3">
+                    {idx < arr.length - 1 && (
+                      <span
+                        className={`absolute top-5 left-[7px] h-full w-0.5 ${
+                          ev.reached ? "bg-emerald-400" : "bg-slate-200"
+                        }`}
+                      />
+                    )}
+                    <span
+                      className={`relative z-10 mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-full border-2 ${
+                        ev.active
+                          ? "border-emerald-600 bg-emerald-500 ring-4 ring-emerald-100"
+                          : ev.reached
+                            ? "border-emerald-500 bg-emerald-500"
+                            : "border-slate-300 bg-white"
+                      }`}
+                    />
+                    <div className="min-w-0">
+                      <p
+                        className={`font-bold ${
+                          ev.active
+                            ? "text-emerald-700"
+                            : ev.reached
+                              ? "text-[#0F172A]"
+                              : "text-slate-400"
+                        }`}
+                      >
+                        {ev.title}
+                      </p>
+                      <p className="mt-0.5 text-[11px] text-[#475569]">{ev.desc}</p>
+                    </div>
+                  </li>
+                ))}
+              </ol>
+            </div>
+          </div>
 
           {/* Location + Payment */}
           <div className="grid gap-3 sm:grid-cols-2">

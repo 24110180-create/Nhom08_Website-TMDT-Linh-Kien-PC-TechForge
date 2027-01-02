@@ -9,7 +9,7 @@ import {
 import { maskCustomerName } from "@/lib/order-status";
 import prisma from "@/lib/prisma";
 import { checkRateLimit } from "@/lib/rate-limit";
-import { getClientIp } from "@/lib/security";
+import { estimateDeliveryEta, getClientIp } from "@/lib/security";
 
 /**
  * Endpoint tra cứu đơn hàng công khai theo mã TFO-...
@@ -57,7 +57,11 @@ export async function GET(request: NextRequest) {
       // Che tên khách — KHÔNG trả email, KHÔNG trả SĐT, KHÔNG trả số nhà
       recipientMasked: maskCustomerName(order.user.fullName),
       province: order.province,
+      // Làm tròn tọa độ (~1 km) để vẽ lộ trình giao hàng mà vẫn ẩn vị trí nhà chi tiết
+      destinationLat: Math.round(order.lat * 100) / 100,
+      destinationLng: Math.round(order.lng * 100) / 100,
       distanceKm: Number(order.distanceKm),
+      etaText: estimateDeliveryEta(Number(order.distanceKm)),
       shippingFee: Number(order.shippingFee),
       subtotal: Number(order.subtotal),
       discountAmount: Number(order.discountAmount),

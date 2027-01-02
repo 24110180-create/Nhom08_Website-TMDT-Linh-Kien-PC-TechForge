@@ -13,10 +13,13 @@ export interface GeoProvincePoint {
   orders: number;
 }
 
+const PRIMARY_TILE_URL =
+  "https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png";
+const FALLBACK_TILE_URL = "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png";
+
 /**
  * Dùng trực tiếp Leaflet core (không qua react-leaflet MapContainer)
- * để tránh triệt để lỗi React 19 Strict Mode:
- * "Map container is being reused by another instance".
+ * để tránh triệt để lỗi React 19 Strict Mode + thêm ResizeObserver & CartoDB Voyager.
  */
 export default function VietnamGeoMap({ points }: { points: GeoProvincePoint[] }) {
   const containerRef = useRef<HTMLDivElement | null>(null);
@@ -38,15 +41,35 @@ export default function VietnamGeoMap({ points }: { points: GeoProvincePoint[] }
       zoom: 5,
       scrollWheelZoom: false,
     });
-    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
-      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
+    const primaryLayer = L.tileLayer(PRIMARY_TILE_URL, {
+      attribution: "&copy; OpenStreetMap &copy; CARTO",
+      subdomains: "abcd",
+      maxZoom: 19,
     }).addTo(map);
+
+    let fallbackAdded = false;
+    primaryLayer.on("tileerror", () => {
+      if (fallbackAdded) return;
+      fallbackAdded = true;
+      L.tileLayer(FALLBACK_TILE_URL, {
+        attribution: "&copy; OpenStreetMap",
+        maxZoom: 19,
+      }).addTo(map);
+    });
 
     const layer = L.layerGroup().addTo(map);
     mapRef.current = map;
     layerRef.current = layer;
 
+    const t1 = window.setTimeout(() => map.invalidateSize(), 150);
+    const t2 = window.setTimeout(() => map.invalidateSize(), 500);
+    const ro = new ResizeObserver(() => map.invalidateSize());
+    ro.observe(el);
+
     return () => {
+      window.clearTimeout(t1);
+      window.clearTimeout(t2);
+      ro.disconnect();
       layer.clearLayers();
       map.remove();
       mapRef.current = null;
