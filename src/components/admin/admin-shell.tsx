@@ -91,7 +91,8 @@ function getBreadcrumb(pathname: string, tab: string | null): string {
 }
 
 function getInitials(name: string): string {
-  const parts = name.trim().split(/\s+/).filter(Boolean);
+  const cleaned = name.replace(/\([^)]*\)/g, " ").trim();
+  const parts = cleaned.split(/\s+/).filter(Boolean);
   if (parts.length === 0) return "TF";
   if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
   return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase();
@@ -1040,7 +1041,7 @@ export function AdminShell({
 
   return (
     <Tooltip.Provider delayDuration={110}>
-      <div className="admin-glass-canvas min-h-screen text-[#0F172A]">
+      <div className="admin-glass-canvas precision-console min-h-screen text-[#0F172A]">
         {/* Floating Rounded Glass Sidebar (Desktop — spring width morph!) */}
         <motion.aside
           initial={false}

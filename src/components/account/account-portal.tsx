@@ -633,7 +633,7 @@ export function AccountPortal({
           : { label: "Mạnh", cls: "text-emerald-600", w: "w-full bg-emerald-500" };
 
   return (
-    <div className="space-y-5">
+    <div className="precision-console space-y-5">
       {/* Top Member Header + Quick Action */}
       <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-[#E2E8F0] bg-white p-5 shadow-2xs">
         <div className="flex items-center gap-3.5">
@@ -774,28 +774,28 @@ export function AccountPortal({
                       key={n.id}
                       type="button"
                       onClick={() => setTab(n.id)}
-                      className={`relative flex shrink-0 items-center justify-between gap-2 rounded-xl px-3.5 py-2.5 text-left text-xs font-bold transition-colors ${
+                      className={`relative flex shrink-0 items-center justify-between gap-2 rounded-[4px] px-3.5 py-2.5 text-left text-xs font-bold transition-colors ${
                         active
-                          ? "text-white"
-                          : "text-[#475569] hover:bg-slate-100 hover:text-[#0F172A]"
+                          ? "text-[#0F172A] bg-rose-50/70"
+                          : "text-[#475569] hover:bg-slate-100/80 hover:text-[#0F172A]"
                       }`}
                     >
                       {active && (
                         <motion.span
                           layoutId="customerNavPill"
-                          transition={{ type: "spring", stiffness: 420, damping: 32 }}
-                          className="absolute inset-0 rounded-xl bg-[#E11D48] shadow-sm"
+                          transition={{ type: "spring", stiffness: 420, damping: 34 }}
+                          className="absolute bottom-0 left-0 h-[2px] w-full bg-[#E11D48] lg:top-1.5 lg:bottom-1.5 lg:h-auto lg:w-[2.5px]"
                         />
                       )}
                       <span className="relative z-10 flex items-center gap-2.5 whitespace-nowrap">
-                        <Icon className="h-4 w-4 shrink-0" />
+                        <Icon className={`h-4 w-4 shrink-0 ${active ? "text-[#E11D48]" : "opacity-75"}`} />
                         <span className="hidden lg:inline">{n.label}</span>
                         <span className="lg:hidden">{n.shortLabel}</span>
                       </span>
                       {n.count !== undefined && (
                         <span
-                          className={`relative z-10 rounded-full px-2 py-0.5 font-mono text-[10px] font-bold tabular-nums ${
-                            active ? "bg-white/20 text-white" : "bg-slate-100 text-slate-600"
+                          className={`relative z-10 rounded-[3px] px-1.5 py-0.5 font-mono text-[10px] font-bold tabular-nums ${
+                            active ? "bg-white text-[#E11D48]" : "bg-slate-100 text-slate-600"
                           }`}
                         >
                           {n.count}

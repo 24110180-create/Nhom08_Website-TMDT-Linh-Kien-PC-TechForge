@@ -1027,6 +1027,183 @@ body {
   }
 }
 
+/* ============================================================================
+   PRECISION CONSOLE — Scoped 3-Role Workspace System (CUSTOMER / STAFF / ADMIN)
+   Combines Stripe/Vercel flat readability + Swiss Technical hardware sharpness.
+   DOES NOT affect the storefront homepage (/).
+   Corners: 4px–6px · Hairline 1px · Zero nested shadows · Round status dots · JetBrains Mono
+   ============================================================================ */
+.precision-console {
+  --pc-canvas: #f4f5f7;
+  --pc-surface: #ffffff;
+  --pc-surface-subtle: #f8f9fb;
+  --pc-line: #e4e7ec;
+  --pc-line-strong: #cfd5df;
+  --pc-ink: #0f172a;
+  --pc-muted: #526071;
+  background-color: var(--pc-canvas);
+}
+
+html.dark .precision-console {
+  --pc-canvas: #0b0f17;
+  --pc-surface: #121826;
+  --pc-surface-subtle: #0e131e;
+  --pc-line: rgba(255, 255, 255, 0.09);
+  --pc-line-strong: rgba(255, 255, 255, 0.16);
+  --pc-ink: #f1f5f9;
+  --pc-muted: #94a3b8;
+  background: var(--pc-canvas) !important;
+}
+
+/* Sharp 4px–6px radii (keeps rounded-full on round status dots, avatars & switches!) */
+.precision-console .rounded-\[26px\],
+.precision-console .rounded-\[20px\],
+.precision-console .rounded-2xl {
+  border-radius: 6px !important;
+}
+
+.precision-console .rounded-xl {
+  border-radius: 5px !important;
+}
+
+.precision-console .rounded-lg,
+.precision-console .rounded-md {
+  border-radius: 4px !important;
+}
+
+/* Flat hairline cards — remove heavy multi-layer AI shadows & double borders */
+.precision-console .rounded-2xl.bg-white,
+.precision-console .rounded-xl.bg-white,
+.precision-console section.rounded-2xl,
+.precision-console section.rounded-xl,
+.precision-console article.rounded-xl,
+.precision-console .rounded-2xl.ring-1,
+.precision-console .rounded-xl.ring-1,
+.precision-console .rounded-2xl.border,
+.precision-console .rounded-xl.border {
+  box-shadow: none !important;
+  border-color: var(--pc-line) !important;
+  background-color: var(--pc-surface);
+}
+
+.precision-console .rounded-2xl.ring-1,
+.precision-console .rounded-xl.ring-1 {
+  border: 1px solid var(--pc-line) !important;
+  --tw-ring-shadow: 0 0 #0000 !important;
+}
+
+/* Nested boxes inside tables/cards stay flat with hairline contrast */
+.precision-console .shadow-xs,
+.precision-console .shadow-2xs,
+.precision-console .shadow-sm,
+.precision-console .shadow-md,
+.precision-console .shadow-lg {
+  box-shadow: none !important;
+}
+
+/* Flat Sidebar & Topbar chrome (remove bubbly glass glow on Admin/Staff) */
+.precision-console.admin-glass-canvas .glass-sidebar-light,
+.precision-console.admin-glass-canvas .glass-topbar-light {
+  background: var(--pc-surface) !important;
+  backdrop-filter: none !important;
+  border: 1px solid var(--pc-line) !important;
+  box-shadow: none !important;
+}
+
+html.dark .precision-console.admin-glass-canvas .glass-sidebar-dark,
+html.dark .precision-console.admin-glass-canvas .glass-topbar-dark {
+  background: var(--pc-surface) !important;
+  backdrop-filter: none !important;
+  border: 1px solid var(--pc-line) !important;
+  box-shadow: none !important;
+}
+
+.precision-console.admin-glass-canvas .glass-rim::before,
+.precision-console.admin-glass-canvas .glass-rim::after {
+  display: none !important;
+}
+
+/* JetBrains Mono for technical tokens (TFO-, RMA-, SKU, prices, metrics, code) */
+.precision-console .font-mono,
+.precision-console code,
+.precision-console kbd {
+  font-family: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace !important;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Copyable codes (TFO-, RMA-, SKU, QT-, INV-) styled as crisp hardware tags */
+.precision-console button[title^="Bấm để sao chép"] {
+  font-family: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, monospace !important;
+  border-radius: 3px !important;
+  letter-spacing: -0.015em;
+  background-color: transparent !important;
+  border-color: var(--pc-line-strong) !important;
+}
+
+html.dark .precision-console button[title^="Bấm để sao chép"] {
+  border-color: rgba(255, 255, 255, 0.14) !important;
+}
+
+/* Crisp hairline tables (no vertical noise, flat header, single 1px horizontal divider) */
+.precision-console table {
+  border-collapse: collapse;
+}
+
+.precision-console table thead th {
+  background-color: var(--pc-surface-subtle) !important;
+  border-bottom: 1px solid var(--pc-line-strong) !important;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.055em;
+  color: var(--pc-muted);
+}
+
+.precision-console table tbody tr {
+  border-bottom: 1px solid var(--pc-line) !important;
+  transition: background-color 120ms ease;
+}
+
+.precision-console table tbody tr:last-child {
+  border-bottom: none !important;
+}
+
+.precision-console table tbody tr:hover {
+  background-color: var(--pc-surface-subtle) !important;
+}
+
+/* Keep ROUND status dots (rounded-full) while stripping pastel pill soup */
+.precision-console span.inline-flex.items-center.rounded-full.border:has(> span.rounded-full) {
+  background-color: transparent !important;
+  border-color: transparent !important;
+  padding-left: 0 !important;
+  padding-right: 0 !important;
+  font-weight: 600;
+  color: var(--pc-ink);
+}
+
+.precision-console span.inline-flex.items-center.rounded-full.border > span.rounded-full {
+  width: 7px !important;
+  height: 7px !important;
+  border-radius: 9999px !important;
+  flex-shrink: 0;
+}
+
+/* Secondary payment/tier chips become sharp subtle 4px tags */
+.precision-console span.rounded-full.border:not(:has(> span.rounded-full)) {
+  border-radius: 4px !important;
+  background-color: var(--pc-surface-subtle) !important;
+  border-color: var(--pc-line-strong) !important;
+  font-weight: 600;
+}
+
+/* Inputs & selects inside 3 roles: sharp 4px hairline focus */
+.precision-console input:not([type="checkbox"]):not([type="radio"]),
+.precision-console select,
+.precision-console textarea {
+  border-radius: 4px !important;
+  box-shadow: none !important;
+}
+
 /* Packing Slip & Invoice A5/A4 Print Styles */
 @media print {
 

@@ -969,7 +969,7 @@ export function OperationsConsole({
         id: "total",
         header: () => <span className="block text-right">Tổng tiền</span>,
         cell: ({ row }) => (
-          <span className="block text-right font-bold text-[#0F172A] tabular-nums">
+          <span className="block text-right font-mono font-semibold text-[#0F172A] tabular-nums">
             {formatVnd(row.original.totalAmount)}
           </span>
         ),
@@ -1081,8 +1081,8 @@ export function OperationsConsole({
               Cổng Vận hành Kho &amp; Đơn hàng
             </h1>
             <p className="text-xs text-slate-500">
-              Xin chào <b>{userName}</b> — Đồng bộ mã đơn <b className="tabular-nums">TFO-...</b>,
-              mã linh kiện <b>SKU</b> &amp; chứng từ số <b>QT-/INV-</b>.
+              Xin chào <b>{userName}</b> — Đồng bộ mã đơn <b className="font-mono tabular-nums">TFO-...</b>,
+              mã linh kiện <b className="font-mono">SKU</b> &amp; chứng từ số <b className="font-mono">QT-/INV-/RMA-</b>.
             </p>
           </div>
           {tab === "products" && (
@@ -1100,8 +1100,8 @@ export function OperationsConsole({
           )}
         </div>
 
-        {/* Animated Top Tabs */}
-        <div className="flex gap-1.5 overflow-x-auto rounded-2xl bg-white p-1.5 ring-1 ring-slate-200/80 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+        {/* Architectural Underline Top Tabs (Precision Console) */}
+        <div className="flex gap-1 overflow-x-auto border-b border-slate-200 bg-white px-2 pt-1.5 rounded-[6px] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
           {tabs.map((t) => {
             const Icon = t.icon;
             const active = tab === t.key;
@@ -1110,29 +1110,29 @@ export function OperationsConsole({
                 key={t.key}
                 type="button"
                 onClick={() => switchTab(t.key)}
-                className={`relative flex shrink-0 items-center gap-2 rounded-xl px-4 py-2.5 text-[12.5px] font-semibold transition-colors ${
-                  active ? "text-white" : "text-slate-600 hover:bg-slate-100 hover:text-[#0F172A]"
+                className={`relative flex shrink-0 items-center gap-2 px-3.5 py-2.5 text-[12.5px] font-semibold transition-colors ${
+                  active ? "text-[#0F172A]" : "text-slate-500 hover:text-[#0F172A]"
                 }`}
               >
-                {active && (
-                  <motion.span
-                    layoutId="opsMainTabPill"
-                    transition={{ type: "spring", stiffness: 420, damping: 32 }}
-                    className="absolute inset-0 rounded-xl bg-[var(--accent)] shadow-sm"
-                  />
-                )}
-                <Icon className="relative z-10 h-4 w-4" />
+                <Icon className={`relative z-10 h-4 w-4 ${active ? "text-[#E11D48]" : "opacity-75"}`} />
                 <span className="relative z-10 whitespace-nowrap">{t.label}</span>
                 {t.badge && (
                   <span
-                    className={`relative z-10 rounded-md px-1.5 py-0.5 text-[10px] font-bold ${
+                    className={`relative z-10 rounded-[3px] px-1.5 py-0.5 font-mono text-[10px] font-bold ${
                       active
-                        ? "bg-white/20 text-white"
-                        : "bg-amber-100 text-amber-800 ring-1 ring-amber-200"
+                        ? "bg-rose-50 text-[#E11D48]"
+                        : "bg-slate-100 text-slate-600"
                     }`}
                   >
                     {t.badge}
                   </span>
+                )}
+                {active && (
+                  <motion.span
+                    layoutId="opsMainTabPill"
+                    transition={{ type: "spring", stiffness: 420, damping: 34 }}
+                    className="absolute right-0 bottom-0 left-0 h-[2px] bg-[#E11D48]"
+                  />
                 )}
               </button>
             );
@@ -1159,7 +1159,7 @@ export function OperationsConsole({
               >
                 <div>
                   <p className="text-xs font-semibold text-slate-600">Đơn chờ duyệt</p>
-                  <p className="mt-1.5 text-[28px] leading-tight font-extrabold text-amber-700 tabular-nums">
+                  <p className="mt-1.5 font-mono text-[28px] leading-tight font-bold tracking-tight text-amber-700 tabular-nums">
                     {inventory?.summary.pendingOrders ?? "—"}
                   </p>
                   <p className="mt-1.5 inline-flex items-center gap-1 text-xs font-semibold text-amber-700 group-hover:underline">
@@ -1186,7 +1186,7 @@ export function OperationsConsole({
               >
                 <div>
                   <p className="text-xs font-semibold text-slate-600">Linh kiện sắp hết (≤10)</p>
-                  <p className="mt-1.5 text-[28px] leading-tight font-extrabold text-[#0F172A] tabular-nums">
+                  <p className="mt-1.5 font-mono text-[28px] leading-tight font-bold tracking-tight text-[#0F172A] tabular-nums">
                     {inventory?.summary.lowStockCount ?? "—"}
                   </p>
                   {(inventory?.summary.outOfStock ?? 0) > 0 ? (
@@ -1221,7 +1221,7 @@ export function OperationsConsole({
               >
                 <div>
                   <p className="text-xs font-semibold text-slate-600">Tổng sản phẩm đang bán</p>
-                  <p className="mt-1.5 text-[28px] leading-tight font-extrabold text-[#0F172A] tabular-nums">
+                  <p className="mt-1.5 font-mono text-[28px] leading-tight font-bold tracking-tight text-[#0F172A] tabular-nums">
                     {inventory?.summary.totalProducts ?? "—"}
                   </p>
                   <p className="mt-1.5 inline-flex items-center gap-1 text-xs font-semibold text-slate-600 group-hover:underline">
@@ -1240,7 +1240,7 @@ export function OperationsConsole({
               >
                 <div>
                   <p className="text-xs font-semibold text-slate-600">Chứng từ PDF phát hành</p>
-                  <p className="mt-1.5 text-[28px] leading-tight font-extrabold text-[#0F172A] tabular-nums">
+                  <p className="mt-1.5 font-mono text-[28px] leading-tight font-bold tracking-tight text-[#0F172A] tabular-nums">
                     {inventory?.summary.issuedDocsCount ?? "—"}
                   </p>
                   <p className="mt-1.5 inline-flex items-center gap-1 text-xs font-semibold text-emerald-700 group-hover:underline">
@@ -1777,16 +1777,16 @@ export function OperationsConsole({
                       key={st.key}
                       type="button"
                       onClick={() => setRmaStatus(st.key)}
-                      className={`inline-flex shrink-0 items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${
+                      className={`relative inline-flex shrink-0 items-center gap-1.5 border-b-2 px-2.5 py-2 text-xs font-semibold transition-colors ${
                         active
-                          ? "bg-[#E11D48] text-white"
-                          : "bg-slate-100 text-slate-600 hover:text-[#0F172A]"
+                          ? "border-[#E11D48] text-[#0F172A]"
+                          : "border-transparent text-slate-500 hover:text-[#0F172A]"
                       }`}
                     >
                       <span>{st.label}</span>
                       <span
-                        className={`rounded-full px-1.5 py-0.5 font-mono text-[10px] font-bold tabular-nums ${
-                          active ? "bg-white/20 text-white" : "bg-white text-slate-600"
+                        className={`rounded-[3px] px-1.5 py-0.5 font-mono text-[10px] font-bold tabular-nums ${
+                          active ? "bg-rose-50 text-[#E11D48]" : "bg-slate-100 text-slate-600"
                         }`}
                       >
                         {rmaCounts[st.key] ?? 0}
@@ -1933,7 +1933,7 @@ export function OperationsConsole({
                     Danh sách chứng từ phát hành gần đây
                   </h2>
                   <p className="text-[11px] text-slate-500">
-                    Tìm kiếm theo mã chứng từ (QT-/INV-) hoặc mã đơn hàng (TFO-...).
+                    Tìm kiếm theo mã chứng từ (<span className="font-mono">QT-/INV-/RMA-</span>) hoặc mã đơn hàng (<span className="font-mono">TFO-...</span>).
                   </p>
                 </div>
                 <div className="flex flex-wrap items-center gap-2">
