@@ -17,12 +17,23 @@ const inter = Inter({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(
+    (process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000").replace(/\/+$/, ""),
+  ),
   title: {
     default: "TechForge PC — Linh kiện PC chính hãng & Build PC tự động",
     template: "%s | TechForge PC",
   },
   description:
     "Website TMĐT Linh kiện PC & Thiết bị công nghệ tích hợp công cụ Build PC tự động kiểm tra tương thích, báo giá PDF ký số QR và thanh toán VNPay Sandbox.",
+  openGraph: {
+    title: "TechForge PC — Linh kiện PC chính hãng & Build PC tự động",
+    description:
+      "Lắp ráp PC tự động kiểm tra tương thích CPU-Mainboard-RAM-Case-PSU, báo giá PDF ký số QR và thanh toán VNPay Sandbox an toàn.",
+    type: "website",
+    locale: "vi_VN",
+    siteName: "TechForge PC",
+  },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

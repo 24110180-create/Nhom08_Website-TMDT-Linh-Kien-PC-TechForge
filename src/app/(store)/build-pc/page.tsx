@@ -10,6 +10,14 @@ export const metadata: Metadata = {
   title: "Build PC Tự động — Kiểm tra tương thích & Xuất PDF ký số QR",
   description:
     "Tự lắp ráp 8 linh kiện PC cốt lõi kiểm tra tương thích CPU-Mainboard-RAM-Case-PSU thời gian thực, 1-Click Preset Builds, chia sẻ link và xuất báo giá PDF ký số SHA-256.",
+  openGraph: {
+    title: "Build PC Tự động — TechForge PC",
+    description:
+      "Tự lắp ráp 8 linh kiện PC cốt lõi, kiểm tra tương thích thời gian thực, chia sẻ cấu hình và xuất báo giá PDF ký số SHA-256.",
+    type: "website",
+    locale: "vi_VN",
+    siteName: "TechForge PC",
+  },
 };
 
 async function BuildPcContent({

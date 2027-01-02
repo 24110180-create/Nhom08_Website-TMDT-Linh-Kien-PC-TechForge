@@ -6,9 +6,10 @@ import L from "leaflet";
 import type { OrderStatusKey } from "@/lib/order-status";
 import { WAREHOUSE_HCMC } from "@/lib/security";
 
+// Nguồn bản đồ 100% miễn phí, KHÔNG cần API Key
 const PRIMARY_TILE_URL =
-  "https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png";
-const FALLBACK_TILE_URL = "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png";
+  "https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}";
+const FALLBACK_TILE_URL = "https://tile.openstreetmap.org/{z}/{x}/{y}.png";
 
 const warehouseIcon = L.divIcon({
   className: "",
@@ -85,9 +86,8 @@ export default function OrderRouteMap({
     });
 
     const primaryLayer = L.tileLayer(PRIMARY_TILE_URL, {
-      attribution: "&copy; OpenStreetMap &copy; CARTO",
-      subdomains: "abcd",
-      maxZoom: 19,
+      attribution: "Tiles &copy; Esri &amp; OpenStreetMap",
+      maxZoom: 18,
     }).addTo(map);
 
     let fallbackAdded = false;
@@ -95,7 +95,7 @@ export default function OrderRouteMap({
       if (fallbackAdded) return;
       fallbackAdded = true;
       L.tileLayer(FALLBACK_TILE_URL, {
-        attribution: "&copy; OpenStreetMap",
+        attribution: "&copy; OpenStreetMap contributors",
         maxZoom: 19,
       }).addTo(map);
     });
@@ -140,7 +140,12 @@ export default function OrderRouteMap({
     const fit = () => {
       map.invalidateSize();
       const bounds = L.latLngBounds([start, end]);
-      map.fitBounds(bounds, { padding: [48, 48], maxZoom: 12 });
+      map.fitBounds(bounds, {
+        paddingTopLeft: [48, 56],
+        paddingBottomRight: [48, 48],
+        maxZoom: 12,
+        animate: false,
+      });
     };
 
     const t1 = window.setTimeout(fit, 120);
@@ -160,7 +165,7 @@ export default function OrderRouteMap({
   return (
     <div className="relative overflow-hidden rounded-xl border border-[#E2E8F0] bg-slate-100">
       <div ref={containerRef} className="z-0 h-[270px] w-full" />
-      <div className="pointer-events-none absolute right-2.5 bottom-2.5 z-[400] flex flex-wrap items-center gap-2 rounded-lg bg-white/95 px-2.5 py-1 text-[10px] font-semibold text-slate-700 shadow-sm ring-1 ring-slate-200">
+      <div className="pointer-events-none absolute top-2.5 right-2.5 z-[400] flex flex-wrap items-center gap-2 rounded-lg bg-white/95 px-2.5 py-1 text-[10px] font-semibold text-slate-700 shadow-sm ring-1 ring-slate-200">
         <span className="inline-flex items-center gap-1">
           <i className="h-2 w-2 rounded-full bg-[#0F172A]" /> Kho TP. Thủ Đức
         </span>

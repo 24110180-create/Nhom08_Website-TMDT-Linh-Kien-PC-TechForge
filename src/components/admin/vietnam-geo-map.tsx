@@ -13,9 +13,10 @@ export interface GeoProvincePoint {
   orders: number;
 }
 
+// Nguồn bản đồ 100% miễn phí, KHÔNG cần API Key
 const PRIMARY_TILE_URL =
-  "https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png";
-const FALLBACK_TILE_URL = "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png";
+  "https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}";
+const FALLBACK_TILE_URL = "https://tile.openstreetmap.org/{z}/{x}/{y}.png";
 
 /**
  * Dùng trực tiếp Leaflet core (không qua react-leaflet MapContainer)
@@ -42,9 +43,8 @@ export default function VietnamGeoMap({ points }: { points: GeoProvincePoint[] }
       scrollWheelZoom: false,
     });
     const primaryLayer = L.tileLayer(PRIMARY_TILE_URL, {
-      attribution: "&copy; OpenStreetMap &copy; CARTO",
-      subdomains: "abcd",
-      maxZoom: 19,
+      attribution: "Tiles &copy; Esri &amp; OpenStreetMap",
+      maxZoom: 18,
     }).addTo(map);
 
     let fallbackAdded = false;
@@ -52,7 +52,7 @@ export default function VietnamGeoMap({ points }: { points: GeoProvincePoint[] }
       if (fallbackAdded) return;
       fallbackAdded = true;
       L.tileLayer(FALLBACK_TILE_URL, {
-        attribution: "&copy; OpenStreetMap",
+        attribution: "&copy; OpenStreetMap contributors",
         maxZoom: 19,
       }).addTo(map);
     });

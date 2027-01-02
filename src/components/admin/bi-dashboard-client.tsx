@@ -14,6 +14,7 @@ import {
   Megaphone,
   RefreshCw,
   RotateCcw,
+  Send,
   ShieldAlert,
   TrendingUp,
   Users,
@@ -131,6 +132,15 @@ interface EmailLogRow {
   sentAt: string;
 }
 
+interface RemarketingSegmentRow {
+  segment: "OFFICE" | "GAMING" | "WORKSTATION";
+  label: string;
+  headline: string;
+  buildCount: number;
+  userCount: number;
+  sampleBuilds: string[];
+}
+
 const STEP_LABELS: Record<string, string> = {
   page_view: "Xem trang",
   product_view: "Xem SP",
@@ -192,6 +202,9 @@ export function BiDashboardClient({
   const [campaigns, setCampaigns] = useState<CampaignRow[]>([]);
   const [vouchers, setVouchers] = useState<VoucherRow[]>([]);
   const [emailLogs, setEmailLogs] = useState<EmailLogRow[]>([]);
+  const [remarketingSegments, setRemarketingSegments] = useState<RemarketingSegmentRow[]>([]);
+  const [remarketingVoucher, setRemarketingVoucher] = useState("");
+  const [sendingSegment, setSendingSegment] = useState<string | null>(null);
   const [scanningCart, setScanningCart] = useState(false);
 
   // UTM Link Builder
@@ -230,9 +243,10 @@ export function BiDashboardClient({
   }, [days, category, utm]);
 
   const loadManagementData = useCallback(async () => {
-    const [cRes, vRes] = await Promise.all([
+    const [cRes, vRes, rRes] = await Promise.all([
       fetch("/api/admin/campaigns", { credentials: "include" }),
       fetch("/api/admin/vouchers", { credentials: "include" }),
+      fetch("/api/admin/marketing/segment-remarketing", { credentials: "include" }),
     ]);
     if (cRes.ok) {
       const j = (await cRes.json()) as { data?: { campaigns: CampaignRow[]; emailLogs: EmailLogRow[] } };
@@ -245,6 +259,15 @@ export function BiDashboardClient({
     if (vRes.ok) {
       const j = (await vRes.json()) as { data?: { vouchers: VoucherRow[] } };
       if (j.data) setVouchers(j.data.vouchers);
+    }
+    if (rRes.ok) {
+      const j = (await rRes.json()) as {
+        data?: { segments: RemarketingSegmentRow[]; defaultVoucherCode: string };
+      };
+      if (j.data) {
+        setRemarketingSegments(j.data.segments);
+        setRemarketingVoucher((prev) => prev || j.data!.defaultVoucherCode);
+      }
     }
   }, []);
 
@@ -436,6 +459,37 @@ export function BiDashboardClient({
       }
     } finally {
       setScanningCart(false);
+    }
+  }
+
+  async function handleSegmentRemarketing(segment: "ALL" | "OFFICE" | "GAMING" | "WORKSTATION") {
+    setSendingSegment(segment);
+    try {
+      const res = await fetch("/api/admin/marketing/segment-remarketing", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+        body: JSON.stringify({
+          segment,
+          voucherCode: remarketingVoucher.trim().toUpperCase() || undefined,
+        }),
+      });
+      const json = (await res.json()) as {
+        success: boolean;
+        data?: { sentCount: number; voucherCode: string; segment: string };
+        error?: { message?: string };
+      };
+      if (res.ok && json.success && json.data) {
+        toast.success(
+          `Đã gửi ${json.data.sentCount} email remarketing nhóm ${json.data.segment} (mã ${json.data.voucherCode})!`,
+        );
+        void loadManagementData();
+        void loadBiData();
+      } else {
+        toast.error(json.error?.message ?? "Gửi remarketing thất bại.");
+      }
+    } finally {
+      setSendingSegment(null);
     }
   }
 
@@ -909,6 +963,83 @@ export function BiDashboardClient({
           </div>
 
           <div className="space-y-5 lg:col-span-6">
+            {/* Segment Remarketing */}
+            <section className="space-y-3 rounded-2xl border border-[#E2E8F0] bg-white p-5">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <h2 className="inline-flex items-center gap-1.5 text-sm font-extrabold text-[#0F172A]">
+                    <Send className="h-4 w-4 text-[#E11D48]" />
+                    Remarketing theo nhóm cấu hình (OFFICE / GAMING / WORKSTATION)
+                  </h2>
+                  <p className="mt-0.5 text-[11px] text-[#475569]">
+                    Gửi email React Email cá nhân hóa từ <code className="font-mono text-[10px]">cau_hinh_pc.segment</code> kèm mã ưu đãi
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  disabled={sendingSegment !== null}
+                  onClick={() => void handleSegmentRemarketing("ALL")}
+                  className="rounded-lg bg-[#0F172A] px-3 py-1.5 text-[11px] font-bold text-white hover:bg-slate-800 disabled:opacity-50"
+                >
+                  {sendingSegment === "ALL" ? "Đang gửi..." : "Gửi tất cả nhóm"}
+                </button>
+              </div>
+
+              <div className="flex items-center gap-2">
+                <label className="text-[11px] font-semibold text-[#475569]" htmlFor="remarketing-voucher">
+                  Mã ưu đãi đính kèm:
+                </label>
+                <input
+                  id="remarketing-voucher"
+                  value={remarketingVoucher}
+                  onChange={(e) => setRemarketingVoucher(e.target.value.toUpperCase())}
+                  placeholder="COMEBACK300"
+                  className="w-40 rounded-lg border border-slate-200 px-2.5 py-1 font-mono text-xs uppercase text-[#0F172A]"
+                />
+              </div>
+
+              <div className="grid gap-2.5 sm:grid-cols-3">
+                {remarketingSegments.map((seg) => (
+                  <div
+                    key={seg.segment}
+                    className="flex flex-col justify-between gap-2.5 rounded-xl border border-slate-200 bg-[#F8FAFC] p-3"
+                  >
+                    <div>
+                      <span
+                        className={`inline-block rounded px-1.5 py-0.5 font-mono text-[10px] font-bold ${
+                          seg.segment === "GAMING"
+                            ? "bg-rose-100 text-[#E11D48]"
+                            : seg.segment === "WORKSTATION"
+                              ? "bg-indigo-100 text-indigo-700"
+                              : "bg-emerald-100 text-emerald-700"
+                        }`}
+                      >
+                        {seg.segment}
+                      </span>
+                      <p className="mt-1 text-xs font-bold text-[#0F172A]">{seg.label}</p>
+                      <p className="mt-0.5 text-[11px] text-[#475569]">
+                        <strong className="font-mono text-[#0F172A]">{seg.userCount}</strong> khách ·{" "}
+                        <strong className="font-mono text-[#0F172A]">{seg.buildCount}</strong> cấu hình
+                      </p>
+                      {seg.sampleBuilds[0] ? (
+                        <p className="mt-1 line-clamp-1 text-[10px] text-slate-500">
+                          VD: {seg.sampleBuilds[0]}
+                        </p>
+                      ) : null}
+                    </div>
+                    <button
+                      type="button"
+                      disabled={sendingSegment !== null || seg.userCount === 0}
+                      onClick={() => void handleSegmentRemarketing(seg.segment)}
+                      className="w-full rounded-lg bg-[#E11D48] px-2.5 py-1.5 text-[11px] font-bold text-white transition-colors hover:bg-[#BE123C] disabled:opacity-40"
+                    >
+                      {sendingSegment === seg.segment ? "Đang gửi..." : "Gửi chiến dịch"}
+                    </button>
+                  </div>
+                ))}
+              </div>
+            </section>
+
             <section className="space-y-3 rounded-2xl border border-[#E2E8F0] bg-white p-5">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <h2 className="inline-flex items-center gap-1.5 text-sm font-extrabold text-[#0F172A]">
