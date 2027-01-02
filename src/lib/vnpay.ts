@@ -2,7 +2,7 @@ import crypto from "node:crypto";
 
 const DEV_VNP_HASH_SECRET = "TECHFORGEPCVNPAYSANDBOXSECRETKEY2026";
 const DEV_VNP_TMN_CODE = "TFPC2026";
-const DEFAULT_VNP_URL = "https://sandbox.vnpayment.vn/paymentv2/vpcpay.html";
+const DEFAULT_VNP_URL = "https://sandbox.vnpaytest.vn/paymentv2/vpcpay.html";
 
 function getVnpConfig() {
   const tmnCode = process.env.VNP_TMN_CODE?.trim() || DEV_VNP_TMN_CODE;
@@ -60,7 +60,9 @@ export function createVnpayPaymentUrl(input: {
   const signData = sortAndEncodeVnpParams(params);
   const secureHash = signVnpayData(signData);
   const url = `${payUrl}?${signData}&vnp_SecureHash=${secureHash}`;
-  return { url, secureHash, tmnCode, isDevSandbox: tmnCode === DEV_VNP_TMN_CODE };
+  const isDevSandbox =
+    tmnCode === DEV_VNP_TMN_CODE || tmnCode.startsWith("DAN_MA_");
+  return { url, secureHash, tmnCode, isDevSandbox };
 }
 
 export function verifyVnpaySignature(rawParams: Record<string, string>): {
