@@ -48,7 +48,7 @@ Sau đó mở **http://localhost:3000** (nếu đã dừng server cũ).
      npm.cmd run db:generate
      npm.cmd run db:seed
      ```
-   - Cách 2 (MySQL Workbench): mở và chạy [prisma/schema_workbench.sql](prisma/schema_workbench.sql) để tạo 19 bảng InnoDB (dùng **Database → Reverse Engineer** xem sơ đồ EER Diagram), sau đó chạy `npm.cmd run db:seed`.
+   - Cách 2 (MySQL Workbench): mở và chạy [database/database.sql](database/database.sql) để tạo 20 bảng InnoDB (tên bảng và chú thích tiếng Việt; dùng **Database → Reverse Engineer** xem sơ đồ EER Diagram), sau đó chạy `npm.cmd run db:seed`.
 4. **Chạy ứng dụng:**
    ```powershell
    npm.cmd run dev

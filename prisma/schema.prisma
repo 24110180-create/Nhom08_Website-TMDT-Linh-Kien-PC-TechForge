@@ -126,7 +126,7 @@ enum ReturnStatus {
 }
 
 // =============================================================================
-// 1. users — Tài khoản người dùng & phân quyền 3 role
+// 1. nguoi_dung — Tài khoản người dùng & phân quyền 3 role
 // =============================================================================
 model User {
   id                  String    @id @default(cuid())
@@ -153,11 +153,11 @@ model User {
 
   @@index([role])
   @@index([lockedUntil])
-  @@map("users")
+  @@map("nguoi_dung")
 }
 
 // =============================================================================
-// 2. categories — 11 danh mục (8 CORE_PC + 3 PERIPHERAL)
+// 2. danh_muc — 11 danh mục (8 CORE_PC + 3 PERIPHERAL)
 // =============================================================================
 model Category {
   id           String            @id @default(cuid())
@@ -171,11 +171,11 @@ model Category {
   vouchers Voucher[]
 
   @@index([groupType, displayOrder])
-  @@map("categories")
+  @@map("danh_muc")
 }
 
 // =============================================================================
-// 3. products — Linh kiện PC & Thiết bị ngoại vi (JSON specs chuẩn hóa)
+// 3. san_pham — Linh kiện PC & Thiết bị ngoại vi (JSON specs chuẩn hóa)
 // =============================================================================
 model Product {
   id            String   @id @default(cuid())
@@ -207,11 +207,11 @@ model Product {
   @@index([categoryId, isActive])
   @@index([brand])
   @@index([price])
-  @@map("products")
+  @@map("san_pham")
 }
 
 // =============================================================================
-// 4. pc_builds — Cấu hình Build PC & mã chia sẻ link
+// 4. cau_hinh_pc — Cấu hình Build PC & mã chia sẻ link
 // =============================================================================
 model PcBuild {
   id           String       @id @default(cuid())
@@ -234,11 +234,11 @@ model PcBuild {
   @@index([userId])
   @@index([segment])
   @@index([utmSource])
-  @@map("pc_builds")
+  @@map("cau_hinh_pc")
 }
 
 // =============================================================================
-// 5. pc_build_items — Chi tiết từng linh kiện trong cấu hình Build PC
+// 5. chi_tiet_cau_hinh_pc — Chi tiết từng linh kiện trong cấu hình Build PC
 // =============================================================================
 model PcBuildItem {
   id        String       @id @default(cuid())
@@ -253,11 +253,11 @@ model PcBuildItem {
   @@unique([pcBuildId, productId])
   @@index([pcBuildId])
   @@index([productId])
-  @@map("pc_build_items")
+  @@map("chi_tiet_cau_hinh_pc")
 }
 
 // =============================================================================
-// 6. carts & cart_items — Giỏ hàng lưu DB phục vụ Abandoned Cart Remarketing
+// 6. gio_hang & chi_tiet_gio_hang — Giỏ hàng lưu DB phục vụ Abandoned Cart Remarketing
 // =============================================================================
 model Cart {
   id                   String    @id @default(cuid())
@@ -269,7 +269,7 @@ model Cart {
   items CartItem[]
 
   @@index([updatedAt, abandonedEmailSentAt])
-  @@map("carts")
+  @@map("gio_hang")
 }
 
 model CartItem {
@@ -284,11 +284,11 @@ model CartItem {
   @@unique([cartId, productId])
   @@index([cartId])
   @@index([productId])
-  @@map("cart_items")
+  @@map("chi_tiet_gio_hang")
 }
 
 // =============================================================================
-// 7. orders — Đơn hàng, địa lý Leaflet Map & UTM Attribution
+// 7. don_hang — Đơn hàng, địa lý Leaflet Map & UTM Attribution
 // =============================================================================
 model Order {
   id              String      @id @default(cuid())
@@ -325,11 +325,11 @@ model Order {
   @@index([utmSource])
   @@index([voucherId])
   @@index([pcBuildId])
-  @@map("orders")
+  @@map("don_hang")
 }
 
 // =============================================================================
-// 8. order_items — Chi tiết đơn hàng kèm snapshot giá vốn tính biên lợi nhuận
+// 8. chi_tiet_don_hang — Chi tiết đơn hàng kèm snapshot giá vốn tính biên lợi nhuận
 // =============================================================================
 model OrderItem {
   id                String  @id @default(cuid())
@@ -345,11 +345,11 @@ model OrderItem {
 
   @@index([orderId])
   @@index([productId])
-  @@map("order_items")
+  @@map("chi_tiet_don_hang")
 }
 
 // =============================================================================
-// 9. payments — Giao dịch VNPay / VietQR / Trả góp / COD
+// 9. thanh_toan — Giao dịch VNPay / VietQR / Trả góp / COD
 // =============================================================================
 model Payment {
   id                String        @id @default(cuid())
@@ -368,11 +368,11 @@ model Payment {
 
   @@index([orderId])
   @@index([paymentStatus, paymentMethod])
-  @@map("payments")
+  @@map("thanh_toan")
 }
 
 // =============================================================================
-// 10. digital_documents — Báo giá PDF & Hóa đơn ký số HMAC-SHA256 / SHA-256
+// 10. chung_tu_so — Báo giá PDF & Hóa đơn ký số HMAC-SHA256 / SHA-256
 // =============================================================================
 model DigitalDocument {
   id               String         @id @default(cuid())
@@ -389,11 +389,11 @@ model DigitalDocument {
 
   @@index([docType, referenceId])
   @@index([userId])
-  @@map("digital_documents")
+  @@map("chung_tu_so")
 }
 
 // =============================================================================
-// 11. reviews — Đánh giá Verified Purchase (chỉ từ đơn COMPLETED)
+// 11. danh_gia — Đánh giá Verified Purchase (chỉ từ đơn COMPLETED)
 // =============================================================================
 model Review {
   id        String   @id @default(cuid())
@@ -411,11 +411,11 @@ model Review {
   @@unique([userId, productId, orderId])
   @@index([productId, createdAt])
   @@index([orderId])
-  @@map("reviews")
+  @@map("danh_gia")
 }
 
 // =============================================================================
-// 12. campaigns — Landing Page chiến dịch tiếp thị UTM
+// 12. chien_dich — Landing Page chiến dịch tiếp thị UTM
 // =============================================================================
 model Campaign {
   id            String   @id @default(cuid())
@@ -431,11 +431,11 @@ model Campaign {
 
   @@index([utmCampaign])
   @@index([isActive, startAt, endAt])
-  @@map("campaigns")
+  @@map("chien_dich")
 }
 
 // =============================================================================
-// 13. vouchers — Mã giảm giá theo đơn / danh mục (giới hạn lượt dùng)
+// 13. ma_giam_gia — Mã giảm giá theo đơn / danh mục (giới hạn lượt dùng)
 // =============================================================================
 model Voucher {
   id             String       @id @default(cuid())
@@ -456,11 +456,11 @@ model Voucher {
 
   @@index([isActive, startAt, endAt])
   @@index([categoryId])
-  @@map("vouchers")
+  @@map("ma_giam_gia")
 }
 
 // =============================================================================
-// 14. flash_sales & flash_sale_items — Khung giờ vàng Flash Sale
+// 14. flash_sale & chi_tiet_flash_sale — Khung giờ vàng Flash Sale
 // =============================================================================
 model FlashSale {
   id       String   @id @default(cuid())
@@ -472,7 +472,7 @@ model FlashSale {
   items FlashSaleItem[]
 
   @@index([isActive, startAt, endAt])
-  @@map("flash_sales")
+  @@map("flash_sale")
 }
 
 model FlashSaleItem {
@@ -489,11 +489,11 @@ model FlashSaleItem {
   @@unique([flashSaleId, productId])
   @@index([flashSaleId])
   @@index([productId])
-  @@map("flash_sale_items")
+  @@map("chi_tiet_flash_sale")
 }
 
 // =============================================================================
-// 15. email_logs — Nhật ký Email Marketing & Xác nhận đơn hàng
+// 15. nhat_ky_email — Nhật ký Email Marketing & Xác nhận đơn hàng
 // =============================================================================
 model EmailLog {
   id        String      @id @default(cuid())
@@ -508,11 +508,11 @@ model EmailLog {
 
   @@index([userId])
   @@index([emailType, sentAt])
-  @@map("email_logs")
+  @@map("nhat_ky_email")
 }
 
 // =============================================================================
-// 16. event_logs — Live Event Tracking (phễu chuyển đổi & click ảo)
+// 16. nhat_ky_su_kien — Live Event Tracking (phễu chuyển đổi & click ảo)
 // =============================================================================
 model EventLog {
   id          String     @id @default(cuid())
@@ -536,11 +536,11 @@ model EventLog {
   @@index([ipAddress, eventType, createdAt])
   @@index([userId])
   @@index([productId])
-  @@map("event_logs")
+  @@map("nhat_ky_su_kien")
 }
 
 // =============================================================================
-// 17. audit_logs — Giám sát an toàn vận hành & kiểm toán thao tác nhạy cảm
+// 17. nhat_ky_kiem_toan — Giám sát an toàn vận hành & kiểm toán thao tác nhạy cảm
 // =============================================================================
 model AuditLog {
   id             String      @id @default(cuid())
@@ -558,11 +558,11 @@ model AuditLog {
   @@index([action, createdAt])
   @@index([status, createdAt])
   @@index([userId])
-  @@map("audit_logs")
+  @@map("nhat_ky_kiem_toan")
 }
 
 // =============================================================================
-// 18. return_requests — Yêu cầu Đổi / Trả & Hoàn tiền (Reverse Logistics / RMA)
+// 18. yeu_cau_doi_tra — Yêu cầu Đổi / Trả & Hoàn tiền (Reverse Logistics / RMA)
 // =============================================================================
 model ReturnRequest {
   id           String       @id @default(cuid())
@@ -592,5 +592,5 @@ model ReturnRequest {
   @@index([status, createdAt])
   @@index([orderId])
   @@index([orderItemId])
-  @@map("return_requests")
+  @@map("yeu_cau_doi_tra")
 }
