@@ -685,7 +685,7 @@ export function AccountPortal({
         >
           <div className="min-w-0">
             <p className="text-xs font-semibold text-[#475569]">Tổng chi tiêu tích lũy</p>
-            <p className="mt-1.5 truncate font-mono text-xl font-extrabold text-[#0F172A] tabular-nums sm:text-2xl">
+            <p className="mt-1.5 truncate text-xl font-bold text-[#0F172A] tabular-nums sm:text-2xl">
               {formatVnd(stats.totalSpent)}
             </p>
             <p className="mt-1 text-[11px] font-medium text-emerald-700">
@@ -707,7 +707,7 @@ export function AccountPortal({
         >
           <div>
             <p className="text-xs font-semibold text-[#475569]">Tổng đơn hàng</p>
-            <p className="mt-1.5 font-mono text-xl font-extrabold text-[#0F172A] tabular-nums sm:text-2xl">
+            <p className="mt-1.5 text-xl font-bold text-[#0F172A] tabular-nums sm:text-2xl">
               {orders.length}
             </p>
             <p className="mt-1 text-[11px] font-medium text-amber-700">
@@ -726,7 +726,7 @@ export function AccountPortal({
         >
           <div>
             <p className="text-xs font-semibold text-[#475569]">Cấu hình PC đã lưu</p>
-            <p className="mt-1.5 font-mono text-xl font-extrabold text-[#0F172A] tabular-nums sm:text-2xl">
+            <p className="mt-1.5 text-xl font-bold text-[#0F172A] tabular-nums sm:text-2xl">
               {builds.length}
             </p>
             <p className="mt-1 text-[11px] font-medium text-[#475569]">
@@ -745,7 +745,7 @@ export function AccountPortal({
         >
           <div>
             <p className="text-xs font-semibold text-[#475569]">Voucher khả dụng</p>
-            <p className="mt-1.5 font-mono text-xl font-extrabold text-[#0F172A] tabular-nums sm:text-2xl">
+            <p className="mt-1.5 text-xl font-bold text-[#0F172A] tabular-nums sm:text-2xl">
               {vouchers.length}
             </p>
             <p className="mt-1 text-[11px] font-medium text-violet-700">
@@ -794,7 +794,7 @@ export function AccountPortal({
                       </span>
                       {n.count !== undefined && (
                         <span
-                          className={`relative z-10 rounded-[3px] px-1.5 py-0.5 font-mono text-[10px] font-bold tabular-nums ${
+                          className={`relative z-10 rounded-[3px] px-1.5 py-0.5 text-[10px] font-bold tabular-nums ${
                             active ? "bg-white text-[#E11D48]" : "bg-slate-100 text-slate-600"
                           }`}
                         >
@@ -813,7 +813,7 @@ export function AccountPortal({
                     <TrendingUp className="h-3.5 w-3.5 text-[#E11D48]" />
                     Tiến trình hạng
                   </span>
-                  <span className="font-mono text-[11px] font-bold text-[#475569] tabular-nums">
+                  <span className="text-[11px] font-bold text-[#475569] tabular-nums">
                     {tier.pct}%
                   </span>
                 </div>
@@ -829,7 +829,7 @@ export function AccountPortal({
                   {tier.next ? (
                     <>
                       Mua thêm{" "}
-                      <strong className="font-mono text-[#0F172A]">
+                      <strong className="font-bold text-[#0F172A] tabular-nums">
                         {formatVnd(tier.remaining)}
                       </strong>{" "}
                       để lên <strong>{tier.next.name}</strong>.
@@ -898,7 +898,7 @@ export function AccountPortal({
                           <span>{st.label}</span>
                           {showCount && (
                             <span
-                              className={`font-mono text-[11px] tabular-nums ${
+                              className={`text-[11px] tabular-nums ${
                                 active ? "font-bold text-[#E11D48]" : "text-slate-400"
                               }`}
                             >
@@ -938,8 +938,8 @@ export function AccountPortal({
                   <div className="space-y-3.5">
                     <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#E2E8F0] bg-white px-4 py-2.5 text-xs">
                       <span className="text-[#475569]">
-                        Hiển thị <strong className="font-mono text-[#0F172A]">{filteredReturns.length}</strong> yêu cầu trả hàng / hoàn tiền ·{" "}
-                        <strong className="font-mono text-amber-700">{activeRmaCount} đang xử lý</strong>
+                        Hiển thị <strong className="font-bold text-[#0F172A] tabular-nums">{filteredReturns.length}</strong> yêu cầu trả hàng / hoàn tiền ·{" "}
+                        <strong className="font-bold text-amber-700 tabular-nums">{activeRmaCount} đang xử lý</strong>
                       </span>
                       <button
                         type="button"
@@ -1073,7 +1073,7 @@ export function AccountPortal({
                                     </Link>
                                     <div className="flex flex-wrap items-center gap-2">
                                       <CopyableCode code={r.product.sku} variant="sku" />
-                                      <span className="font-mono text-[11px] font-semibold text-[#475569] tabular-nums">
+                                      <span className="text-[11px] font-semibold text-[#475569] tabular-nums">
                                         SL: ×{r.quantity}
                                       </span>
                                       {r.restocked && (
@@ -1094,7 +1094,7 @@ export function AccountPortal({
                                   <p className="text-[10.5px] font-medium text-[#475569]">
                                     {r.type === "RETURN_REFUND" ? "Số tiền hoàn dự kiến" : "Hình thức xử lý"}
                                   </p>
-                                  <p className="font-mono text-base font-extrabold text-[#E11D48] tabular-nums">
+                                  <p className="text-base font-bold text-[#E11D48] tabular-nums">
                                     {r.type === "RETURN_REFUND" ? formatVnd(r.refundAmount) : "Đổi mới 1–1"}
                                   </p>
                                 </div>
@@ -1261,14 +1261,14 @@ export function AccountPortal({
                                       </Link>
                                       <div className="flex flex-wrap items-center gap-2">
                                         <CopyableCode code={it.productSku} variant="sku" />
-                                        <span className="font-mono text-[11px] font-semibold text-[#475569] tabular-nums">
+                                        <span className="text-[11px] font-semibold text-[#475569] tabular-nums">
                                           SL: ×{it.quantity}
                                         </span>
                                       </div>
                                     </div>
                                   </div>
                                   <div className="flex shrink-0 flex-col items-end gap-1">
-                                    <span className="font-mono text-xs font-bold text-[#0F172A] tabular-nums sm:text-[13px]">
+                                    <span className="text-xs font-bold text-[#0F172A] tabular-nums sm:text-[13px]">
                                       {formatVnd(it.unitPrice * it.quantity)}
                                     </span>
                                     {o.status === "COMPLETED" && (
@@ -1332,28 +1332,28 @@ export function AccountPortal({
                             <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-1.5 rounded-xl bg-[#F8FAFC] px-3.5 py-2.5 text-[11.5px] text-[#475569]">
                               <span>
                                 Tạm tính:{" "}
-                                <strong className="font-mono text-[#0F172A] tabular-nums">
+                                <strong className="text-[#0F172A] tabular-nums">
                                   {formatVnd(o.subtotal)}
                                 </strong>
                               </span>
                               {o.discountAmount > 0 && (
                                 <span className="text-emerald-700">
                                   Giảm{o.voucherCode ? ` (${o.voucherCode})` : ""}:{" "}
-                                  <strong className="font-mono tabular-nums">
+                                  <strong className="tabular-nums">
                                     -{formatVnd(o.discountAmount)}
                                   </strong>
                                 </span>
                               )}
                               <span>
                                 Phí ship ({o.distanceKm} km):{" "}
-                                <strong className="font-mono text-[#0F172A] tabular-nums">
+                                <strong className="text-[#0F172A] tabular-nums">
                                   {o.shippingFee === 0 ? "Miễn phí" : formatVnd(o.shippingFee)}
                                 </strong>
                               </span>
                               {o.installmentMonths && o.monthlyPayment && (
                                 <span className="text-amber-800">
                                   Trả góp {o.installmentMonths}T:{" "}
-                                  <strong className="font-mono tabular-nums">
+                                  <strong className="tabular-nums">
                                     {formatVnd(o.monthlyPayment)}/tháng
                                   </strong>
                                 </span>
@@ -1364,7 +1364,7 @@ export function AccountPortal({
                             <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-3.5">
                               <div>
                                 <span className="text-xs text-[#475569]">Tổng thanh toán: </span>
-                                <span className="font-mono text-lg font-extrabold text-[#E11D48] tabular-nums">
+                                <span className="text-lg font-bold text-[#E11D48] tabular-nums">
                                   {formatVnd(o.totalAmount)}
                                 </span>
                               </div>
@@ -1444,7 +1444,7 @@ export function AccountPortal({
                         <ChevronLeft className="h-3.5 w-3.5" />
                         Trước
                       </button>
-                      <span className="px-2 font-mono font-bold text-[#0F172A] tabular-nums">
+                      <span className="px-2 font-bold text-[#0F172A] tabular-nums">
                         {safeOrderPage}/{totalOrderPages}
                       </span>
                       <button
@@ -1538,7 +1538,7 @@ export function AccountPortal({
                               <CopyableCode code={b.shareCode} variant="sku" />
                               <span className="tabular-nums">{b.itemCount} linh kiện</span>
                               <span>·</span>
-                              <span className="font-mono font-semibold tabular-nums">{b.totalTdp}W TDP</span>
+                              <span className="font-semibold tabular-nums">{b.totalTdp}W TDP</span>
                             </div>
 
                             {/* Key components preview */}
@@ -1557,7 +1557,7 @@ export function AccountPortal({
                                         {part.name}
                                       </span>
                                     </span>
-                                    <span className="shrink-0 font-mono font-semibold text-[#475569] tabular-nums">
+                                    <span className="shrink-0 font-semibold text-[#475569] tabular-nums">
                                       {formatVnd(part.price)}
                                     </span>
                                   </div>
@@ -1576,7 +1576,7 @@ export function AccountPortal({
                               <span className="text-[11px] text-[#475569]">
                                 Lưu ngày {new Date(b.createdAt).toLocaleDateString("vi-VN")}
                               </span>
-                              <span className="font-mono text-lg font-extrabold text-[#E11D48] tabular-nums">
+                              <span className="text-lg font-bold text-[#E11D48] tabular-nums">
                                 {formatVnd(b.totalPrice)}
                               </span>
                             </div>
@@ -1696,7 +1696,7 @@ export function AccountPortal({
                         >
                           {/* Left discount stub */}
                           <div className="flex w-28 shrink-0 flex-col items-center justify-center border-r border-dashed border-rose-200 bg-rose-50/70 px-2 py-4 text-center">
-                            <span className="font-mono text-lg font-black text-[#E11D48] leading-tight">
+                            <span className="text-lg font-extrabold text-[#E11D48] leading-tight tabular-nums">
                               {v.discountType === "PERCENT"
                                 ? `${v.discountValue}%`
                                 : formatVnd(v.discountValue).replace(" ₫", "")}
@@ -1834,7 +1834,7 @@ export function AccountPortal({
                       value={phone}
                       onChange={(e) => setPhone(e.target.value)}
                       placeholder="090xxxxxxx"
-                      className="h-10 w-full rounded-xl border border-slate-200 bg-[#F8FAFC] px-3 font-mono text-sm outline-none focus:border-[#E11D48] tabular-nums"
+                      className="h-10 w-full rounded-xl border border-slate-200 bg-[#F8FAFC] px-3 text-sm outline-none focus:border-[#E11D48] tabular-nums"
                     />
                   </div>
 
@@ -2056,7 +2056,7 @@ export function AccountPortal({
                       onChange={(e) =>
                         setRmaQty(Math.max(1, Number(e.target.value) || 1))
                       }
-                      className="h-10 w-full rounded-xl border border-slate-200 bg-[#F8FAFC] px-3 font-mono font-bold outline-none focus:border-violet-500"
+                      className="h-10 w-full rounded-xl border border-slate-200 bg-[#F8FAFC] px-3 font-bold tabular-nums outline-none focus:border-violet-500"
                     />
                   </div>
                 </div>
@@ -2096,7 +2096,7 @@ export function AccountPortal({
                 {rmaType === "RETURN_REFUND" && (
                   <div className="flex items-center justify-between rounded-xl bg-violet-50 px-3.5 py-2.5 text-violet-900">
                     <span className="font-medium">Số tiền hoàn dự kiến</span>
-                    <strong className="font-mono text-sm font-extrabold tabular-nums">
+                    <strong className="text-sm font-bold tabular-nums">
                       {formatVnd(
                         (rmaDialogOrder.items.find((i) => i.id === rmaItemId)?.unitPrice ?? 0) *
                           rmaQty,

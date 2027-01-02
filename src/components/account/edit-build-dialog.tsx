@@ -346,12 +346,12 @@ export function EditBuildDialog({
                             </div>
                           </div>
                           <div className="shrink-0 text-right">
-                            <p className="font-mono font-extrabold text-[#E11D48] tabular-nums">
+                            <p className="font-bold text-[#E11D48] tabular-nums">
                               {formatVnd(cand.price)}
                             </p>
                             {currentSlotItem && !isCurrent && (
                               <p
-                                className={`font-mono text-[10px] font-semibold tabular-nums ${
+                                className={`text-[10px] font-semibold tabular-nums ${
                                   diff > 0 ? "text-amber-700" : "text-emerald-700"
                                 }`}
                               >
@@ -415,7 +415,7 @@ export function EditBuildDialog({
                             >
                               −
                             </button>
-                            <span className="w-6 text-center font-mono font-bold tabular-nums">
+                            <span className="w-6 text-center font-bold tabular-nums">
                               {it.quantity}
                             </span>
                             <button
@@ -427,7 +427,7 @@ export function EditBuildDialog({
                             </button>
                           </div>
 
-                          <span className="min-w-[84px] text-right font-mono font-bold text-[#0F172A] tabular-nums">
+                          <span className="min-w-[84px] text-right font-bold text-[#0F172A] tabular-nums">
                             {formatVnd(it.price * it.quantity)}
                           </span>
 
@@ -489,7 +489,7 @@ export function EditBuildDialog({
           <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 bg-slate-50/70 px-5 py-3.5">
             <div>
               <span className="block text-[10.5px] text-[#475569]">Tổng ước tính mới</span>
-              <span className="font-mono text-lg font-extrabold text-[#E11D48] tabular-nums">
+              <span className="text-lg font-bold text-[#E11D48] tabular-nums">
                 {formatVnd(totalPrice)}
               </span>
             </div>
