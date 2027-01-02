@@ -153,7 +153,9 @@ export interface ReturnRequestDTO {
   };
 }
 
-type AccountTab = "orders" | "returns" | "builds" | "vouchers" | "profile";
+type AccountTab = "orders" | "builds" | "vouchers" | "profile";
+
+type OrderFilterKey = "ALL" | OrderStatusKey | "RETURNS";
 
 const ORDER_PAGE_SIZE = 5;
 
@@ -191,13 +193,14 @@ const SEGMENT_META: Record<string, { label: string; cls: string }> = {
   WORKSTATION: { label: "Workstation", cls: "bg-violet-50 text-violet-700 ring-1 ring-violet-200" },
 };
 
-const ORDER_STATUS_TABS: Array<{ key: "ALL" | OrderStatusKey; label: string }> = [
+const ORDER_STATUS_TABS: Array<{ key: OrderFilterKey; label: string }> = [
   { key: "ALL", label: "Tất cả" },
   { key: "PENDING", label: "Chờ duyệt" },
   { key: "CONFIRMED", label: "Đã xác nhận" },
   { key: "SHIPPING", label: "Đang giao" },
   { key: "COMPLETED", label: "Hoàn thành" },
   { key: "CANCELLED", label: "Đã hủy" },
+  { key: "RETURNS", label: "Trả hàng/Hoàn tiền" },
 ];
 
 export function AccountPortal({
@@ -230,7 +233,7 @@ export function AccountPortal({
   const [tab, setTab] = useState<AccountTab>("orders");
 
   // Orders filter / search / expand / pagination
-  const [statusFilter, setStatusFilter] = useState<"ALL" | OrderStatusKey>("ALL");
+  const [statusFilter, setStatusFilter] = useState<OrderFilterKey>("ALL");
   const [orderSearch, setOrderSearch] = useState("");
   const [orderPage, setOrderPage] = useState(1);
   const [expandedOrders, setExpandedOrders] = useState<Record<string, boolean>>({});
@@ -314,7 +317,9 @@ export function AccountPortal({
       }
       toast.success(`Đã gửi yêu cầu ${json.data?.rmaCode ?? "RMA"} thành công!`);
       setRmaDialogOrder(null);
-      setTab("returns");
+      setStatusFilter("RETURNS");
+      setOrderPage(1);
+      setTab("orders");
       router.refresh();
     } catch {
       toast.error("Lỗi kết nối máy chủ.");
@@ -338,14 +343,15 @@ export function AccountPortal({
   const tier = useMemo(() => computeMemberTier(stats.totalSpent), [stats.totalSpent]);
 
   const statusCounts = useMemo(() => {
-    const map: Record<string, number> = { ALL: orders.length };
+    const map: Record<string, number> = { ALL: orders.length, RETURNS: returns.length };
     for (const o of orders) {
       map[o.status] = (map[o.status] ?? 0) + 1;
     }
     return map;
-  }, [orders]);
+  }, [orders, returns.length]);
 
   const filteredOrders = useMemo(() => {
+    if (statusFilter === "RETURNS") return [];
     const q = orderSearch.trim().toLowerCase();
     return orders.filter((o) => {
       if (statusFilter !== "ALL" && o.status !== statusFilter) return false;
@@ -359,6 +365,18 @@ export function AccountPortal({
       );
     });
   }, [orders, statusFilter, orderSearch]);
+
+  const filteredReturns = useMemo(() => {
+    const q = orderSearch.trim().toLowerCase();
+    if (!q) return returns;
+    return returns.filter(
+      (r) =>
+        r.rmaCode.toLowerCase().includes(q) ||
+        r.orderCode.toLowerCase().includes(q) ||
+        r.product.name.toLowerCase().includes(q) ||
+        r.product.sku.toLowerCase().includes(q),
+    );
+  }, [returns, orderSearch]);
 
   const totalOrderPages = Math.max(1, Math.ceil(filteredOrders.length / ORDER_PAGE_SIZE));
   const safeOrderPage = Math.min(orderPage, totalOrderPages);
@@ -587,7 +605,6 @@ export function AccountPortal({
     icon: React.ComponentType<{ className?: string }>;
   }> = [
     { id: "orders", label: "Đơn hàng của tôi", shortLabel: "Đơn hàng", count: orders.length, icon: Package },
-    { id: "returns", label: "Đổi / Trả (RMA)", shortLabel: "Đổi/Trả", count: returns.length, icon: RotateCcw },
     { id: "builds", label: "Cấu hình PC đã lưu", shortLabel: "Build PC", count: builds.length, icon: Cpu },
     { id: "vouchers", label: "Kho Voucher", shortLabel: "Voucher", count: vouchers.length, icon: Ticket },
     { id: "profile", label: "Hồ sơ & Bảo mật", shortLabel: "Hồ sơ", icon: User },
@@ -844,30 +861,13 @@ export function AccountPortal({
                 transition={{ duration: 0.16 }}
                 className="space-y-4"
               >
-                {/* Filter Card: Status Tabs + Search */}
-                <div className="space-y-3 rounded-2xl border border-[#E2E8F0] bg-white p-4 shadow-2xs">
-                  <div className="flex flex-wrap items-center justify-between gap-3">
-                    <h2 className="text-base font-extrabold text-[#0F172A]">
-                      Đơn hàng của tôi
-                    </h2>
-                    <div className="relative w-full sm:w-72">
-                      <Search className="pointer-events-none absolute top-1/2 left-3 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />
-                      <input
-                        value={orderSearch}
-                        onChange={(e) => {
-                          setOrderSearch(e.target.value);
-                          setOrderPage(1);
-                        }}
-                        placeholder="Tìm mã TFO-..., tên SP hoặc SKU..."
-                        className="h-9 w-full rounded-xl border border-slate-200 bg-[#F8FAFC] pr-3 pl-9 text-xs outline-none focus:border-[#E11D48]"
-                      />
-                    </div>
-                  </div>
-
-                  <div className="flex gap-1.5 overflow-x-auto pb-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+                {/* Shopee-style 7 Horizontal Underline Tabs + Wide Search Bar */}
+                <div className="overflow-hidden rounded-2xl border border-[#E2E8F0] bg-white shadow-2xs">
+                  <div className="flex overflow-x-auto border-b border-slate-100 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
                     {ORDER_STATUS_TABS.map((st) => {
                       const active = statusFilter === st.key;
                       const cnt = statusCounts[st.key] ?? 0;
+                      const showCount = st.key !== "ALL" && cnt > 0;
                       return (
                         <button
                           key={st.key}
@@ -876,35 +876,243 @@ export function AccountPortal({
                             setStatusFilter(st.key);
                             setOrderPage(1);
                           }}
-                          className={`relative flex shrink-0 items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${
+                          className={`relative flex shrink-0 flex-1 items-center justify-center gap-1 whitespace-nowrap px-3 py-3.5 text-[12.5px] transition-colors sm:text-[13px] ${
                             active
-                              ? "text-white"
-                              : "bg-slate-100 text-[#475569] hover:text-[#0F172A]"
+                              ? "font-bold text-[#E11D48]"
+                              : "font-medium text-[#334155] hover:text-[#E11D48]"
                           }`}
                         >
+                          <span>{st.label}</span>
+                          {showCount && (
+                            <span
+                              className={`font-mono text-[11px] tabular-nums ${
+                                active ? "font-bold text-[#E11D48]" : "text-slate-400"
+                              }`}
+                            >
+                              ({cnt})
+                            </span>
+                          )}
                           {active && (
                             <motion.span
-                              layoutId="orderStatusTabPill"
+                              layoutId="orderStatusUnderline"
                               transition={{ type: "spring", stiffness: 450, damping: 34 }}
-                              className="absolute inset-0 rounded-lg bg-[#E11D48]"
+                              className="absolute right-0 bottom-0 left-0 h-[2.5px] bg-[#E11D48]"
                             />
                           )}
-                          <span className="relative z-10 whitespace-nowrap">{st.label}</span>
-                          <span
-                            className={`relative z-10 rounded-full px-1.5 py-0.5 font-mono text-[10px] font-bold tabular-nums ${
-                              active ? "bg-white/20 text-white" : "bg-white text-slate-600"
-                            }`}
-                          >
-                            {cnt}
-                          </span>
                         </button>
                       );
                     })}
                   </div>
+
+                  <div className="bg-slate-50/70 p-3">
+                    <div className="relative">
+                      <Search className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-slate-400" />
+                      <input
+                        value={orderSearch}
+                        onChange={(e) => {
+                          setOrderSearch(e.target.value);
+                          setOrderPage(1);
+                        }}
+                        placeholder="Bạn có thể tìm kiếm theo mã đơn TFO-..., mã RMA-..., Tên sản phẩm hoặc SKU"
+                        className="h-10 w-full rounded-lg border border-slate-200 bg-white pr-4 pl-10 text-xs text-[#0F172A] outline-none placeholder:text-slate-400 focus:border-[#E11D48]"
+                      />
+                    </div>
+                  </div>
                 </div>
 
-                {/* Orders List */}
-                {visibleOrders.length === 0 ? (
+                {/* 7th Tab: Trả hàng / Hoàn tiền (RMA) inline right inside Đơn hàng của tôi */}
+                {statusFilter === "RETURNS" ? (
+                  <div className="space-y-3.5">
+                    <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#E2E8F0] bg-white px-4 py-2.5 text-xs">
+                      <span className="text-[#475569]">
+                        Hiển thị <strong className="font-mono text-[#0F172A]">{filteredReturns.length}</strong> yêu cầu trả hàng / hoàn tiền ·{" "}
+                        <strong className="font-mono text-amber-700">{activeRmaCount} đang xử lý</strong>
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setStatusFilter("COMPLETED");
+                          setOrderPage(1);
+                        }}
+                        className="inline-flex h-7 items-center gap-1 rounded-lg bg-[#E11D48] px-3 font-bold text-white hover:bg-[#BE123C]"
+                      >
+                        <RotateCcw className="h-3 w-3" />
+                        Tạo từ đơn Hoàn thành
+                      </button>
+                    </div>
+
+                    {filteredReturns.length === 0 ? (
+                      <div className="rounded-2xl border border-[#E2E8F0] bg-white px-6 py-12 text-center">
+                        <RotateCcw className="mx-auto h-9 w-9 text-slate-300" />
+                        <p className="mt-2 text-sm font-bold text-[#0F172A]">
+                          Chưa có yêu cầu Trả hàng / Hoàn tiền nào
+                        </p>
+                        <p className="mt-1 text-xs text-[#475569]">
+                          Chuyển sang mục <strong>Hoàn thành</strong> và bấm <strong>Đổi / Trả hàng</strong> trên đơn bạn muốn hỗ trợ.
+                        </p>
+                      </div>
+                    ) : (
+                      filteredReturns.map((r) => {
+                        const stMeta = RETURN_STATUS_META[r.status as ReturnStatusKey];
+                        const stepIdx = stMeta?.stepIndex ?? 0;
+                        return (
+                          <article
+                            key={r.id}
+                            className="overflow-hidden rounded-2xl border border-[#E2E8F0] bg-white shadow-2xs transition-colors hover:border-rose-200"
+                          >
+                            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 bg-slate-50/70 px-4 py-3 sm:px-5">
+                              <div className="flex flex-wrap items-center gap-2">
+                                <CopyableCode code={r.rmaCode} variant="doc" size="sm" />
+                                <span className="text-xs text-slate-400">·</span>
+                                <CopyableCode code={r.orderCode} variant="order" size="sm" />
+                                <span className="text-xs text-[#475569] tabular-nums">
+                                  {new Date(r.createdAt).toLocaleDateString("vi-VN")}
+                                </span>
+                              </div>
+                              <div className="flex flex-wrap items-center gap-1.5">
+                                <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-[10.5px] font-bold text-slate-700">
+                                  {RETURN_TYPE_LABEL[r.type as ReturnTypeKey] ?? r.type}
+                                </span>
+                                <span
+                                  className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[11px] font-bold ${
+                                    stMeta?.badge ?? "border-slate-200 bg-slate-50 text-slate-700"
+                                  }`}
+                                >
+                                  <span
+                                    className={`h-1.5 w-1.5 rounded-full ${stMeta?.dot ?? "bg-slate-400"}`}
+                                  />
+                                  {stMeta?.label ?? r.status}
+                                </span>
+                              </div>
+                            </div>
+
+                            <div className="space-y-4 p-4 sm:p-5">
+                              {r.status !== "REJECTED" ? (
+                                <div className="rounded-xl bg-[#F8FAFC] px-3 py-3 sm:px-5">
+                                  <div className="relative flex items-center justify-between">
+                                    <div className="absolute right-4 left-4 top-3 h-0.5 bg-slate-200" />
+                                    <div
+                                      className="absolute left-4 top-3 h-0.5 bg-[#E11D48] transition-all duration-300"
+                                      style={{
+                                        width: `${Math.max(0, (stepIdx / (RETURN_STEPS.length - 1)) * 100)}%`,
+                                        maxWidth: "calc(100% - 2rem)",
+                                      }}
+                                    />
+                                    {RETURN_STEPS.map((st, idx) => {
+                                      const done = stepIdx >= idx;
+                                      const current = stepIdx === idx;
+                                      return (
+                                        <div
+                                          key={st.key}
+                                          className="relative z-10 flex flex-col items-center gap-1.5 text-center"
+                                        >
+                                          <span
+                                            className={`flex h-6 w-6 items-center justify-center rounded-full text-[10px] font-bold transition-all ${
+                                              done
+                                                ? current
+                                                  ? "bg-[#E11D48] text-white ring-4 ring-rose-100"
+                                                  : "bg-[#E11D48] text-white"
+                                                : "border border-slate-300 bg-white text-slate-400"
+                                            }`}
+                                          >
+                                            {done ? <Check className="h-3.5 w-3.5" /> : idx + 1}
+                                          </span>
+                                          <span
+                                            className={`text-[10.5px] font-semibold whitespace-nowrap ${
+                                              done ? "text-[#E11D48]" : "text-slate-400"
+                                            }`}
+                                          >
+                                            {st.label}
+                                          </span>
+                                        </div>
+                                      );
+                                    })}
+                                  </div>
+                                </div>
+                              ) : (
+                                <div className="flex items-start gap-2 rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs text-rose-800">
+                                  <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-rose-600" />
+                                  <p>
+                                    Yêu cầu đã bị <strong>Từ chối</strong>. Vui lòng xem ghi chú phản hồi từ bộ phận kỹ thuật bên dưới.
+                                  </p>
+                                </div>
+                              )}
+
+                              <div className="flex flex-wrap items-center justify-between gap-3">
+                                <div className="flex min-w-0 items-center gap-3">
+                                  <Link
+                                    href={`/products/${r.product.slug}`}
+                                    className="h-14 w-14 shrink-0 overflow-hidden rounded-xl border border-slate-200 bg-slate-50"
+                                  >
+                                    <ProductImage
+                                      src={r.product.imageUrl}
+                                      alt={r.product.name}
+                                      categoryCode={r.product.categoryCode}
+                                      className="h-full w-full object-cover"
+                                    />
+                                  </Link>
+                                  <div className="min-w-0 space-y-1">
+                                    <Link
+                                      href={`/products/${r.product.slug}`}
+                                      className="line-clamp-1 text-xs font-bold text-[#0F172A] hover:text-[#E11D48] sm:text-[13px]"
+                                    >
+                                      {r.product.name}
+                                    </Link>
+                                    <div className="flex flex-wrap items-center gap-2">
+                                      <CopyableCode code={r.product.sku} variant="sku" />
+                                      <span className="font-mono text-[11px] font-semibold text-[#475569] tabular-nums">
+                                        SL: ×{r.quantity}
+                                      </span>
+                                      {r.restocked && (
+                                        <span className="rounded-md bg-emerald-50 px-2 py-0.5 text-[10px] font-bold text-emerald-700 ring-1 ring-emerald-200">
+                                          Đã hoàn kho
+                                        </span>
+                                      )}
+                                    </div>
+                                    <p className="text-[11px] text-[#475569]">
+                                      Lý do:{" "}
+                                      <strong className="text-[#0F172A]">
+                                        {RETURN_REASON_LABEL[r.reason as ReturnReasonKey] ?? r.reason}
+                                      </strong>
+                                    </p>
+                                  </div>
+                                </div>
+                                <div className="text-right">
+                                  <p className="text-[10.5px] font-medium text-[#475569]">
+                                    {r.type === "RETURN_REFUND" ? "Số tiền hoàn dự kiến" : "Hình thức xử lý"}
+                                  </p>
+                                  <p className="font-mono text-base font-extrabold text-[#E11D48] tabular-nums">
+                                    {r.type === "RETURN_REFUND" ? formatVnd(r.refundAmount) : "Đổi mới 1–1"}
+                                  </p>
+                                </div>
+                              </div>
+
+                              {(r.customerNote || r.staffNote) && (
+                                <div className="grid gap-2.5 sm:grid-cols-2">
+                                  {r.customerNote && (
+                                    <div className="rounded-xl border border-slate-100 bg-[#F8FAFC] p-3 text-xs">
+                                      <p className="font-bold text-[#475569]">Ghi chú của bạn</p>
+                                      <p className="mt-1 text-[#0F172A]">{r.customerNote}</p>
+                                    </div>
+                                  )}
+                                  {r.staffNote && (
+                                    <div className="rounded-xl border border-rose-200 bg-rose-50/60 p-3 text-xs">
+                                      <p className="flex items-center gap-1 font-bold text-[#E11D48]">
+                                        <MessageSquare className="h-3.5 w-3.5" />
+                                        Phản hồi từ TechForge PC
+                                      </p>
+                                      <p className="mt-1 text-slate-900">{r.staffNote}</p>
+                                    </div>
+                                  )}
+                                </div>
+                              )}
+                            </div>
+                          </article>
+                        );
+                      })
+                    )}
+                  </div>
+                ) : visibleOrders.length === 0 ? (
                   <div className="rounded-2xl border border-[#E2E8F0] bg-white px-6 py-12 text-center">
                     <Package className="mx-auto h-9 w-9 text-slate-300" />
                     <p className="mt-2 text-sm font-bold text-[#0F172A]">
@@ -1055,7 +1263,10 @@ export function AccountPortal({
                                         {rmaByOrderItemId.has(it.id) && (
                                           <button
                                             type="button"
-                                            onClick={() => setTab("returns")}
+                                            onClick={() => {
+                                              setStatusFilter("RETURNS");
+                                              setOrderPage(1);
+                                            }}
                                             className={`rounded-md border px-2 py-0.5 text-[10px] font-bold ${
                                               RETURN_STATUS_META[
                                                 rmaByOrderItemId.get(it.id)!.status as ReturnStatusKey
@@ -1200,7 +1411,7 @@ export function AccountPortal({
                 )}
 
                 {/* Pagination */}
-                {totalOrderPages > 1 && (
+                {statusFilter !== "RETURNS" && totalOrderPages > 1 && (
                   <div className="flex items-center justify-between rounded-2xl border border-[#E2E8F0] bg-white px-4 py-3 text-xs">
                     <span className="text-[#475569] tabular-nums">
                       Hiển thị{" "}
@@ -1233,228 +1444,6 @@ export function AccountPortal({
                         <ChevronRight className="h-3.5 w-3.5" />
                       </button>
                     </div>
-                  </div>
-                )}
-              </motion.div>
-            )}
-
-            {/* ==================== TAB 1.5: RETURNS / RMA ==================== */}
-            {tab === "returns" && (
-              <motion.div
-                key="returns"
-                initial={{ opacity: 0, y: 6 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -4 }}
-                transition={{ duration: 0.16 }}
-                className="space-y-4"
-              >
-                <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#E2E8F0] bg-white px-5 py-4 shadow-2xs">
-                  <div>
-                    <h2 className="text-base font-extrabold text-[#0F172A]">
-                      Yêu cầu Đổi / Trả &amp; Hoàn tiền (RMA) ({returns.length})
-                    </h2>
-                    <p className="text-xs text-[#475569]">
-                      Theo dõi tiến trình kiểm tra kỹ thuật, phản hồi từ kỹ thuật viên và trạng thái hoàn tiền.
-                    </p>
-                  </div>
-                  <div className="flex items-center gap-2 text-xs">
-                    <span className="rounded-full bg-amber-50 px-3 py-1 font-bold text-amber-800 ring-1 ring-amber-200 tabular-nums">
-                      {activeRmaCount} đang xử lý
-                    </span>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setStatusFilter("COMPLETED");
-                        setTab("orders");
-                      }}
-                      className="inline-flex h-8 items-center gap-1 rounded-lg bg-[#E11D48] px-3 font-bold text-white hover:bg-[#BE123C]"
-                    >
-                      <RotateCcw className="h-3.5 w-3.5" />
-                      Tạo từ đơn hoàn thành
-                    </button>
-                  </div>
-                </div>
-
-                {returns.length === 0 ? (
-                  <div className="rounded-2xl border border-[#E2E8F0] bg-white px-6 py-12 text-center">
-                    <RotateCcw className="mx-auto h-9 w-9 text-slate-300" />
-                    <p className="mt-2 text-sm font-bold text-[#0F172A]">
-                      Chưa có yêu cầu Đổi / Trả nào
-                    </p>
-                    <p className="mt-1 text-xs text-[#475569]">
-                      Bạn có thể gửi yêu cầu đổi mới hoặc hoàn tiền ngay trên các đơn hàng ở trạng thái <strong>Hoàn thành</strong>.
-                    </p>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setStatusFilter("COMPLETED");
-                        setTab("orders");
-                      }}
-                      className="mt-3 inline-flex items-center gap-1.5 rounded-lg bg-[#E11D48] px-4 py-2 text-xs font-bold text-white"
-                    >
-                      Xem đơn đã hoàn thành
-                    </button>
-                  </div>
-                ) : (
-                  <div className="space-y-3.5">
-                    {returns.map((r) => {
-                      const stMeta = RETURN_STATUS_META[r.status as ReturnStatusKey];
-                      const stepIdx = stMeta?.stepIndex ?? 0;
-                      return (
-                        <article
-                          key={r.id}
-                          className="overflow-hidden rounded-2xl border border-[#E2E8F0] bg-white shadow-2xs transition-colors hover:border-violet-200"
-                        >
-                          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 bg-slate-50/70 px-4 py-3 sm:px-5">
-                            <div className="flex flex-wrap items-center gap-2">
-                              <CopyableCode code={r.rmaCode} variant="doc" size="sm" />
-                              <span className="text-xs text-slate-400">·</span>
-                              <CopyableCode code={r.orderCode} variant="order" size="sm" />
-                              <span className="text-xs text-[#475569] tabular-nums">
-                                {new Date(r.createdAt).toLocaleDateString("vi-VN")}
-                              </span>
-                            </div>
-                            <div className="flex flex-wrap items-center gap-1.5">
-                              <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-[10.5px] font-bold text-slate-700">
-                                {RETURN_TYPE_LABEL[r.type as ReturnTypeKey] ?? r.type}
-                              </span>
-                              <span
-                                className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[11px] font-bold ${
-                                  stMeta?.badge ?? "border-slate-200 bg-slate-50 text-slate-700"
-                                }`}
-                              >
-                                <span
-                                  className={`h-1.5 w-1.5 rounded-full ${stMeta?.dot ?? "bg-slate-400"}`}
-                                />
-                                {stMeta?.label ?? r.status}
-                              </span>
-                            </div>
-                          </div>
-
-                          <div className="space-y-4 p-4 sm:p-5">
-                            {r.status !== "REJECTED" ? (
-                              <div className="rounded-xl bg-[#F8FAFC] px-3 py-3 sm:px-5">
-                                <div className="relative flex items-center justify-between">
-                                  <div className="absolute right-4 left-4 top-3 h-0.5 bg-slate-200" />
-                                  <div
-                                    className="absolute left-4 top-3 h-0.5 bg-violet-500 transition-all duration-300"
-                                    style={{
-                                      width: `${Math.max(0, (stepIdx / (RETURN_STEPS.length - 1)) * 100)}%`,
-                                      maxWidth: "calc(100% - 2rem)",
-                                    }}
-                                  />
-                                  {RETURN_STEPS.map((st, idx) => {
-                                    const done = stepIdx >= idx;
-                                    const current = stepIdx === idx;
-                                    return (
-                                      <div
-                                        key={st.key}
-                                        className="relative z-10 flex flex-col items-center gap-1.5 text-center"
-                                      >
-                                        <span
-                                          className={`flex h-6 w-6 items-center justify-center rounded-full text-[10px] font-bold transition-all ${
-                                            done
-                                              ? current
-                                                ? "bg-violet-600 text-white ring-4 ring-violet-100"
-                                                : "bg-violet-500 text-white"
-                                              : "border border-slate-300 bg-white text-slate-400"
-                                          }`}
-                                        >
-                                          {done ? <Check className="h-3.5 w-3.5" /> : idx + 1}
-                                        </span>
-                                        <span
-                                          className={`text-[10.5px] font-semibold whitespace-nowrap ${
-                                            done ? "text-violet-700" : "text-slate-400"
-                                          }`}
-                                        >
-                                          {st.label}
-                                        </span>
-                                      </div>
-                                    );
-                                  })}
-                                </div>
-                              </div>
-                            ) : (
-                              <div className="flex items-start gap-2 rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs text-rose-800">
-                                <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-rose-600" />
-                                <p>
-                                  Yêu cầu đã bị <strong>Từ chối</strong>. Vui lòng xem ghi chú phản hồi từ bộ phận kỹ thuật bên dưới.
-                                </p>
-                              </div>
-                            )}
-
-                            <div className="flex flex-wrap items-center justify-between gap-3">
-                              <div className="flex min-w-0 items-center gap-3">
-                                <Link
-                                  href={`/products/${r.product.slug}`}
-                                  className="h-14 w-14 shrink-0 overflow-hidden rounded-xl border border-slate-200 bg-slate-50"
-                                >
-                                  <ProductImage
-                                    src={r.product.imageUrl}
-                                    alt={r.product.name}
-                                    categoryCode={r.product.categoryCode}
-                                    className="h-full w-full object-cover"
-                                  />
-                                </Link>
-                                <div className="min-w-0 space-y-1">
-                                  <Link
-                                    href={`/products/${r.product.slug}`}
-                                    className="line-clamp-1 text-xs font-bold text-[#0F172A] hover:text-[#E11D48] sm:text-[13px]"
-                                  >
-                                    {r.product.name}
-                                  </Link>
-                                  <div className="flex flex-wrap items-center gap-2">
-                                    <CopyableCode code={r.product.sku} variant="sku" />
-                                    <span className="font-mono text-[11px] font-semibold text-[#475569] tabular-nums">
-                                      SL: ×{r.quantity}
-                                    </span>
-                                    {r.restocked && (
-                                      <span className="rounded-md bg-emerald-50 px-2 py-0.5 text-[10px] font-bold text-emerald-700 ring-1 ring-emerald-200">
-                                        Đã hoàn kho
-                                      </span>
-                                    )}
-                                  </div>
-                                  <p className="text-[11px] text-[#475569]">
-                                    Lý do:{" "}
-                                    <strong className="text-[#0F172A]">
-                                      {RETURN_REASON_LABEL[r.reason as ReturnReasonKey] ?? r.reason}
-                                    </strong>
-                                  </p>
-                                </div>
-                              </div>
-                              <div className="text-right">
-                                <p className="text-[10.5px] font-medium text-[#475569]">
-                                  {r.type === "RETURN_REFUND" ? "Số tiền hoàn dự kiến" : "Hình thức xử lý"}
-                                </p>
-                                <p className="font-mono text-base font-extrabold text-[#E11D48] tabular-nums">
-                                  {r.type === "RETURN_REFUND" ? formatVnd(r.refundAmount) : "Đổi mới 1–1"}
-                                </p>
-                              </div>
-                            </div>
-
-                            {(r.customerNote || r.staffNote) && (
-                              <div className="grid gap-2.5 sm:grid-cols-2">
-                                {r.customerNote && (
-                                  <div className="rounded-xl border border-slate-100 bg-[#F8FAFC] p-3 text-xs">
-                                    <p className="font-bold text-[#475569]">Ghi chú của bạn</p>
-                                    <p className="mt-1 text-[#0F172A]">{r.customerNote}</p>
-                                  </div>
-                                )}
-                                {r.staffNote && (
-                                  <div className="rounded-xl border border-violet-200 bg-violet-50/60 p-3 text-xs">
-                                    <p className="flex items-center gap-1 font-bold text-violet-800">
-                                      <MessageSquare className="h-3.5 w-3.5" />
-                                      Phản hồi từ TechForge PC
-                                    </p>
-                                    <p className="mt-1 text-violet-950">{r.staffNote}</p>
-                                  </div>
-                                )}
-                              </div>
-                            )}
-                          </div>
-                        </article>
-                      );
-                    })}
                   </div>
                 )}
               </motion.div>
