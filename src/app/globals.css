@@ -1,23 +1,912 @@
 @import "tailwindcss";
 
+/* ============================================================================
+   DESIGN TOKENS — 90 / 8 / 2 CALM SYSTEM
+   90% neutral surface · 8% calm typography · 2% single contextual accent
+   ============================================================================ */
 :root {
   --background: #f8fafc;
   --surface: #ffffff;
-  --recessed: #eef1f7;
-  --foreground: #0f172a;
-  --muted: #475569;
   --border: #e2e8f0;
+  --foreground: #0b1b3e;
+  --muted: #475569;
+  --primary: #e11d48;
+  --primary-hover: #be123c;
+  --success: #10b981;
+  --warning: #a08965;
+
+  /* Frame depth (Light Mode) */
+  --frame-highlight: rgba(255, 255, 255, 0.96);
+  --frame-edge: rgba(15, 23, 42, 0.08);
+  --frame-edge-hover: rgba(15, 23, 42, 0.16);
+  --frame-shadow: 0 1px 2px rgba(15, 23, 42, 0.03), 0 6px 20px -16px rgba(15, 23, 42, 0.12);
+  --frame-shadow-hover: 0 2px 6px rgba(15, 23, 42, 0.05), 0 14px 28px -18px rgba(15, 23, 42, 0.18);
+
+  /* Default contextual accent (Rose — Storefront / Customer) */
   --accent: #e11d48;
-  --accent-hover: #be123c;
-  --ok: #10b981;
-  --warn: #f59e0b;
+  --accent-ink: #be123c;
+  --accent-soft: rgba(225, 29, 72, 0.12);
+  --accent-ring: rgba(225, 29, 72, 0.34);
+  --accent-text: #f59aa8;
+  --accent-aura: rgba(225, 29, 72, 0.08);
+}
+
+/* Adaptive Role / Context Palettes (tự động đổi theo trang & role hoặc chọn trong Topbar) */
+html[data-theme-mode="rose"] {
+  --accent: #e11d48;
+  --accent-ink: #be123c;
+  --accent-soft: rgba(225, 29, 72, 0.13);
+  --accent-ring: rgba(225, 29, 72, 0.36);
+  --accent-text: #f59aa8;
+  --accent-aura: rgba(225, 29, 72, 0.09);
+}
+
+html[data-theme-mode="emerald"] {
+  --accent: #059669;
+  --accent-ink: #047857;
+  --accent-soft: rgba(16, 185, 129, 0.14);
+  --accent-ring: rgba(16, 185, 129, 0.38);
+  --accent-text: #6ee7b7;
+  --accent-aura: rgba(16, 185, 129, 0.09);
+}
+
+html[data-theme-mode="indigo"] {
+  --accent: #4f46e5;
+  --accent-ink: #4338ca;
+  --accent-soft: rgba(99, 102, 241, 0.14);
+  --accent-ring: rgba(99, 102, 241, 0.38);
+  --accent-text: #a5b4fc;
+  --accent-aura: rgba(99, 102, 241, 0.1);
+}
+
+html[data-theme-mode="neutral"] {
+  --accent: #334155;
+  --accent-ink: #1e293b;
+  --accent-soft: rgba(100, 116, 139, 0.14);
+  --accent-ring: rgba(100, 116, 139, 0.32);
+  --accent-text: #cbd5e1;
+  --accent-aura: rgba(100, 116, 139, 0.05);
+}
+
+html.dark[data-theme-mode="neutral"] {
+  --accent: #475569;
+  --accent-ring: rgba(203, 213, 225, 0.28);
+}
+
+/* ============================================================================
+   CALM OBSIDIAN-SLATE DARK MODE (Linear / Vercel / Raycast style)
+   Loại bỏ hoàn toàn nền cầu vồng nhiều màu & bóng neon gây rối mắt.
+   ============================================================================ */
+html.dark {
+  color-scheme: dark;
+  --background: #0b0f17;
+  --surface: #111622;
+  --border: rgba(255, 255, 255, 0.08);
+  --foreground: #e5e7eb;
+  --muted: #94a3b8;
+  --frame-highlight: rgba(255, 255, 255, 0.06);
+  --frame-edge: rgba(255, 255, 255, 0.08);
+  --frame-edge-hover: rgba(255, 255, 255, 0.18);
+  --frame-shadow: 0 1px 0 rgba(255, 255, 255, 0.04) inset, 0 12px 32px -22px rgba(0, 0, 0, 0.75);
+  --frame-shadow-hover: 0 1px 0 rgba(255, 255, 255, 0.08) inset, 0 16px 36px -20px rgba(0, 0, 0, 0.85);
+}
+
+/* View Transitions circular ripple */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+::view-transition-new(root) {
+  z-index: 9999;
+}
+
+/* Viền khung tinh tế đa lớp — chỉ chuyển border-color để tránh repaint bóng khi rê chuột */
+.rounded-2xl.bg-white,
+.rounded-xl.bg-white,
+article.rounded-xl,
+section.rounded-2xl,
+section.rounded-xl {
+  box-shadow: inset 0 1px 0 var(--frame-highlight), var(--frame-shadow);
+  transition: border-color 140ms ease;
+}
+
+.rounded-2xl.ring-1,
+.rounded-xl.ring-1 {
+  border: 1px solid var(--frame-edge);
+  box-shadow: inset 0 1px 0 var(--frame-highlight), var(--frame-shadow);
+  transition: border-color 140ms ease;
+}
+
+.rounded-2xl.border,
+.rounded-xl.border {
+  box-shadow: inset 0 1px 0 var(--frame-highlight), 0 1px 2px rgba(15, 23, 42, 0.03);
+}
+
+article.rounded-xl:hover,
+button.rounded-2xl.ring-1:hover {
+  border-color: var(--frame-edge-hover);
+}
+
+/* Nền trang tối cực dịu: duy nhất 1 vầng sáng 5% theo palette hiện hành */
+html.dark body {
+  background:
+    radial-gradient(960px circle at 18% -6%, var(--accent-aura), transparent 58%),
+    #0a0e16 !important;
+  color: #f1f5f9 !important;
+}
+
+/* Thang độ sáng đơn điệu 4 tầng (tránh bug nền phụ sáng hơn thẻ con!):
+   L0 #0a0e16 (canvas) < L1 #0f1522 (khay/rail) < L2 #151c2c (card/bảng) < L3 #1c2538 (chip/hover) */
+html.dark .bg-\[\#F8FAFC\],
+html.dark .bg-\[\#f8fafc\] {
+  background-color: #0a0e16 !important;
+}
+
+html.dark .bg-white,
+html.dark .bg-white\/95,
+html.dark .bg-white\/90 {
+  background-color: #151c2c !important;
+  backdrop-filter: none;
+}
+
+/* Chip specs bên trong Product Card — sạch, dịu mắt, tương phản rõ */
+html.dark .bg-white\/85,
+html.dark .bg-white\/80,
+html.dark .bg-white\/75,
+html.dark .bg-white\/70,
+html.dark .bg-white\/65,
+html.dark .bg-white\/60 {
+  background-color: #1c2538 !important;
+  color: #dbe4f0 !important;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.09);
+}
+
+/* Khay nền chứa spec chips */
+html.dark .bg-\[\#F1F5F9\] {
+  background-color: #0d121d !important;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.07);
+}
+
+/* Vùng phụ/rail/header bảng PHẢI tối hơn thẻ .bg-white (#151c2c) để thẻ nổi rõ lên */
+html.dark .bg-slate-50,
+html.dark .bg-slate-50\/50,
+html.dark .bg-slate-50\/60,
+html.dark .bg-slate-50\/70,
+html.dark .bg-slate-50\/80 {
+  background-color: #0f1522 !important;
+}
+
+html.dark .bg-slate-100,
+html.dark .bg-slate-100\/80 {
+  background-color: #1c2538 !important;
+}
+
+html.dark .bg-slate-200,
+html.dark .bg-slate-200\/70 {
+  background-color: #263148 !important;
+}
+
+/* Phân tầng chữ rõ nét, đọc lâu không mỏi mắt */
+html.dark .text-\[\#0F172A\],
+html.dark .text-\[\#0f172a\],
+html.dark .text-\[\#1E293B\],
+html.dark .text-\[\#1e293b\],
+html.dark .text-slate-900,
+html.dark .text-slate-800 {
+  color: #f1f5f9 !important;
+}
+
+html.dark .text-slate-700 {
+  color: #cbd5e1 !important;
+}
+
+html.dark .text-\[\#475569\],
+html.dark .text-slate-600 {
+  color: #a3b0c2 !important;
+}
+
+html.dark .text-slate-500,
+html.dark .text-slate-400 {
+  color: #8b9bb4 !important;
+}
+
+/* Giá & accent dịu, không loè loẹt */
+html.dark .text-\[\#E11D48\],
+html.dark .text-\[\#e11d48\] {
+  color: #f59aa8 !important;
+}
+
+html.dark .text-blue-600 {
+  color: #93c5fd !important;
+}
+
+html.dark .text-blue-700 {
+  color: #bfdbfe !important;
+}
+
+/* Nút CTA đỏ trầm tinh tế, không phát sáng neon */
+html.dark .bg-\[\#E11D48\] {
+  background-color: #d6284d !important;
+  background-image: none !important;
+  color: #f8fafc !important;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+}
+
+html.dark .hover\:bg-\[\#BE123C\]:hover {
+  background-color: #be1f41 !important;
+  background-image: none !important;
+}
+
+/* Badge Giảm % (obsidian đặc gọn, bỏ blur để cuộn/rê chuột nhẹ mượt trên 50+ card) */
+html.dark .bg-rose-50\/95 {
+  background-color: rgba(15, 20, 32, 0.92) !important;
+  color: #f59aa8 !important;
+  box-shadow: inset 0 0 0 1px rgba(244, 113, 133, 0.32) !important;
+}
+
+/* Khung Flash Sale tối giản: viền mảnh + 1 đường accent nhẹ ở trên */
+html.dark .bg-rose-100 {
+  background-color: rgba(255, 255, 255, 0.1) !important;
+}
+
+html.dark section[aria-labelledby="flash-sale-heading"] {
+  border-color: rgba(255, 255, 255, 0.08) !important;
+  border-top-color: rgba(225, 29, 72, 0.45) !important;
+  background: #101521 !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 12px 32px -20px rgba(0, 0, 0, 0.75) !important;
+}
+
+/* ============================================================================
+   HERO CATEGORY SIDEBAR (DARK) & MEGA MENU FLYOUT ("CÁCH B": LIGHT POP-UP)
+   - Sidebar trái giữ tông tối sang + hover đỏ hồng TechForge Rose nhất quán.
+   - Bảng Mega Menu bung ra dùng nền sáng #FFFFFF tương phản sắc nét để ảnh
+     linh kiện nền trắng nổi bật, mắt khách quét nhanh, không xuyên chữ nền.
+   ============================================================================ */
+html.dark section[aria-label="Banner nổi bật và danh mục nhanh"]>aside {
+  background-color: #111826 !important;
+  border-color: rgba(255, 255, 255, 0.1) !important;
+}
+
+html.dark section[aria-label="Banner nổi bật và danh mục nhanh"]>aside a.bg-\[\#E11D48\],
+html.dark section[aria-label="Banner nổi bật và danh mục nhanh"]>aside a:hover {
+  background-color: rgba(225, 29, 72, 0.18) !important;
+  color: #f8fafc !important;
+  box-shadow: inset 3px 0 0 #e11d48, inset 0 0 0 1px rgba(244, 113, 133, 0.25) !important;
+}
+
+html.dark section[aria-label="Banner nổi bật và danh mục nhanh"]>aside a.bg-\[\#E11D48\] svg,
+html.dark section[aria-label="Banner nổi bật và danh mục nhanh"]>aside a:hover svg {
+  color: #fda4af !important;
+}
+
+/* Cách B: Flyout Light Pop-up sắc nét, 100% đặc không lộ chữ Banner phía sau */
+html.dark section[aria-label="Banner nổi bật và danh mục nhanh"]>div.animate-flyout {
+  background-color: #ffffff !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  border-color: rgba(255, 255, 255, 0.8) !important;
+  color: #0f172a !important;
+  box-shadow:
+    0 0 0 1px rgba(15, 23, 42, 0.08),
+    0 32px 72px -12px rgba(0, 0, 0, 0.82) !important;
+}
+
+html.dark section[aria-label="Banner nổi bật và danh mục nhanh"]>div.animate-flyout .bg-white,
+html.dark section[aria-label="Banner nổi bật và danh mục nhanh"]>div.animate-flyout .bg-white\/95 {
+  background-color: #ffffff !important;
+}
+
+html.dark section[aria-label="Banner nổi bật và danh mục nhanh"]>div.animate-flyout .bg-slate-50,
+html.dark section[aria-label="Banner nổi bật và danh mục nhanh"]>div.animate-flyout .bg-slate-50\/50,
+html.dark section[aria-label="Banner nổi bật và danh mục nhanh"]>div.animate-flyout .bg-slate-50\/60 {
+  background-color: #f8fafc !important;
+}
+
+html.dark section[aria-label="Banner nổi bật và danh mục nhanh"]>div.animate-flyout .bg-slate-100 {
+  background-color: #f1f5f9 !important;
+}
+
+html.dark section[aria-label="Banner nổi bật và danh mục nhanh"]>div.animate-flyout .bg-slate-200\/70 {
+  background-color: #e2e8f0 !important;
+  color: #334155 !important;
+}
+
+html.dark section[aria-label="Banner nổi bật và danh mục nhanh"]>div.animate-flyout .border-slate-100 {
+  border-color: #e8eef5 !important;
+}
+
+html.dark section[aria-label="Banner nổi bật và danh mục nhanh"]>div.animate-flyout .border-slate-200,
+html.dark section[aria-label="Banner nổi bật và danh mục nhanh"]>div.animate-flyout .border-slate-200\/80,
+html.dark section[aria-label="Banner nổi bật và danh mục nhanh"]>div.animate-flyout .border-slate-200\/60 {
+  border-color: #e2e8f0 !important;
+}
+
+html.dark section[aria-label="Banner nổi bật và danh mục nhanh"]>div.animate-flyout .text-\[\#0F172A\],
+html.dark section[aria-label="Banner nổi bật và danh mục nhanh"]>div.animate-flyout .text-slate-800 {
+  color: #0f172a !important;
+}
+
+html.dark section[aria-label="Banner nổi bật và danh mục nhanh"]>div.animate-flyout .text-slate-700 {
+  color: #334155 !important;
+}
+
+html.dark section[aria-label="Banner nổi bật và danh mục nhanh"]>div.animate-flyout .text-slate-600 {
+  color: #475569 !important;
+}
+
+html.dark section[aria-label="Banner nổi bật và danh mục nhanh"]>div.animate-flyout .text-slate-500 {
+  color: #64748b !important;
+}
+
+html.dark section[aria-label="Banner nổi bật và danh mục nhanh"]>div.animate-flyout .text-\[\#E11D48\] {
+  color: #e11d48 !important;
+}
+
+html.dark section[aria-label="Banner nổi bật và danh mục nhanh"]>div.animate-flyout .bg-\[\#E11D48\] {
+  background-color: #e11d48 !important;
+  color: #ffffff !important;
+}
+
+html.dark section[aria-label="Banner nổi bật và danh mục nhanh"]>div.animate-flyout div.grid>div>p.font-semibold.text-\[\#E11D48\] {
+  color: #be123c !important;
+  border-bottom: 1px solid #f1f5f9;
+  padding-bottom: 5px;
+}
+
+html.dark section[aria-label="Banner nổi bật và danh mục nhanh"]>div.animate-flyout ul a {
+  color: #334155 !important;
+}
+
+html.dark section[aria-label="Banner nổi bật và danh mục nhanh"]>div.animate-flyout ul a:hover {
+  color: #e11d48 !important;
+}
+
+html.dark section[aria-label="Banner nổi bật và danh mục nhanh"]>div.animate-flyout a.hover\:bg-rose-50:hover {
+  background-color: #fff1f2 !important;
+}
+
+html.dark section[aria-label="Banner nổi bật và danh mục nhanh"]>div.animate-flyout div.w-40 a {
+  background-color: #ffffff !important;
+  border-color: #e2e8f0 !important;
+  color: #0f172a !important;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+}
+
+html.dark section[aria-label="Banner nổi bật và danh mục nhanh"]>div.animate-flyout div.w-40 a:hover {
+  border-color: #e11d48 !important;
+  color: #e11d48 !important;
+  background-color: #fff1f2 !important;
+}
+
+html.dark section[aria-label="Banner nổi bật và danh mục nhanh"]>div.animate-flyout a.group {
+  background-color: #ffffff !important;
+  border-color: #e2e8f0 !important;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+}
+
+html.dark section[aria-label="Banner nổi bật và danh mục nhanh"]>div.animate-flyout a.group:hover {
+  border-color: #fda4af !important;
+  box-shadow: 0 6px 16px -6px rgba(225, 29, 72, 0.18) !important;
+}
+
+html.dark section[aria-label="Banner nổi bật và danh mục nhanh"]>div.animate-flyout a.group p.text-slate-800 {
+  color: #0f172a !important;
+}
+
+html.dark section[aria-label="Banner nổi bật và danh mục nhanh"]>div.animate-flyout a.group:hover p.text-slate-800 {
+  color: #e11d48 !important;
+}
+
+html.dark section[aria-label="Banner nổi bật và danh mục nhanh"]>div.animate-flyout .mt-5>a {
+  background-color: #f8fafc !important;
+  border-color: #e2e8f0 !important;
+}
+
+html.dark section[aria-label="Banner nổi bật và danh mục nhanh"]>div.animate-flyout .mt-5>a:hover {
+  background-color: #ffffff !important;
+  border-color: #e11d48 !important;
+}
+
+html.dark section[aria-label="Banner nổi bật và danh mục nhanh"]>div.animate-flyout .grid-cols-3>div {
+  background-color: #f8fafc !important;
+  box-shadow: inset 0 0 0 1px #e2e8f0;
+}
+
+/* Đồng bộ dropdown "Danh mục" trên Navbar (khi cuộn qua Hero hoặc ở trang con) sang Light Pop-up Cách B */
+html.dark header [data-nav-mega] {
+  background-color: #ffffff !important;
+  border-color: rgba(255, 255, 255, 0.85) !important;
+  color: #0f172a !important;
+  box-shadow: 0 0 0 1px rgba(15, 23, 42, 0.08), 0 28px 64px -12px rgba(0, 0, 0, 0.75) !important;
+}
+
+html.dark header [data-nav-mega] .group:not(:hover) .bg-slate-100 {
+  background-color: #f1f5f9 !important;
+}
+
+html.dark header [data-nav-mega] .bg-slate-900 {
+  background-color: #0f172a !important;
+  color: #ffffff !important;
+}
+
+html.dark header [data-nav-mega] .bg-slate-900:hover {
+  background-color: #e11d48 !important;
+}
+
+html.dark header [data-nav-mega] .text-\[\#0F172A\] {
+  color: #0f172a !important;
+}
+
+html.dark header [data-nav-mega] .text-slate-700 {
+  color: #334155 !important;
+}
+
+html.dark header [data-nav-mega] .text-\[\#475569\],
+html.dark header [data-nav-mega] .text-slate-500 {
+  color: #475569 !important;
+}
+
+html.dark header [data-nav-mega] .text-\[\#E11D48\] {
+  color: #e11d48 !important;
+}
+
+html.dark header [data-nav-mega] .border-slate-100 {
+  border-color: #e8eef5 !important;
+}
+
+html.dark header [data-nav-mega] a:hover.hover\:bg-rose-50\/50 {
+  background-color: #fff1f2 !important;
+  border-color: #fecdd3 !important;
+}
+
+html.dark header [data-nav-mega] a:hover.hover\:bg-slate-100 {
+  background-color: #f1f5f9 !important;
+}
+
+/* Fix ô icon bị đổi đen khi hover trong popup Danh mục ở Dark Mode */
+html.dark header [data-nav-mega] .col-span-8 .group:hover span.rounded-lg {
+  background-color: #e11d48 !important;
+  color: #ffffff !important;
+}
+
+html.dark header [data-nav-mega] .col-span-8 .group:hover span.text-\[\#0F172A\] {
+  color: #e11d48 !important;
+}
+
+html.dark header [data-nav-mega] .col-span-4 .group:hover span.rounded-md {
+  background-color: #0f172a !important;
+  color: #ffffff !important;
+}
+
+/* Nút carousel mũi tên tĩnh lặng */
+html.dark button[aria-label^="Trượt "] {
+  background-color: rgba(17, 22, 34, 0.94) !important;
+  border-color: rgba(255, 255, 255, 0.16) !important;
+  color: #e5e7eb !important;
+  box-shadow: 0 8px 20px -8px rgba(0, 0, 0, 0.75) !important;
+}
+
+/* Viền hairline dịu mắt */
+html.dark .border-\[\#E2E8F0\],
+html.dark .border-slate-200,
+html.dark .border-slate-200\/80,
+html.dark .border-slate-300,
+html.dark .border-slate-100 {
+  border-color: rgba(255, 255, 255, 0.09) !important;
+}
+
+html.dark .border-rose-200,
+html.dark .border-rose-200\/90 {
+  border-color: rgba(244, 113, 133, 0.24) !important;
+}
+
+html.dark .border-blue-200 {
+  border-color: rgba(147, 197, 253, 0.22) !important;
+}
+
+html.dark .border-amber-200,
+html.dark .border-amber-200\/80 {
+  border-color: rgba(245, 158, 11, 0.28) !important;
+}
+
+html.dark .border-emerald-200,
+html.dark .border-emerald-200\/80 {
+  border-color: rgba(16, 185, 129, 0.28) !important;
+}
+
+html.dark .border-orange-200 {
+  border-color: rgba(249, 115, 22, 0.28) !important;
+}
+
+/* Fix Tailwind v4 divide-y selector (hết vạch kẻ trắng gắt giữa các dòng bảng/danh sách) */
+html.dark .divide-slate-100>*,
+html.dark .divide-slate-200>*,
+html.dark .divide-slate-200\/80>*,
+html.dark .divide-slate-200\/60>* {
+  border-color: rgba(255, 255, 255, 0.08) !important;
+}
+
+html.dark .ring-slate-200\/80,
+html.dark .ring-slate-200 {
+  --tw-ring-color: rgba(255, 255, 255, 0.09) !important;
+}
+
+html.dark .ring-rose-200\/90,
+html.dark .ring-rose-200,
+html.dark .ring-rose-200\/80 {
+  --tw-ring-color: rgba(244, 113, 133, 0.3) !important;
+}
+
+html.dark .ring-amber-200,
+html.dark .ring-amber-200\/80 {
+  --tw-ring-color: rgba(245, 158, 11, 0.32) !important;
+}
+
+html.dark .ring-emerald-200,
+html.dark .ring-emerald-200\/80 {
+  --tw-ring-color: rgba(16, 185, 129, 0.32) !important;
+}
+
+html.dark .ring-orange-200 {
+  --tw-ring-color: rgba(249, 115, 22, 0.32) !important;
+}
+
+html.dark .ring-blue-200 {
+  --tw-ring-color: rgba(96, 165, 250, 0.32) !important;
+}
+
+html.dark .ring-violet-200 {
+  --tw-ring-color: rgba(167, 139, 250, 0.32) !important;
+}
+
+/* Input / Select / Textarea */
+input:not([type="checkbox"]):not([type="radio"]),
+select,
+textarea {
+  box-shadow: inset 0 1px 1px rgba(15, 23, 42, 0.03);
+}
+
+html.dark input:not([type="checkbox"]):not([type="radio"]),
+html.dark select,
+html.dark textarea {
+  background-color: #0e131e !important;
+  color: #e5e7eb !important;
+  border-color: rgba(255, 255, 255, 0.12) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+}
+
+html.dark input::placeholder,
+html.dark textarea::placeholder {
+  color: #64748b !important;
+}
+
+/* Hover rows mượt dịu */
+html.dark .hover\:bg-slate-50:hover,
+html.dark .hover\:bg-slate-50\/70:hover,
+html.dark .hover\:bg-slate-50\/80:hover,
+html.dark .hover\:bg-slate-100:hover {
+  background-color: rgba(255, 255, 255, 0.05) !important;
+}
+
+/* Semantic badges dịu, độ bão hòa thấp */
+html.dark .bg-rose-50,
+html.dark .bg-rose-50\/40,
+html.dark .bg-rose-50\/60,
+html.dark .bg-rose-50\/70,
+html.dark .bg-rose-50\/80 {
+  background-color: rgba(225, 29, 72, 0.11) !important;
+}
+
+html.dark .bg-emerald-50,
+html.dark .bg-emerald-50\/40,
+html.dark .bg-emerald-50\/50,
+html.dark .bg-emerald-50\/70,
+html.dark .bg-emerald-50\/80 {
+  background-color: rgba(16, 185, 129, 0.11) !important;
+}
+
+html.dark .bg-amber-50,
+html.dark .bg-amber-50\/40,
+html.dark .bg-amber-50\/60,
+html.dark .bg-amber-50\/70 {
+  background-color: rgba(245, 158, 11, 0.1) !important;
+}
+
+html.dark .bg-blue-50,
+html.dark .bg-blue-50\/70 {
+  background-color: rgba(96, 165, 250, 0.1) !important;
+}
+
+html.dark .bg-violet-50 {
+  background-color: rgba(167, 139, 250, 0.1) !important;
+}
+
+html.dark .bg-orange-50 {
+  background-color: rgba(251, 146, 60, 0.12) !important;
+}
+
+/* Fix badge *-100 (trước đó "Chỉ xem" nền vàng kem chói + chữ nhạt gần như mất chữ!) */
+html.dark .bg-amber-100 {
+  background-color: rgba(245, 158, 11, 0.18) !important;
+}
+
+html.dark .bg-rose-100 {
+  background-color: rgba(225, 29, 72, 0.18) !important;
+}
+
+html.dark .bg-emerald-100 {
+  background-color: rgba(16, 185, 129, 0.18) !important;
+}
+
+html.dark .bg-blue-100 {
+  background-color: rgba(59, 130, 246, 0.18) !important;
+}
+
+html.dark .bg-violet-100 {
+  background-color: rgba(139, 92, 246, 0.18) !important;
+}
+
+html.dark .bg-orange-100 {
+  background-color: rgba(249, 115, 22, 0.18) !important;
+}
+
+html.dark .text-amber-600,
+html.dark .text-amber-700,
+html.dark .text-amber-800,
+html.dark .text-amber-900 {
+  color: #fcd34d !important;
+}
+
+html.dark .text-emerald-600,
+html.dark .text-emerald-700,
+html.dark .text-emerald-800,
+html.dark .text-emerald-900 {
+  color: #6ee7b7 !important;
+}
+
+html.dark .text-rose-600,
+html.dark .text-rose-700,
+html.dark .text-rose-800,
+html.dark .text-rose-900 {
+  color: #fda4af !important;
+}
+
+html.dark .text-orange-700 {
+  color: #fdba74 !important;
+}
+
+html.dark .text-blue-900 {
+  color: #bfdbfe !important;
+}
+
+html.dark .text-violet-700 {
+  color: #c4b5fd !important;
+}
+
+/* Dark Mode cho bản đồ OpenStreetMap (Leaflet) */
+html.dark .leaflet-tile-pane {
+  filter: brightness(0.84) contrast(1.04) invert(0.92) hue-rotate(180deg) saturate(0.75);
+}
+
+html.dark .leaflet-control-attribution {
+  background: rgba(15, 20, 32, 0.8) !important;
+  color: #94a3b8 !important;
+}
+
+html.dark .leaflet-control-attribution a {
+  color: var(--accent-text) !important;
+}
+
+/* ============================================================================
+   ADMIN / STAFF GLASSY V5 CANVAS + SPECULAR GRADIENT RIM
+   - Light Mode (Cách 1): Tông Slate Obsidian trung tính (#0f172a), nền kính
+     #f1f5f9 trong veo (không ám xanh/hồng), ăn ý logo đỏ & badge trạng thái.
+   - Dark Mode: Giữ trọn bảng màu nhấn dịu mắt (Rose / Teal / Indigo / Slate).
+   ============================================================================ */
+.admin-glass-canvas {
+  --accent: #0f172a;
+  --accent-ink: #334155;
+  --accent-soft: rgba(15, 23, 42, 0.06);
+  --accent-ring: rgba(15, 23, 42, 0.18);
+  --accent-aura: transparent;
+  background: #f1f5f9;
+}
+
+html.dark .admin-glass-canvas {
+  background:
+    radial-gradient(760px circle at 6% 4%, var(--accent-aura), transparent 58%),
+    #0b0f17;
+}
+
+html.dark[data-theme-mode="rose"] .admin-glass-canvas {
+  --accent: #e11d48;
+  --accent-ink: #be123c;
+  --accent-soft: rgba(225, 29, 72, 0.14);
+  --accent-ring: rgba(225, 29, 72, 0.36);
+  --accent-text: #f59aa8;
+  --accent-aura: rgba(225, 29, 72, 0.09);
+}
+
+html.dark[data-theme-mode="emerald"] .admin-glass-canvas {
+  --accent: #059669;
+  --accent-ink: #047857;
+  --accent-soft: rgba(16, 185, 129, 0.14);
+  --accent-ring: rgba(16, 185, 129, 0.38);
+  --accent-text: #6ee7b7;
+  --accent-aura: rgba(16, 185, 129, 0.09);
+}
+
+html.dark[data-theme-mode="indigo"] .admin-glass-canvas {
+  --accent: #4f46e5;
+  --accent-ink: #4338ca;
+  --accent-soft: rgba(99, 102, 241, 0.14);
+  --accent-ring: rgba(99, 102, 241, 0.38);
+  --accent-text: #a5b4fc;
+  --accent-aura: rgba(99, 102, 241, 0.1);
+}
+
+html.dark[data-theme-mode="neutral"] .admin-glass-canvas {
+  --accent: #475569;
+  --accent-ink: #334155;
+  --accent-soft: rgba(100, 116, 139, 0.14);
+  --accent-ring: rgba(203, 213, 225, 0.28);
+  --accent-text: #cbd5e1;
+  --accent-aura: rgba(100, 116, 139, 0.05);
+}
+
+/* Đồng bộ bảng màu nhấn thực tế trên toàn khu vực Admin / Staff (Light: Slate, Dark: Palette) */
+.admin-glass-canvas .bg-\[\#E11D48\],
+.admin-glass-canvas .bg-\[\#e11d48\],
+html.dark .admin-glass-canvas .bg-\[\#E11D48\],
+html.dark .admin-glass-canvas .bg-\[\#e11d48\] {
+  background-color: var(--accent) !important;
+  color: #f8fafc !important;
+}
+
+.admin-glass-canvas .bg-\[\#E11D48\]:hover,
+.admin-glass-canvas .hover\:bg-\[\#BE123C\]:hover {
+  background-color: #1e293b !important;
+  filter: none;
+}
+
+html.dark .admin-glass-canvas .bg-\[\#E11D48\]:hover,
+html.dark .admin-glass-canvas .hover\:bg-\[\#BE123C\]:hover {
+  background-color: var(--accent) !important;
+  filter: brightness(0.9);
+}
+
+.admin-glass-canvas .text-\[\#E11D48\],
+.admin-glass-canvas .text-\[\#e11d48\] {
+  color: var(--accent-ink) !important;
+}
+
+html.dark .admin-glass-canvas .text-\[\#E11D48\],
+html.dark .admin-glass-canvas .text-\[\#e11d48\] {
+  color: var(--accent-text) !important;
+}
+
+.admin-glass-canvas .border-\[\#E11D48\],
+html.dark .admin-glass-canvas .border-\[\#E11D48\] {
+  border-color: var(--accent) !important;
+}
+
+.admin-glass-canvas .bg-rose-50,
+.admin-glass-canvas .bg-rose-50\/60,
+html.dark .admin-glass-canvas .bg-rose-50,
+html.dark .admin-glass-canvas .bg-rose-50\/60 {
+  background-color: var(--accent-soft) !important;
+}
+
+/* Làm dịu ảnh thumbnail linh kiện (dùng opacity thay filter để không tạo lớp GPU nặng) */
+html.dark .admin-glass-canvas img.object-cover {
+  opacity: 0.92;
+  border-color: rgba(255, 255, 255, 0.12) !important;
+}
+
+/* Chặn xuyên chữ khi chuyển nhanh danh mục Mega Menu */
+@keyframes flyoutIn {
+  from {
+    opacity: 1;
+    transform: translateX(-6px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@layer components {
+  .glass-rim {
+    isolation: isolate;
+  }
+}
+
+.glass-rim::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  pointer-events: none;
+  z-index: 1;
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  mask-composite: exclude;
+}
+
+.glass-sidebar-dark {
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.07) 0%, rgba(17, 22, 34, 0.94) 34%, rgba(11, 15, 23, 0.96) 100%);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  box-shadow:
+    0 20px 44px -20px rgba(0, 0, 0, 0.65),
+    inset 0 1px 0 rgba(255, 255, 255, 0.14);
+}
+
+.glass-sidebar-dark::before {
+  background: linear-gradient(145deg,
+      rgba(255, 255, 255, 0.3) 0%,
+      rgba(255, 255, 255, 0.07) 38%,
+      var(--accent-ring) 100%);
+}
+
+.glass-sidebar-light {
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.95) 0%, rgba(248, 250, 252, 0.92) 55%, rgba(241, 245, 249, 0.92) 100%);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  box-shadow:
+    0 18px 40px -22px rgba(15, 23, 42, 0.16),
+    inset 0 1px 0 rgba(255, 255, 255, 0.98);
+}
+
+.glass-sidebar-light::before {
+  background: linear-gradient(145deg,
+      rgba(255, 255, 255, 0.95) 0%,
+      rgba(15, 23, 42, 0.08) 55%,
+      rgba(15, 23, 42, 0.14) 100%);
+}
+
+.glass-topbar-dark {
+  background: rgba(17, 22, 34, 0.92);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  box-shadow:
+    0 12px 26px -18px rgba(0, 0, 0, 0.55),
+    inset 0 1px 0 rgba(255, 255, 255, 0.12);
+}
+
+.glass-topbar-dark::before {
+  background: linear-gradient(120deg,
+      rgba(255, 255, 255, 0.22) 0%,
+      rgba(255, 255, 255, 0.05) 55%,
+      var(--accent-ring) 100%);
+}
+
+.glass-topbar-light {
+  background: rgba(255, 255, 255, 0.94);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  box-shadow:
+    0 10px 24px -18px rgba(15, 23, 42, 0.12),
+    inset 0 1px 0 rgba(255, 255, 255, 0.96);
+}
+
+.glass-topbar-light::before {
+  background: linear-gradient(120deg,
+      rgba(255, 255, 255, 0.94) 0%,
+      rgba(15, 23, 42, 0.07) 60%,
+      rgba(15, 23, 42, 0.12) 100%);
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-inter), system-ui, -apple-system, sans-serif;
-  --font-mono: var(--font-inter), system-ui, -apple-system, sans-serif;
+  --font-sans: var(--font-inter), "SF Pro Display", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-mono: var(--font-inter), "SF Pro Display", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
 }
 
 html {
@@ -26,48 +915,153 @@ html {
 
 html,
 body {
-  background: var(--background);
+  background-color: var(--background);
   color: var(--foreground);
-  font-family: var(--font-inter), system-ui, -apple-system, sans-serif;
+  font-family: var(--font-inter), "SF Pro Display", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   text-rendering: optimizeLegibility;
 }
 
-.bg-tech-ambient {
-  background-color: #f8fafc;
-  background-image:
-    radial-gradient(ellipse 75% 42% at 50% -6%, rgba(225, 29, 72, 0.06), transparent 72%),
-    radial-gradient(circle at 88% 12%, rgba(15, 23, 42, 0.04), transparent 36%),
-    radial-gradient(rgba(15, 23, 42, 0.055) 1px, transparent 1px);
-  background-size: 100% 100%, 100% 100%, 24px 24px;
+.font-mono {
+  font-variant-numeric: tabular-nums;
 }
 
-.noise-overlay {
-  position: fixed;
-  inset: 0;
-  z-index: 30;
-  pointer-events: none;
-  opacity: 0.022;
-  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-}
-
-.font-mono,
 .tabular-nums {
   font-variant-numeric: tabular-nums;
 }
 
-@keyframes flyoutIn {
-  from {
-    opacity: 0;
-    transform: translateX(-6px);
-  }
+.animate-flyout {
+  animation: flyoutIn 120ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Tam Sên GPU-composited Logo Animations (transform / opacity / bg-pos — cực nhẹ) */
+@keyframes tsSpin {
   to {
-    opacity: 1;
-    transform: translateX(0);
+    transform: rotate(360deg);
   }
 }
 
-.animate-flyout-in {
-  animation: flyoutIn 140ms ease-out both;
+@keyframes tsSpinReverse {
+  to {
+    transform: rotate(-360deg);
+  }
+}
+
+@keyframes tsAuraPulse {
+  0%,
+  100% {
+    opacity: 0.72;
+    transform: scale(0.92);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.06);
+  }
+}
+
+@keyframes tsCorePulse {
+  0%,
+  100% {
+    opacity: 0.85;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+@keyframes tsShimmer {
+  0% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
+}
+
+.ts-rotor {
+  animation: tsSpin 14s linear infinite;
+}
+
+.group\/logo:hover .ts-rotor {
+  animation-duration: 1.8s;
+}
+
+.ts-shroud {
+  animation: tsSpinReverse 28s linear infinite;
+}
+
+.group\/logo:hover .ts-shroud {
+  animation-duration: 9s;
+}
+
+.ts-aura {
+  animation: tsAuraPulse 3.6s ease-in-out infinite;
+}
+
+.ts-core-dot {
+  animation: tsCorePulse 2.2s ease-in-out infinite;
+}
+
+.ts-wordmark-dark {
+  background-image: linear-gradient(100deg, #fda4af 0%, #f43f5e 38%, #ffffff 52%, #e11d48 70%, #fb7185 100%);
+  background-size: 240% 100%;
+  animation: tsShimmer 5.5s ease-in-out infinite;
+}
+
+.ts-wordmark-light {
+  background-image: linear-gradient(100deg, #be123c 0%, #e11d48 40%, #fb7185 52%, #9f1239 72%, #e11d48 100%);
+  background-size: 240% 100%;
+  animation: tsShimmer 5.5s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ts-rotor,
+  .ts-shroud,
+  .ts-aura,
+  .ts-core-dot,
+  .ts-wordmark-dark,
+  .ts-wordmark-light {
+    animation: none;
+  }
+}
+
+/* Packing Slip & Invoice A5/A4 Print Styles */
+@media print {
+
+  html.dark,
+  html.dark body,
+  body,
+  .admin-glass-canvas {
+    background: #ffffff !important;
+    color: #000000 !important;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+
+  .print-only {
+    display: block !important;
+  }
+
+  .print-sheet {
+    position: static !important;
+    width: 100% !important;
+    max-width: none !important;
+    margin: 0 !important;
+    padding: 12px !important;
+    border: none !important;
+    box-shadow: none !important;
+    background: #ffffff !important;
+    color: #000000 !important;
+  }
+
+  @page {
+    size: A5 portrait;
+    margin: 8mm;
+  }
 }
 
 ::-webkit-scrollbar {
@@ -76,12 +1070,16 @@ body {
 }
 
 ::-webkit-scrollbar-track {
-  background: #f8fafc;
+  background: transparent;
 }
 
 ::-webkit-scrollbar-thumb {
   background: #cbd5e1;
   border-radius: 9999px;
+}
+
+html.dark ::-webkit-scrollbar-thumb {
+  background: #273043;
 }
 
 ::-webkit-scrollbar-thumb:hover {

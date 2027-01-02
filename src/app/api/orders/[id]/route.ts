@@ -1,163 +1,113 @@
 import type { NextRequest } from "next/server";
-import { z } from "zod";
-import { OrderStatus } from "@/generated/prisma/client";
 import {
   apiForbidden,
   apiNotFound,
   apiServerError,
   apiSuccess,
+  apiUnauthorized,
   apiValidationError,
 } from "@/lib/api-response";
-import { requireAuth, requireRole } from "@/lib/auth";
+import { recordAuditLog } from "@/lib/audit";
+import { getSessionUser } from "@/lib/auth";
 import prisma from "@/lib/prisma";
-import { sanitizeNullableText } from "@/lib/security";
-import { recordSecurityEvent } from "@/lib/security-log";
-
-const updateOrderSchema = z.object({
-  status: z.nativeEnum(OrderStatus),
-  note: z.string().max(500).optional().nullable(),
-});
 
 export async function GET(
   request: NextRequest,
-  { params }: { params: Promise<{ id: string }> },
+  context: { params: Promise<{ id: string }> },
 ) {
   try {
-    const auth = await requireAuth(request);
-    if (auth.response) return auth.response;
+    const user = await getSessionUser(request);
+    if (!user) return apiUnauthorized();
 
-    const { id } = await params;
+    const { id } = await context.params;
     const order = await prisma.order.findFirst({
       where: { OR: [{ id }, { orderCode: id }] },
       include: {
         items: {
           include: {
-            product: {
-              select: { id: true, sku: true, name: true, slug: true, imageUrl: true },
-            },
+            product: { select: { id: true, sku: true, name: true, slug: true, imageUrl: true } },
           },
         },
         payments: true,
+        voucher: { select: { code: true } },
       },
     });
-
-    if (!order) {
-      return apiNotFound("Không tìm thấy đơn hàng.");
-    }
-
-    const user = auth.user;
-    const isStaffOrAdmin = user.role === "STAFF" || user.role === "ADMIN";
-    if (!isStaffOrAdmin && order.userId !== user.id) {
-      await recordSecurityEvent({
-        userId: user.id,
-        eventType: "UNAUTHORIZED_RBAC_ACCESS",
-        severity: "HIGH",
-        request,
-        details: { reason: "IDOR_ORDER_READ_ATTEMPT", orderId: order.id },
-      });
-      return apiForbidden("Bạn không có quyền xem đơn hàng của người khác.");
+    if (!order) return apiNotFound("Không tìm thấy đơn hàng.");
+    if (order.userId !== user.id && user.role === "CUSTOMER") {
+      return apiForbidden("Bạn không có quyền xem đơn hàng này.");
     }
 
     return apiSuccess({
       order: {
         ...order,
+        subtotal: Number(order.subtotal),
+        discountAmount: Number(order.discountAmount),
+        shippingFee: Number(order.shippingFee),
         totalAmount: Number(order.totalAmount),
-        items: order.items.map((i) => ({
-          id: i.id,
-          productId: i.productId,
-          quantity: i.quantity,
-          unitPrice: Number(i.unitPrice),
-          ...(isStaffOrAdmin ? { unitCost: Number(i.unitCost) } : {}),
-          product: i.product,
+        distanceKm: Number(order.distanceKm),
+        items: order.items.map((it) => ({
+          ...it,
+          unitPrice: Number(it.unitPrice),
+          costPriceSnapshot: user.role === "ADMIN" ? Number(it.costPriceSnapshot) : undefined,
         })),
         payments: order.payments.map((p) => ({
           ...p,
           amount: Number(p.amount),
+          monthlyPayment: p.monthlyPayment ? Number(p.monthlyPayment) : null,
         })),
       },
     });
   } catch {
-    return apiServerError("Không thể tải thông tin đơn hàng.");
+    return apiServerError("Không thể tải chi tiết đơn hàng.");
   }
 }
 
 export async function PATCH(
   request: NextRequest,
-  { params }: { params: Promise<{ id: string }> },
+  context: { params: Promise<{ id: string }> },
 ) {
   try {
-    const auth = await requireRole(request, ["STAFF", "ADMIN"], {
-      path: "/api/orders/[id]",
-    });
-    if (auth.response) return auth.response;
+    const user = await getSessionUser(request);
+    if (!user) return apiUnauthorized();
 
-    const { id } = await params;
-    const body = await request.json().catch(() => null);
-    const parsed = updateOrderSchema.safeParse(body);
-    if (!parsed.success) {
-      return apiValidationError("Trạng thái đơn hàng không hợp lệ.", parsed.error.issues, 400);
-    }
-
-    const existing = await prisma.order.findFirst({
-      where: { OR: [{ id }, { orderCode: id }] },
+    const { id } = await context.params;
+    const order = await prisma.order.findUnique({
+      where: { id },
       include: { items: true },
     });
-    if (!existing) {
-      return apiNotFound("Không tìm thấy đơn hàng.");
+    if (!order) return apiNotFound("Không tìm thấy đơn hàng.");
+    if (order.userId !== user.id && user.role === "CUSTOMER") {
+      return apiForbidden();
+    }
+    if (order.status !== "PENDING") {
+      return apiValidationError("Chỉ có thể hủy đơn hàng khi đang ở trạng thái PENDING.", undefined, 400);
     }
 
-    const nextStatus = parsed.data.status;
-    const shouldRestoreStock =
-      existing.status !== OrderStatus.CANCELLED && nextStatus === OrderStatus.CANCELLED;
-
-    const updated = await prisma.$transaction(async (tx) => {
-      if (shouldRestoreStock) {
-        for (const item of existing.items) {
-          await tx.product.update({
-            where: { id: item.productId },
-            data: { stockQty: { increment: item.quantity } },
-          });
-        }
-      }
-
-      return tx.order.update({
-        where: { id: existing.id },
-        data: {
-          status: nextStatus,
-          ...(parsed.data.note !== undefined
-            ? { note: sanitizeNullableText(parsed.data.note) }
-            : {}),
-        },
-        include: {
-          items: {
-            include: {
-              product: {
-                select: { id: true, sku: true, name: true, slug: true, imageUrl: true },
-              },
-            },
-          },
-          payments: true,
-        },
+    await prisma.$transaction(async (tx) => {
+      await tx.order.update({
+        where: { id: order.id },
+        data: { status: "CANCELLED" },
       });
+      for (const it of order.items) {
+        await tx.product.update({
+          where: { id: it.productId },
+          data: { stock: { increment: it.quantity } },
+        });
+      }
     });
 
-    return apiSuccess({
-      order: {
-        ...updated,
-        totalAmount: Number(updated.totalAmount),
-        items: updated.items.map((i) => ({
-          ...i,
-          unitPrice: Number(i.unitPrice),
-          unitCost: Number(i.unitCost),
-        })),
-        payments: updated.payments.map((p) => ({
-          ...p,
-          amount: Number(p.amount),
-        })),
-      },
-      stockRestored: shouldRestoreStock,
+    await recordAuditLog({
+      userId: user.id,
+      role: user.role,
+      action: "ORDER_CANCELLED_BY_USER",
+      targetResource: `/api/orders/${order.id}`,
+      request,
+      status: "WARNING",
+      details: `Hủy đơn hàng ${order.orderCode} và hoàn tồn kho`,
     });
+
+    return apiSuccess({ cancelled: true, orderId: order.id });
   } catch {
-    return apiServerError("Không thể cập nhật trạng thái đơn hàng.");
+    return apiServerError("Không thể hủy đơn hàng.");
   }
 }

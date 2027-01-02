@@ -1,168 +1,322 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { Suspense, useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { ArrowRight, Cpu, Eye, EyeOff, Lock, Mail, ShieldCheck } from "lucide-react";
+import { useRouter, useSearchParams } from "next/navigation";
+import {
+  ArrowLeft,
+  ArrowRight,
+  Briefcase,
+  Check,
+  Eye,
+  EyeOff,
+  Loader2,
+  Lock,
+  Mail,
+  ShieldCheck,
+  User,
+} from "lucide-react";
+import { toast } from "sonner";
+import { TechForgeMark } from "@/components/shared/techforge-logo";
 
-export default function LoginPage() {
+const DEMO_ACCOUNTS = [
+  {
+    label: "Admin",
+    roleHint: "BI Dashboard",
+    email: "admin@pcstore.vn",
+    password: "123456",
+    icon: ShieldCheck,
+    iconTint: "text-rose-300",
+    glowHover: "hover:border-rose-300/70 hover:bg-rose-500/20",
+  },
+  {
+    label: "Staff",
+    roleHint: "Vận hành kho",
+    email: "staff@pcstore.vn",
+    password: "123456",
+    icon: Briefcase,
+    iconTint: "text-amber-300",
+    glowHover: "hover:border-amber-300/70 hover:bg-amber-500/20",
+  },
+  {
+    label: "Customer",
+    roleHint: "Mua hàng",
+    email: "customer@pcstore.vn",
+    password: "123456",
+    icon: User,
+    iconTint: "text-emerald-300",
+    glowHover: "hover:border-emerald-300/70 hover:bg-emerald-500/20",
+  },
+];
+
+function LoginForm() {
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const nextPath = searchParams.get("next");
+
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
+  const [rememberMe, setRememberMe] = useState(true);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  async function handleSubmit(e: FormEvent<HTMLFormElement>) {
-    e.preventDefault();
+  async function submitLogin(
+    e?: React.FormEvent,
+    override?: { email: string; password: string },
+  ) {
+    if (e) e.preventDefault();
     setError(null);
-
-    if (!email.trim() || !password) {
-      setError("Vui lòng nhập đầy đủ email và mật khẩu.");
-      return;
-    }
-
     setLoading(true);
     try {
       const res = await fetch("/api/auth/login", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email: email.trim(), password }),
+        body: JSON.stringify({
+          email: override?.email ?? email,
+          password: override?.password ?? password,
+        }),
       });
-
-      const data = (await res.json().catch(() => null)) as {
+      const json = (await res.json()) as {
+        success: boolean;
         error?: string;
-        message?: string;
-        user?: { role?: string };
-      } | null;
-
-      if (res.status === 404 || res.status === 405) {
-        setError("Endpoint /api/auth/login chưa được merge từ SV1 trên nhánh hiện tại.");
+        data?: { user?: { role: string } };
+      };
+      if (!res.ok || !json.success) {
+        setError(json.error || "Đăng nhập thất bại.");
+        setLoading(false);
         return;
       }
 
-      if (!res.ok) {
-        setError(data?.error || data?.message || "Email hoặc mật khẩu không chính xác.");
-        return;
-      }
-
-      if (data?.user?.role === "ADMIN") {
+      const role = json.data?.user?.role;
+      if (nextPath) {
+        router.push(nextPath);
+      } else if (role === "ADMIN") {
         router.push("/admin/dashboard");
+      } else if (role === "STAFF") {
+        router.push("/admin/operations");
       } else {
-        router.push("/");
+        router.push("/account");
       }
       router.refresh();
     } catch {
-      setError("Không thể kết nối máy chủ xác thực. Vui lòng thử lại.");
-    } finally {
+      setError("Không kết nối được tới máy chủ.");
       setLoading(false);
     }
   }
 
   return (
-    <div className="relative flex min-h-[calc(100dvh-4rem)] items-center justify-center overflow-hidden px-4 py-10">
-      <img
+    <div className="relative flex min-h-[calc(100svh-4rem)] w-full items-center justify-center overflow-hidden bg-slate-950 px-4 py-10 sm:py-12">
+      {/* Full-bleed dark moody mechanical keyboard / PC desk backdrop */}
+      <Image
         src="/images/banners/login-glass-bg.jpg"
-        alt="Không gian TechForge PC"
-        className="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-35"
+        alt=""
+        fill
+        priority
+        sizes="100vw"
+        aria-hidden="true"
+        className="pointer-events-none scale-[1.03] object-cover object-center"
       />
-      <div className="pointer-events-none absolute inset-0 bg-gradient-to-br from-slate-950/90 via-slate-950/75 to-rose-950/40" />
 
-      <div className="relative z-10 w-full max-w-md rounded-3xl border border-white/15 bg-slate-900/75 p-6 text-white shadow-2xl backdrop-blur-xl sm:p-8">
-        <div className="flex items-center gap-3">
-          <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-rose-600 text-white shadow-lg shadow-rose-600/30">
-            <Cpu className="h-5 w-5" />
-          </span>
-          <div>
-            <p className="font-mono text-[11px] uppercase tracking-wider text-rose-300">
-              TechForge Account
-            </p>
-            <h1 className="text-xl font-bold tracking-tight text-white">
-              Đăng nhập
-            </h1>
+      {/* Cinematic dual-tone blue/rose tech vignette for crisp frosted glass */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 bg-gradient-to-b from-slate-950/45 via-slate-950/25 to-slate-950/65"
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0"
+        style={{
+          background:
+            "radial-gradient(circle at 22% 28%, rgba(56,189,248,0.28), transparent 46%), radial-gradient(circle at 80% 62%, rgba(225,29,72,0.30), transparent 48%)",
+        }}
+      />
+
+      {/* Back to Store Floating Glass Pill */}
+      <Link
+        href="/"
+        className="absolute top-4 left-4 z-10 inline-flex items-center gap-1.5 rounded-full border border-white/25 bg-white/10 px-3.5 py-1.5 text-xs font-medium text-white backdrop-blur-md transition-all hover:border-white/50 hover:bg-white/20 sm:top-6 sm:left-6"
+      >
+        <ArrowLeft className="h-3.5 w-3.5" />
+        Về trang chủ
+      </Link>
+
+      {/* Centered Frosted Glassmorphism Card */}
+      <div className="relative z-10 w-full max-w-[420px] overflow-hidden rounded-[30px] border border-white/30 bg-white/[0.13] p-7 text-white shadow-[0_28px_90px_-14px_rgba(15,23,42,0.72)] ring-1 ring-inset ring-white/20 backdrop-blur-2xl sm:p-9">
+        {/* Top inner glass specular highlight */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-8 top-0 h-px bg-gradient-to-r from-transparent via-white/75 to-transparent"
+        />
+
+        {/* Brand Mark & Greeting */}
+        <div className="flex flex-col items-center text-center">
+          <div className="flex h-16 w-16 items-center justify-center rounded-2xl border border-white/25 bg-white/10 shadow-[inset_0_1px_0_rgba(255,255,255,0.35)] backdrop-blur-md">
+            <TechForgeMark size={44} tone="glass" />
           </div>
+          <h1 className="mt-4 text-[28px] font-bold tracking-[-0.025em] text-white drop-shadow-[0_2px_10px_rgba(0,0,0,0.22)] sm:text-[31px]">
+            Welcome Back
+          </h1>
+          <p className="mt-1 text-[13.5px] text-white/80">
+            Đăng nhập để tiếp tục hành trình Build PC cùng TechForge.
+          </p>
         </div>
 
-        <p className="mt-3 text-xs leading-relaxed text-slate-300">
-          Truy cập cấu hình Build PC đã lưu, voucher remarketing theo phân khúc và lịch sử đơn hàng.
-        </p>
-
-        {error && (
-          <div
-            role="alert"
-            className="mt-4 rounded-xl border border-rose-500/40 bg-rose-500/15 px-3.5 py-2.5 text-xs font-medium text-rose-200"
-          >
-            {error}
-          </div>
-        )}
-
-        <form onSubmit={handleSubmit} className="mt-5 space-y-4">
-          <div>
-            <label htmlFor="login-email" className="block text-xs font-semibold text-slate-200">
-              Email
+        {/* Form */}
+        <form onSubmit={(e) => void submitLogin(e)} className="mt-7 space-y-3.5">
+          <div className="relative">
+            <label htmlFor="email" className="sr-only">
+              Địa chỉ email
             </label>
-            <div className="relative mt-1.5">
-              <Mail className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-slate-400" />
-              <input
-                id="login-email"
-                type="email"
-                autoComplete="email"
-                required
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                placeholder="sinhvien@techforge.vn"
-                className="w-full rounded-xl border border-white/15 bg-slate-950/70 py-2.5 pr-3.5 pl-10 text-sm text-white placeholder:text-slate-500 focus:border-rose-500 focus:outline-none focus:ring-2 focus:ring-rose-500/30"
-              />
-            </div>
+            <Mail className="pointer-events-none absolute top-1/2 left-4 h-4 w-4 -translate-y-1/2 text-white/75" />
+            <input
+              id="email"
+              type="email"
+              autoComplete="email"
+              required
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              placeholder="Địa chỉ email"
+              className="w-full rounded-xl border border-white/25 bg-white/[0.08] py-3 pr-4 pl-11 text-[14px] text-white placeholder:text-white/65 outline-none backdrop-blur-md transition-all focus:border-white/65 focus:bg-white/[0.16] focus:ring-2 focus:ring-white/20"
+            />
           </div>
 
-          <div>
-            <label htmlFor="login-password" className="block text-xs font-semibold text-slate-200">
+          <div className="relative">
+            <label htmlFor="password" className="sr-only">
               Mật khẩu
             </label>
-            <div className="relative mt-1.5">
-              <Lock className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-slate-400" />
-              <input
-                id="login-password"
-                type={showPassword ? "text" : "password"}
-                autoComplete="current-password"
-                required
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                placeholder="••••••••"
-                className="w-full rounded-xl border border-white/15 bg-slate-950/70 py-2.5 pr-10 pl-10 text-sm text-white placeholder:text-slate-500 focus:border-rose-500 focus:outline-none focus:ring-2 focus:ring-rose-500/30"
-              />
-              <button
-                type="button"
-                onClick={() => setShowPassword((v) => !v)}
-                aria-label={showPassword ? "Ẩn mật khẩu" : "Hiện mật khẩu"}
-                className="absolute top-1/2 right-2.5 -translate-y-1/2 rounded-lg p-1 text-slate-400 hover:bg-white/10 hover:text-white"
-              >
-                {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-              </button>
-            </div>
+            <Lock className="pointer-events-none absolute top-1/2 left-4 h-4 w-4 -translate-y-1/2 text-white/75" />
+            <input
+              id="password"
+              type={showPassword ? "text" : "password"}
+              autoComplete="current-password"
+              required
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              placeholder="Mật khẩu"
+              className="w-full rounded-xl border border-white/25 bg-white/[0.08] py-3 pr-11 pl-11 text-[14px] text-white placeholder:text-white/65 outline-none backdrop-blur-md transition-all focus:border-white/65 focus:bg-white/[0.16] focus:ring-2 focus:ring-white/20"
+            />
+            <button
+              type="button"
+              aria-label={showPassword ? "Ẩn mật khẩu" : "Hiện mật khẩu"}
+              onClick={() => setShowPassword((prev) => !prev)}
+              className="absolute top-1/2 right-3 -translate-y-1/2 rounded-lg p-1 text-white/75 transition-colors hover:bg-white/10 hover:text-white"
+            >
+              {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+            </button>
           </div>
 
+          {/* Remember Me & Forgot Password */}
+          <div className="flex items-center justify-between pt-0.5 text-[12.5px]">
+            <label className="group flex cursor-pointer items-center gap-2 select-none text-white/85">
+              <input
+                type="checkbox"
+                checked={rememberMe}
+                onChange={(e) => setRememberMe(e.target.checked)}
+                className="sr-only"
+              />
+              <span
+                className={`flex h-4 w-4 items-center justify-center rounded border transition-all ${
+                  rememberMe
+                    ? "border-white bg-white text-[#0F172A]"
+                    : "border-white/45 bg-white/10 text-transparent group-hover:border-white/80"
+                }`}
+              >
+                <Check className="h-3 w-3 stroke-[3]" />
+              </span>
+              Ghi nhớ đăng nhập
+            </label>
+            <button
+              type="button"
+              onClick={() =>
+                toast.info("Tài khoản Demo dùng chung mật khẩu: 123456 (chọn nhanh bên dưới).")
+              }
+              className="text-white/85 transition-colors hover:text-white hover:underline"
+            >
+              Quên mật khẩu?
+            </button>
+          </div>
+
+          {error && (
+            <div className="rounded-xl border border-rose-300/45 bg-rose-950/55 px-3.5 py-2.5 text-xs font-medium text-rose-100 backdrop-blur-md">
+              {error}
+            </div>
+          )}
+
+          {/* Solid White Pill Primary Button */}
           <button
             type="submit"
             disabled={loading}
-            className="flex w-full items-center justify-center gap-2 rounded-xl bg-rose-600 px-4 py-2.5 text-sm font-semibold text-white shadow-lg shadow-rose-600/25 transition hover:bg-rose-500 disabled:cursor-not-allowed disabled:opacity-60"
+            className="group relative mt-1 flex h-12 w-full items-center justify-center rounded-full bg-white px-6 text-[14.5px] font-semibold text-[#0F172A] shadow-[0_12px_32px_rgba(0,0,0,0.28)] transition-all duration-200 hover:bg-white/95 hover:shadow-[0_16px_40px_rgba(255,255,255,0.24)] active:scale-[0.98] disabled:opacity-65"
           >
-            {loading ? "Đang xác thực..." : "Đăng nhập"}
-            <ArrowRight className="h-4 w-4" />
+            <span className="inline-flex items-center gap-2">
+              {loading && <Loader2 className="h-4 w-4 animate-spin" />}
+              {loading ? "Đang xác thực..." : "Đăng nhập"}
+            </span>
+            {!loading && (
+              <ArrowRight className="absolute right-5 h-4 w-4 text-[#0F172A] transition-transform duration-200 group-hover:translate-x-1" />
+            )}
           </button>
         </form>
 
-        <div className="mt-6 flex items-center justify-between border-t border-white/10 pt-4 text-xs text-slate-300">
-          <span className="inline-flex items-center gap-1.5 text-slate-400">
-            <ShieldCheck className="h-3.5 w-3.5 text-emerald-400" />
-            Session HttpOnly
-          </span>
-          <Link href="/register" className="font-semibold text-rose-300 hover:text-rose-200">
-            Tạo tài khoản mới →
-          </Link>
+        {/* Divider */}
+        <div className="mt-6 flex items-center gap-3 text-[11.5px] text-white/75">
+          <span className="h-px flex-1 bg-white/25" />
+          <span>Hoặc đăng nhập Demo nhanh</span>
+          <span className="h-px flex-1 bg-white/25" />
         </div>
+
+        {/* 3 Frosted Glass Quick-Demo Buttons */}
+        <div className="mt-3.5 grid grid-cols-3 gap-2.5">
+          {DEMO_ACCOUNTS.map((acc) => {
+            const Icon = acc.icon;
+            return (
+              <button
+                key={acc.email}
+                type="button"
+                disabled={loading}
+                onClick={() => {
+                  setEmail(acc.email);
+                  setPassword(acc.password);
+                  void submitLogin(undefined, acc);
+                }}
+                title={`${acc.email} / ${acc.password} — ${acc.roleHint}`}
+                className={`group flex flex-col items-center justify-center gap-1 rounded-2xl border border-white/25 bg-white/[0.10] px-2 py-2.5 text-white backdrop-blur-md transition-all duration-150 active:scale-[0.96] disabled:opacity-60 ${acc.glowHover}`}
+              >
+                <Icon className={`h-4 w-4 transition-transform group-hover:scale-110 ${acc.iconTint}`} />
+                <span className="text-[12px] font-semibold leading-none">{acc.label}</span>
+                <span className="text-[9.5px] leading-none text-white/70">{acc.roleHint}</span>
+              </button>
+            );
+          })}
+        </div>
+
+        {/* Switch to Register */}
+        <p className="mt-6 text-center text-[13px] text-white/80">
+          Chưa có tài khoản?{" "}
+          <Link
+            href="/register"
+            className="font-semibold text-white underline-offset-4 transition-colors hover:underline"
+          >
+            Đăng ký ngay
+          </Link>
+        </p>
       </div>
     </div>
+  );
+}
+
+export default function LoginPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="flex min-h-[calc(100svh-4rem)] items-center justify-center bg-slate-950 px-4">
+          <div className="h-[520px] w-full max-w-[420px] animate-pulse rounded-[30px] border border-white/20 bg-white/10 backdrop-blur-xl" />
+        </div>
+      }
+    >
+      <LoginForm />
+    </Suspense>
   );
 }

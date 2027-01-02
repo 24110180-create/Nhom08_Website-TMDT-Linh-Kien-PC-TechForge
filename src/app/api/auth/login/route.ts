@@ -8,11 +8,17 @@ import {
   apiUnauthorized,
   apiValidationError,
 } from "@/lib/api-response";
-import { setAuthCookie, signAuthToken, verifyPassword } from "@/lib/auth";
+import { recordAuditLog } from "@/lib/audit";
+import {
+  LOCK_DURATION_MINUTES,
+  MAX_FAILED_LOGIN_ATTEMPTS,
+  setAuthCookie,
+  signAuthToken,
+  verifyPassword,
+} from "@/lib/auth";
 import prisma from "@/lib/prisma";
 import { checkRateLimit } from "@/lib/rate-limit";
 import { getClientIp, verifySameOrigin } from "@/lib/security";
-import { recordSecurityEvent } from "@/lib/security-log";
 
 const loginSchema = z.object({
   email: z.string().trim().email("Email không hợp lệ."),
@@ -26,13 +32,14 @@ export async function POST(request: NextRequest) {
     }
 
     const ip = getClientIp(request);
-    const rate = await checkRateLimit(`login:${ip}`, 8, 60);
+    const rate = await checkRateLimit(`login:${ip}`, 15, 60);
     if (!rate.allowed) {
-      await recordSecurityEvent({
-        eventType: "RATE_LIMIT_EXCEEDED",
-        severity: "HIGH",
+      await recordAuditLog({
+        action: "LOGIN_RATE_LIMITED",
+        targetResource: "/api/auth/login",
         request,
-        details: { endpoint: "/api/auth/login", limit: rate.limit },
+        status: "WARNING",
+        details: `IP ${ip} vượt ngưỡng đăng nhập (${rate.limit}/phút)`,
       });
       return apiRateLimited("Bạn đã thử đăng nhập quá nhiều lần. Vui lòng thử lại sau 1 phút.");
     }
@@ -47,34 +54,87 @@ export async function POST(request: NextRequest) {
     const user = await prisma.user.findUnique({ where: { email } });
 
     if (!user) {
-      await recordSecurityEvent({
-        eventType: "LOGIN_FAILED",
-        severity: "MEDIUM",
+      await recordAuditLog({
+        action: "LOGIN_FAILED",
+        targetResource: "/api/auth/login",
         request,
-        details: { email, reason: "USER_NOT_FOUND" },
+        status: "FAILURE",
+        details: `Email không tồn tại: ${email}`,
       });
       return apiUnauthorized("Email hoặc mật khẩu không chính xác.");
     }
 
-    if (!user.isActive) {
-      return apiForbidden("Tài khoản của bạn hiện đang bị khóa.");
-    }
-
-    const passwordOk = await verifyPassword(parsed.data.password, user.passwordHash);
-    if (!passwordOk) {
-      await recordSecurityEvent({
+    // Chặn tài khoản đang bị khóa tạm thời do đăng nhập sai >= 5 lần
+    if (user.lockedUntil && user.lockedUntil.getTime() > Date.now()) {
+      const minutesLeft = Math.ceil((user.lockedUntil.getTime() - Date.now()) / 60_000);
+      await recordAuditLog({
         userId: user.id,
-        eventType: "LOGIN_FAILED",
-        severity: "MEDIUM",
+        role: user.role,
+        action: "LOGIN_BLOCKED_LOCKED",
+        targetResource: "/api/auth/login",
         request,
-        details: { email, reason: "WRONG_PASSWORD" },
+        status: "WARNING",
+        details: `Tài khoản ${email} đang bị khóa còn ${minutesLeft} phút`,
       });
-      return apiUnauthorized("Email hoặc mật khẩu không chính xác.");
+      return apiForbidden(
+        `Tài khoản đang bị tạm khóa do nhập sai nhiều lần. Vui lòng thử lại sau ${minutesLeft} phút.`,
+      );
     }
+
+    const ok = await verifyPassword(parsed.data.password, user.passwordHash);
+    if (!ok) {
+      const nextAttempts = user.failedLoginAttempts + 1;
+      const shouldLock = nextAttempts >= MAX_FAILED_LOGIN_ATTEMPTS;
+
+      await prisma.user.update({
+        where: { id: user.id },
+        data: {
+          failedLoginAttempts: nextAttempts,
+          lockedUntil: shouldLock
+            ? new Date(Date.now() + LOCK_DURATION_MINUTES * 60_000)
+            : null,
+        },
+      });
+
+      await recordAuditLog({
+        userId: user.id,
+        role: user.role,
+        action: shouldLock ? "ACCOUNT_LOCKED" : "LOGIN_FAILED",
+        targetResource: "/api/auth/login",
+        request,
+        status: "FAILURE",
+        details: `Sai mật khẩu lần ${nextAttempts} cho ${email}${shouldLock ? ` — khóa ${LOCK_DURATION_MINUTES} phút` : ""}`,
+      });
+
+      return apiUnauthorized(
+        shouldLock
+          ? `Bạn đã nhập sai ${MAX_FAILED_LOGIN_ATTEMPTS} lần. Tài khoản bị khóa tạm ${LOCK_DURATION_MINUTES} phút.`
+          : "Email hoặc mật khẩu không chính xác.",
+      );
+    }
+
+    // Reset bộ đếm lỗi khi đăng nhập thành công
+    if (user.failedLoginAttempts > 0 || user.lockedUntil) {
+      await prisma.user.update({
+        where: { id: user.id },
+        data: { failedLoginAttempts: 0, lockedUntil: null },
+      });
+    }
+
+    await recordAuditLog({
+      userId: user.id,
+      role: user.role,
+      action: "LOGIN_SUCCESS",
+      targetResource: "/api/auth/login",
+      request,
+      status: "SUCCESS",
+      details: `Đăng nhập thành công (${user.role}): ${user.email}`,
+    });
 
     const token = signAuthToken({
       sub: user.id,
       email: user.email,
+      fullName: user.fullName,
       role: user.role,
     });
 
@@ -87,7 +147,7 @@ export async function POST(request: NextRequest) {
         role: user.role,
       },
     });
-    setAuthCookie(response, token);
+    setAuthCookie(response, token, request);
     return response;
   } catch {
     return apiServerError("Không thể đăng nhập lúc này.");

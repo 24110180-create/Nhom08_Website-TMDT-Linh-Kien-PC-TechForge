@@ -1,179 +1,278 @@
 import fs from "node:fs";
 import path from "node:path";
-import crypto from "node:crypto";
-import sharp from "sharp";
 
-const ROOT = process.cwd();
-const PRODUCTS_DIR = path.join(ROOT, "public", "images", "products");
-const BANNERS_DIR = path.join(ROOT, "public", "images", "banners");
-const MANIFEST_PATH = path.join(ROOT, "public", "images", "MANIFEST.json");
-
-const CATEGORIES = [
-  "CPU",
-  "MAINBOARD",
-  "RAM",
-  "VGA",
-  "SSD",
-  "PSU",
-  "CASE",
-  "COOLER",
-  "MONITOR",
-  "KEYBOARD",
-  "MOUSE",
-] as const;
-
-const BANNERS = [
-  "banner-hero.jpg",
-  "banner-build-pc.jpg",
-  "banner-flash-sale.jpg",
-  "banner-campaign-gaming.jpg",
-  "login-glass-bg.jpg",
-  "register-glass-bg.jpg",
-] as const;
-
-function md5(buf: Buffer): string {
-  return crypto.createHash("md5").update(buf).digest("hex");
+interface ImageSpec {
+  target: string; // relative to public/images/
+  queries: string[];
+  fallbackLocal?: string;
 }
 
-function ensureDirs(): void {
-  fs.mkdirSync(PRODUCTS_DIR, { recursive: true });
-  fs.mkdirSync(BANNERS_DIR, { recursive: true });
+const IMAGE_SPECS: ImageSpec[] = [
+  // --- CPU (4) ---
+  { target: "products/cpu-intel.jpg", queries: ["Intel Core CPU", "Intel processor"], fallbackLocal: "products/cpu.jpg" },
+  { target: "products/cpu-amd.jpg", queries: ["AMD Ryzen CPU", "AMD processor"], fallbackLocal: "products/cpu.jpg" },
+  { target: "products/cpu-ryzen-x3d.jpg", queries: ["AMD CPU socket", "Ryzen processor", "microprocessor silicon"], fallbackLocal: "products/cpu.jpg" },
+  { target: "products/cpu-ultra.jpg", queries: ["Intel i7 CPU", "LGA CPU socket", "desktop processor"], fallbackLocal: "products/cpu.jpg" },
+
+  // --- MAINBOARD (4) ---
+  { target: "products/main-asus.jpg", queries: ["ASUS motherboard", "ATX motherboard"], fallbackLocal: "products/mainboard.jpg" },
+  { target: "products/main-msi.jpg", queries: ["MSI motherboard", "PC motherboard"], fallbackLocal: "products/mainboard.jpg" },
+  { target: "products/main-gigabyte.jpg", queries: ["Gigabyte motherboard", "gaming motherboard"], fallbackLocal: "products/mainboard.jpg" },
+  { target: "products/main-b650.jpg", queries: ["computer motherboard", "motherboard DDR4 DDR5"], fallbackLocal: "products/mainboard.jpg" },
+
+  // --- RAM (3) ---
+  { target: "products/ram-rgb.jpg", queries: ["RAM module desktop", "DDR4 RAM", "computer memory DIMM"], fallbackLocal: "products/ram.jpg" },
+  { target: "products/ram-ddr4.jpg", queries: ["DDR4 SDRAM", "memory module computer"], fallbackLocal: "products/ram.jpg" },
+  { target: "products/ram-ddr5.jpg", queries: ["DDR5 RAM", "DDR5 memory"], fallbackLocal: "products/ram.jpg" },
+
+  // --- VGA (4) ---
+  { target: "products/vga-rtx.jpg", queries: ["GeForce RTX", "Nvidia graphics card"], fallbackLocal: "products/vga.jpg" },
+  { target: "products/vga-rtx-pro.jpg", queries: ["graphics card fan", "RTX GPU"], fallbackLocal: "products/vga.jpg" },
+  { target: "products/vga-amd.jpg", queries: ["Radeon graphics card", "AMD GPU"], fallbackLocal: "products/vga.jpg" },
+  { target: "products/vga-white.jpg", queries: ["video card PCIe", "computer graphics card"], fallbackLocal: "products/vga.jpg" },
+
+  // --- SSD (3) ---
+  { target: "products/ssd-nvme.jpg", queries: ["NVMe SSD", "M.2 SSD"], fallbackLocal: "products/ssd.jpg" },
+  { target: "products/ssd-samsung.jpg", queries: ["Samsung SSD", "solid state drive M.2"], fallbackLocal: "products/ssd.jpg" },
+  { target: "products/ssd-wd.jpg", queries: ["M.2 solid state drive", "PCIe SSD"], fallbackLocal: "products/ssd.jpg" },
+
+  // --- PSU (2) ---
+  { target: "products/psu.jpg", queries: ["ATX power supply", "computer power supply"], fallbackLocal: "products/psu.jpg" },
+  { target: "products/psu-modular.jpg", queries: ["power supply unit PC", "modular power supply"], fallbackLocal: "products/psu.jpg" },
+
+  // --- CASE (3) ---
+  { target: "products/case-pc.jpg", queries: ["computer case gaming", "PC tower"], fallbackLocal: "products/case.jpg" },
+  { target: "products/case-mesh.jpg", queries: ["desktop computer case", "ATX tower case"], fallbackLocal: "products/case.jpg" },
+  { target: "products/case-fishtank.jpg", queries: ["gaming PC RGB", "custom PC build"], fallbackLocal: "products/case.jpg" },
+
+  // --- COOLER (2) ---
+  { target: "products/cooler-air.jpg", queries: ["CPU cooler", "CPU heatsink fan"], fallbackLocal: "products/cooler.jpg" },
+  { target: "products/cooler-aio.jpg", queries: ["water cooling PC", "computer liquid cooling"], fallbackLocal: "products/cooler.jpg" },
+
+  // --- MONITOR (2) ---
+  { target: "products/monitor.jpg", queries: ["computer monitor", "LCD monitor desk"], fallbackLocal: "banners/banner-hero.jpg" },
+  { target: "products/monitor-ultragear.jpg", queries: ["widescreen monitor", "gaming monitor"], fallbackLocal: "banners/banner-hero.jpg" },
+
+  // --- KEYBOARD (2) ---
+  { target: "products/keyboard.jpg", queries: ["mechanical keyboard", "RGB keyboard"], fallbackLocal: "banners/banner-hero.jpg" },
+  { target: "products/keyboard-custom.jpg", queries: ["computer keyboard keys", "gaming keyboard"], fallbackLocal: "banners/banner-hero.jpg" },
+
+  // --- MOUSE (2) ---
+  { target: "products/mouse.jpg", queries: ["computer mouse", "optical mouse"], fallbackLocal: "products/mouse-wireless.jpg" },
+  { target: "products/mouse-wireless.jpg", queries: ["gaming mouse", "wireless mouse"], fallbackLocal: "products/mouse.jpg" },
+
+  // --- BANNERS (4 Gaming Setup / Tech Desk) ---
+  { target: "banners/banner-hero.jpg", queries: ["gaming setup", "dual monitor desk", "esports computer"], fallbackLocal: "products/vga.jpg" },
+  { target: "banners/banner-build-pc.jpg", queries: ["custom PC interior", "computer hardware desk", "assembling computer"], fallbackLocal: "products/mainboard.jpg" },
+  { target: "banners/banner-flash-sale.jpg", queries: ["LAN party computers", "RGB gaming PC", "gaming room"], fallbackLocal: "products/case.jpg" },
+  { target: "banners/banner-campaign-gaming.jpg", queries: ["computer workstation desk", "multi monitor workstation"], fallbackLocal: "products/cooler.jpg" },
+];
+
+const USER_AGENT = "TechForgePC-StudentProject/1.0 (https://github.com/24110180-create)";
+const IMAGES_ROOT = path.join(process.cwd(), "public", "images");
+const MANIFEST_PATH = path.join(IMAGES_ROOT, "MANIFEST.json");
+
+const usedUrls = new Set<string>();
+
+interface ManifestItem {
+  target: string;
+  status: "downloaded" | "existing" | "fallback";
+  bytes: number;
+  source: string;
 }
 
-async function buildUniquePlaceholder(
-  index: number,
-  label: string,
-  width: number,
-  height: number,
-  quality: number
-): Promise<Buffer> {
-  const hue = (index * 47) % 360;
-  const svg = Buffer.from(
-    `<svg width="${width}" height="${height}" xmlns="http://www.w3.org/2000/svg">
-      <defs>
-        <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0%" stop-color="hsl(${hue}, 24%, 14%)"/>
-          <stop offset="100%" stop-color="hsl(${(hue + 35) % 360}, 32%, 26%)"/>
-        </linearGradient>
-      </defs>
-      <rect width="100%" height="100%" fill="url(#g)"/>
-      <circle cx="${Math.round(width * 0.78)}" cy="${Math.round(height * 0.28)}" r="${Math.round(Math.min(width, height) * 0.22)}" fill="rgba(225,29,72,0.22)"/>
-      <text x="48" y="${Math.round(height * 0.52)}" fill="#F8FAFC" font-family="Arial, sans-serif" font-size="36" font-weight="700">${label}</text>
-      <text x="48" y="${Math.round(height * 0.62)}" fill="#CBD5E1" font-family="Arial, sans-serif" font-size="22">#${String(index).padStart(2, "0")} • TechForge PC</text>
-    </svg>`
+interface WikiPage {
+  title?: string;
+  imageinfo?: Array<{
+    url?: string;
+    thumburl?: string;
+    mime?: string;
+    width?: number;
+    height?: number;
+  }>;
+}
+
+function isValidImageBuffer(buf: Buffer): boolean {
+  if (buf.byteLength < 8_000) return false;
+  const isJpeg = buf[0] === 0xff && buf[1] === 0xd8 && buf[2] === 0xff;
+  const isPng =
+    buf[0] === 0x89 && buf[1] === 0x50 && buf[2] === 0x4e && buf[3] === 0x47;
+  const isWebp =
+    buf.slice(0, 4).toString("ascii") === "RIFF" &&
+    buf.slice(8, 12).toString("ascii") === "WEBP";
+  return isJpeg || isPng || isWebp;
+}
+
+async function fetchWithRetry(url: string, attempts = 2): Promise<Response | null> {
+  for (let i = 0; i < attempts; i++) {
+    try {
+      const res = await fetch(url, {
+        headers: {
+          "User-Agent": USER_AGENT,
+          Accept: "*/*",
+        },
+        signal: AbortSignal.timeout(15_000),
+      });
+      if (res.ok) return res;
+      if (res.status === 429) {
+        await new Promise((r) => setTimeout(r, 2500 * (i + 1)));
+      }
+    } catch {
+      await new Promise((r) => setTimeout(r, 800));
+    }
+  }
+  return null;
+}
+
+async function searchWikimediaCandidates(query: string): Promise<Array<{ title: string; url: string }>> {
+  const apiUrl = new URL("https://commons.wikimedia.org/w/api.php");
+  apiUrl.searchParams.set("action", "query");
+  apiUrl.searchParams.set("generator", "search");
+  apiUrl.searchParams.set("gsrnamespace", "6");
+  apiUrl.searchParams.set("gsrlimit", "20");
+  apiUrl.searchParams.set("gsrsearch", `${query} filetype:bitmap`);
+  apiUrl.searchParams.set("prop", "imageinfo");
+  apiUrl.searchParams.set("iiprop", "url|mime|size");
+  apiUrl.searchParams.set("iiurlwidth", "900");
+  apiUrl.searchParams.set("format", "json");
+
+  const res = await fetchWithRetry(apiUrl.toString(), 2);
+  if (!res) return [];
+
+  const json = (await res.json()) as { query?: { pages?: Record<string, WikiPage> } };
+  const pages = Object.values(json.query?.pages ?? {});
+  const results: Array<{ title: string; url: string }> = [];
+
+  for (const page of pages) {
+    const info = page.imageinfo?.[0];
+    const title = page.title ?? "";
+    if (!info) continue;
+    if (info.mime !== "image/jpeg" && info.mime !== "image/png") continue;
+    if ((info.width ?? 0) < 400 || (info.height ?? 0) < 280) continue;
+
+    const lower = title.toLowerCase();
+    if (
+      lower.includes("logo") ||
+      lower.includes("diagram") ||
+      lower.includes("schematic") ||
+      lower.includes("icon") ||
+      lower.includes("chart") ||
+      lower.includes("screenshot") ||
+      lower.includes("map")
+    ) {
+      continue;
+    }
+
+    const downloadUrl = info.url || info.thumburl;
+    if (!downloadUrl || usedUrls.has(downloadUrl)) continue;
+    results.push({ title, url: downloadUrl });
+  }
+
+  return results;
+}
+
+async function main() {
+  fs.mkdirSync(path.join(IMAGES_ROOT, "products"), { recursive: true });
+  fs.mkdirSync(path.join(IMAGES_ROOT, "banners"), { recursive: true });
+
+  // Nạp lại danh sách ảnh đã tải thật trước đó để không tải lặp
+  const prevDownloaded = new Map<string, ManifestItem>();
+  if (fs.existsSync(MANIFEST_PATH)) {
+    try {
+      const prev = JSON.parse(fs.readFileSync(MANIFEST_PATH, "utf8")) as {
+        items?: ManifestItem[];
+      };
+      for (const item of prev.items ?? []) {
+        if (item.status === "downloaded") {
+          prevDownloaded.set(item.target, item);
+          usedUrls.add(item.source);
+        }
+      }
+    } catch {
+      // ignore corrupted manifest
+    }
+  }
+
+  const manifest: ManifestItem[] = [];
+
+  for (const spec of IMAGE_SPECS) {
+    const destPath = path.join(IMAGES_ROOT, spec.target);
+    const cached = prevDownloaded.get(spec.target);
+    if (cached && fs.existsSync(destPath)) {
+      manifest.push({ ...cached, status: "existing" });
+      console.log(`[EXISTING] ${spec.target} (${Math.round(cached.bytes / 1024)} KB)`);
+      continue;
+    }
+
+    let gotReal = false;
+    for (const query of spec.queries) {
+      const candidates = await searchWikimediaCandidates(query);
+      for (const candidate of candidates.slice(0, 6)) {
+        const res = await fetchWithRetry(candidate.url, 2);
+        if (!res) continue;
+        const buf = Buffer.from(await res.arrayBuffer());
+        if (!isValidImageBuffer(buf) || buf.byteLength > 4_500_000) continue;
+
+        fs.writeFileSync(destPath, buf);
+        usedUrls.add(candidate.url);
+        manifest.push({
+          target: spec.target,
+          status: "downloaded",
+          bytes: buf.byteLength,
+          source: candidate.url,
+        });
+        console.log(`[DOWNLOADED] ${spec.target} (${Math.round(buf.byteLength / 1024)} KB)`);
+        gotReal = true;
+        break;
+      }
+      if (gotReal) break;
+      await new Promise((r) => setTimeout(r, 450));
+    }
+
+    if (!gotReal && spec.fallbackLocal) {
+      const fbPath = path.join(IMAGES_ROOT, spec.fallbackLocal);
+      if (fs.existsSync(fbPath)) {
+        const fbBuf = fs.readFileSync(fbPath);
+        fs.writeFileSync(destPath, fbBuf);
+        manifest.push({
+          target: spec.target,
+          status: "fallback",
+          bytes: fbBuf.byteLength,
+          source: `fallback:${spec.fallbackLocal}`,
+        });
+        console.log(`[FALLBACK] ${spec.target} (${Math.round(fbBuf.byteLength / 1024)} KB)`);
+      }
+    }
+
+    await new Promise((r) => setTimeout(r, 550));
+  }
+
+  fs.writeFileSync(
+    MANIFEST_PATH,
+    JSON.stringify(
+      {
+        generatedAt: new Date().toISOString(),
+        totalAssets: manifest.length,
+        downloaded: manifest.filter((m) => m.status === "downloaded").length,
+        existing: manifest.filter((m) => m.status === "existing").length,
+        fallback: manifest.filter((m) => m.status === "fallback").length,
+        items: manifest,
+      },
+      null,
+      2,
+    ),
+    "utf8",
   );
 
-  return sharp(svg)
-    .resize(width, height, { fit: "cover" })
-    .jpeg({ quality, mozjpeg: true })
-    .toBuffer();
-}
-
-async function optimizeExistingIfNeeded(filePath: string, maxDim: number, quality: number): Promise<Buffer> {
-  const raw = fs.readFileSync(filePath);
-  const meta = await sharp(raw).metadata();
-  const tooLarge = raw.length > 300 * 1024;
-  const overDim = (meta.width ?? 0) > maxDim || (meta.height ?? 0) > maxDim;
-
-  if (!tooLarge && !overDim && meta.format === "jpeg") {
-    return raw;
-  }
-  return sharp(raw)
-    .resize({ width: maxDim, height: maxDim, fit: "inside", withoutEnlargement: true })
-    .jpeg({ quality, mozjpeg: true })
-    .toBuffer();
-}
-
-async function main(): Promise<void> {
-  ensureDirs();
-
-  const seenMd5 = new Set<string>();
-  const productsManifest: Array<{
-    index: number;
-    category: string;
-    file: string;
-    md5: string;
-    bytes: number;
-  }> = [];
-
-  for (let i = 1; i <= 75; i++) {
-    const category = CATEGORIES[(i - 1) % CATEGORIES.length];
-    const fileName = `sp-${String(i).padStart(2, "0")}-${category.toLowerCase()}.jpg`;
-    const outPath = path.join(PRODUCTS_DIR, fileName);
-
-    let buf: Buffer;
-    if (fs.existsSync(outPath)) {
-      buf = await optimizeExistingIfNeeded(outPath, 960, 82);
-    } else {
-      buf = await buildUniquePlaceholder(i, `${category} SKU-${i}`, 960, 960, 82);
-    }
-
-    let hash = md5(buf);
-    let salt = 1;
-    while (seenMd5.has(hash)) {
-      buf = await buildUniquePlaceholder(i * 100 + salt, `${category} #${i}-${salt}`, 960, 960, 80);
-      hash = md5(buf);
-      salt++;
-    }
-    seenMd5.add(hash);
-
-    fs.writeFileSync(outPath, buf);
-    productsManifest.push({
-      index: i,
-      category,
-      file: `/images/products/${fileName}`,
-      md5: hash,
-      bytes: buf.length,
-    });
+  const missing = IMAGE_SPECS.filter((s) => {
+    const p = path.join(IMAGES_ROOT, s.target);
+    return !fs.existsSync(p) || fs.statSync(p).size === 0;
+  });
+  if (missing.length > 0) {
+    throw new Error(`Thiếu/rỗng ${missing.length} file ảnh: ${missing.map((m) => m.target).join(", ")}`);
   }
 
-  const bannersManifest: Array<{
-    file: string;
-    md5: string;
-    bytes: number;
-  }> = [];
-
-  for (let i = 0; i < BANNERS.length; i++) {
-    const name = BANNERS[i];
-    const outPath = path.join(BANNERS_DIR, name);
-    const isHero = name === "banner-hero.jpg";
-    const width = isHero ? 1344 : 1440;
-    const height = isHero ? 756 : 720;
-
-    let buf: Buffer;
-    if (fs.existsSync(outPath)) {
-      buf = await optimizeExistingIfNeeded(outPath, 1440, isHero ? 78 : 82);
-    } else {
-      buf = await buildUniquePlaceholder(500 + i, name.replace(".jpg", ""), width, height, isHero ? 78 : 82);
-    }
-
-    fs.writeFileSync(outPath, buf);
-    bannersManifest.push({
-      file: `/images/banners/${name}`,
-      md5: md5(buf),
-      bytes: buf.length,
-    });
-  }
-
-  const totalBytes =
-    productsManifest.reduce((s, x) => s + x.bytes, 0) +
-    bannersManifest.reduce((s, x) => s + x.bytes, 0);
-
-  const manifest = {
-    generatedAt: new Date().toISOString(),
-    productCount: productsManifest.length,
-    uniqueProductMd5: seenMd5.size,
-    bannerCount: bannersManifest.length,
-    totalBytes,
-    totalMB: Number((totalBytes / (1024 * 1024)).toFixed(2)),
-    products: productsManifest,
-    banners: bannersManifest,
-  };
-
-  fs.writeFileSync(MANIFEST_PATH, JSON.stringify(manifest, null, 2), "utf8");
-  console.log(
-    `Done: ${manifest.uniqueProductMd5}/${manifest.productCount} unique MD5, ${manifest.bannerCount} banners, ${manifest.totalMB} MB`
-  );
+  console.log(`\nHoàn tất: ${manifest.length}/${IMAGE_SPECS.length} ảnh hợp lệ (>0KB) tại public/images/`);
 }
 
 main().catch((err) => {

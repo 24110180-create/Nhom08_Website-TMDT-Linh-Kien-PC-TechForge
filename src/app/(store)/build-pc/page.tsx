@@ -1,45 +1,105 @@
-﻿import { Suspense } from "react";
+import { Suspense } from "react";
+import { connection } from "next/server";
 import type { Metadata } from "next";
-import { BuildPcStudio } from "@/components/store/build-pc-studio";
-import { loadCatalogFromManifest } from "@/lib/catalog-manifest";
+import { BuildPcStudio } from "@/components/build-pc/build-pc-studio";
+import { queryProducts, type PublicProductDTO } from "@/lib/catalog";
+import type { CategoryCode } from "@/generated/prisma/client";
+import prisma from "@/lib/prisma";
 
 export const metadata: Metadata = {
-  title: "Build PC Studio — Kiểm tra tương thích 8 khe | TechForge PC",
+  title: "Build PC Tự động — Kiểm tra tương thích & Xuất PDF ký số QR",
   description:
-    "Tự cấu hình PC theo 8 nhóm linh kiện, ước tính TDP & công suất PSU, lưu cấu hình và thêm nhanh vào giỏ hàng.",
+    "Tự lắp ráp 8 linh kiện PC cốt lõi kiểm tra tương thích CPU-Mainboard-RAM-Case-PSU thời gian thực, 1-Click Preset Builds, chia sẻ link và xuất báo giá PDF ký số SHA-256.",
 };
 
-interface BuildPcPageProps {
-  searchParams: Promise<{
-    slot?: string;
-    sku?: string;
-  }>;
-}
+async function BuildPcContent({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
+  await connection();
+  const sp = await searchParams;
+  const shareCode = typeof sp.share === "string" ? sp.share.trim().toUpperCase() : "";
+  const addSlug = typeof sp.add === "string" ? sp.add.trim() : "";
 
-async function BuildPcContent({ searchParams }: BuildPcPageProps) {
-  const params = await searchParams;
-  const items = loadCatalogFromManifest();
-  const skuIndex = params.sku ? Number(params.sku) : undefined;
+  const allResult = await queryProducts({ limit: 48, page: 1 });
+  const page2Result =
+    allResult.pagination.totalPages > 1
+      ? await queryProducts({ limit: 48, page: 2 })
+      : null;
+  const allProducts: PublicProductDTO[] = [
+    ...allResult.items,
+    ...(page2Result?.items ?? []),
+  ];
+  const byId = new Map(allProducts.map((p) => [p.id, p]));
+
+  let initialBuildName: string | undefined;
+  let initialSelected:
+    | Partial<Record<CategoryCode, { product: PublicProductDTO; quantity: number }>>
+    | undefined;
+
+  if (shareCode) {
+    const shared = await prisma.pcBuild.findUnique({
+      where: { shareCode },
+      include: { items: true },
+    });
+    if (shared) {
+      initialBuildName = shared.name;
+      initialSelected = {};
+      for (const it of shared.items) {
+        const p = byId.get(it.productId);
+        if (p) {
+          initialSelected[it.slotCode] = { product: p, quantity: it.quantity };
+        }
+      }
+    }
+  }
+
+  const initialAddProduct = addSlug
+    ? allProducts.find((p) => p.slug === addSlug) ?? null
+    : null;
 
   return (
     <BuildPcStudio
-      items={items}
-      initialSlot={params.slot}
-      initialSkuIndex={Number.isFinite(skuIndex) ? skuIndex : undefined}
+      allProducts={allProducts}
+      initialBuildName={initialBuildName}
+      initialShareCode={shareCode || undefined}
+      initialSelected={initialSelected}
+      initialAddProduct={initialAddProduct}
     />
   );
 }
 
-export default function BuildPcPage(props: BuildPcPageProps) {
+export default function BuildPcPage({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
   return (
-    <Suspense
-      fallback={
-        <div className="mx-auto w-full max-w-[1600px] px-3 py-8 sm:px-5 lg:px-6">
-          Đang tải Build PC Studio...
-        </div>
-      }
-    >
-      <BuildPcContent searchParams={props.searchParams} />
-    </Suspense>
+    <div className="mx-auto w-full max-w-[1600px] space-y-5 px-3 py-6 sm:px-5 lg:px-6">
+      <div>
+        <h1 className="text-2xl font-extrabold tracking-tight text-[#0F172A] sm:text-3xl">
+          Công cụ <span className="text-[#E11D48]">Build PC Tự động</span>
+        </h1>
+        <p className="mt-1 text-xs text-[#475569] sm:text-sm">
+          Tự động kiểm tra 4 quy tắc Socket, Chuẩn/Khe RAM, Kích thước Main–Case và Thanh đo công
+          suất PSU. Xuất báo giá PDF có mã QR &amp; chữ ký số ngay không cần đăng nhập.
+        </p>
+      </div>
+
+      <Suspense
+        fallback={
+          <div className="space-y-4">
+            <div className="h-32 animate-pulse rounded-2xl bg-white" />
+            <div className="grid gap-6 lg:grid-cols-12">
+              <div className="h-96 animate-pulse rounded-2xl bg-white lg:col-span-8" />
+              <div className="h-96 animate-pulse rounded-2xl bg-white lg:col-span-4" />
+            </div>
+          </div>
+        }
+      >
+        <BuildPcContent searchParams={searchParams} />
+      </Suspense>
+    </div>
   );
 }

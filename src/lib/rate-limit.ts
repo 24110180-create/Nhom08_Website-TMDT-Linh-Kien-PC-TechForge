@@ -6,19 +6,33 @@ export interface RateLimitResult {
   limit: number;
   remaining: number;
   resetAtMs: number;
+  backend: "upstash" | "memory";
 }
 
 interface MemoryBucket {
-  count: number;
-  resetAtMs: number;
+  timestamps: number[];
 }
 
-const memoryBuckets = new Map<string, MemoryBucket>();
-const upstashLimiters = new Map<string, Ratelimit>();
+const globalForRateLimit = globalThis as unknown as {
+  memoryBuckets?: Map<string, MemoryBucket>;
+  upstashLimiters?: Map<string, Ratelimit>;
+};
+
+const memoryBuckets =
+  globalForRateLimit.memoryBuckets ?? new Map<string, MemoryBucket>();
+if (!globalForRateLimit.memoryBuckets) {
+  globalForRateLimit.memoryBuckets = memoryBuckets;
+}
+
+const upstashLimiters =
+  globalForRateLimit.upstashLimiters ?? new Map<string, Ratelimit>();
+if (!globalForRateLimit.upstashLimiters) {
+  globalForRateLimit.upstashLimiters = upstashLimiters;
+}
 
 function getUpstashLimiter(limit: number, windowSeconds: number): Ratelimit | null {
-  const url = process.env.UPSTASH_REDIS_REST_URL?.trim();
-  const token = process.env.UPSTASH_REDIS_REST_TOKEN?.trim();
+  const url = process.env.UPSTASH_REDIS_REST_URL;
+  const token = process.env.UPSTASH_REDIS_REST_TOKEN;
   if (!url || !token) return null;
 
   const cacheKey = `${limit}:${windowSeconds}`;
@@ -29,49 +43,57 @@ function getUpstashLimiter(limit: number, windowSeconds: number): Ratelimit | nu
   const limiter = new Ratelimit({
     redis,
     limiter: Ratelimit.slidingWindow(limit, `${windowSeconds} s`),
+    analytics: true,
     prefix: "techforge:rl",
   });
+
   upstashLimiters.set(cacheKey, limiter);
   return limiter;
 }
 
-function checkInMemoryRateLimit(
+function checkMemoryRateLimit(
   key: string,
   limit: number,
   windowSeconds: number,
 ): RateLimitResult {
   const now = Date.now();
   const windowMs = windowSeconds * 1000;
-  const existing = memoryBuckets.get(key);
+  const cutoff = now - windowMs;
 
-  if (!existing || existing.resetAtMs <= now) {
-    const resetAtMs = now + windowMs;
-    memoryBuckets.set(key, { count: 1, resetAtMs });
+  const bucket = memoryBuckets.get(key) ?? { timestamps: [] };
+  bucket.timestamps = bucket.timestamps.filter((ts) => ts > cutoff);
+
+  if (bucket.timestamps.length >= limit) {
+    const oldest = bucket.timestamps[0] ?? now;
+    memoryBuckets.set(key, bucket);
     return {
-      allowed: true,
+      allowed: false,
       limit,
-      remaining: Math.max(0, limit - 1),
-      resetAtMs,
+      remaining: 0,
+      resetAtMs: oldest + windowMs,
+      backend: "memory",
     };
   }
 
-  existing.count += 1;
-  const allowed = existing.count <= limit;
+  bucket.timestamps.push(now);
+  memoryBuckets.set(key, bucket);
   return {
-    allowed,
+    allowed: true,
     limit,
-    remaining: Math.max(0, limit - existing.count),
-    resetAtMs: existing.resetAtMs,
+    remaining: Math.max(0, limit - bucket.timestamps.length),
+    resetAtMs: now + windowMs,
+    backend: "memory",
   };
 }
 
 /**
- * Giới hạn tần suất request bằng Upstash Redis (nếu cấu hình) hoặc fallback In-Memory sliding window.
+ * Giới hạn tần suất request (sliding window): dùng Upstash Redis nếu cấu hình,
+ * tự động fallback sang bộ nhớ tiến trình khi chạy local dev.
  */
 export async function checkRateLimit(
   key: string,
-  limit: number,
-  windowSeconds: number,
+  limit = 30,
+  windowSeconds = 60,
 ): Promise<RateLimitResult> {
   const upstash = getUpstashLimiter(limit, windowSeconds);
   if (upstash) {
@@ -82,11 +104,12 @@ export async function checkRateLimit(
         limit: res.limit,
         remaining: res.remaining,
         resetAtMs: res.reset,
+        backend: "upstash",
       };
-    } catch {
-      // Fallback sang bộ đếm local nếu Redis tạm mất kết nối
+    } catch (error) {
+      console.warn("[RateLimit] Upstash lỗi, chuyển về memory fallback:", error);
     }
   }
 
-  return checkInMemoryRateLimit(key, limit, windowSeconds);
+  return checkMemoryRateLimit(key, limit, windowSeconds);
 }

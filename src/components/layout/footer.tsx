@@ -1,39 +1,91 @@
 import Link from "next/link";
+import { ShieldCheck, Truck, Wrench } from "lucide-react";
+import { TechForgeLogo } from "@/components/shared/techforge-logo";
 
 export function Footer() {
   return (
-    <footer className="border-t border-slate-200/80 bg-white/75 py-8 text-xs text-slate-500">
-      <div className="mx-auto flex max-w-7xl flex-col items-start justify-between gap-4 px-4 sm:flex-row sm:items-center sm:px-6">
-        <div className="space-y-1">
-          <p className="font-semibold text-slate-800">
-            TechForge PC — Nhóm 08 · Đề tài A-3 (TMĐT ECOM430984)
-          </p>
-          <p className="text-[11px] text-slate-500">
-            Kiến trúc nhánh <code className="font-mono text-blue-600">main</code> · MySQL 8.0 +
-            Prisma 7 + Next.js 16 App Router
-          </p>
+    <footer className="mt-14 border-t border-[#E2E8F0] bg-white text-[#475569]">
+      <div className="mx-auto w-full max-w-[1600px] px-3 py-10 sm:px-5 lg:px-6">
+        <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="space-y-3">
+            <Link href="/" className="inline-flex items-center" aria-label="TechForge PC — Trang chủ">
+              <TechForgeLogo
+                surface="light"
+                badge="PC"
+                subtitle="BUILD PC · HARDWARE"
+                size={42}
+                wordmarkScale="md"
+              />
+            </Link>
+            <p className="text-xs leading-relaxed text-[#475569]">
+              Chuyên linh kiện PC chính hãng &amp; công cụ Build PC tự động kiểm tra tương thích
+              phần cứng, xuất báo giá PDF ký số QR và thanh toán điện tử.
+            </p>
+          </div>
+
+          <div>
+            <h3 className="text-xs font-extrabold uppercase tracking-wider text-[#0F172A]">
+              Danh mục chính
+            </h3>
+            <ul className="mt-3 space-y-2 text-xs">
+              <li><Link href="/products?category=CPU" className="hover:text-[#E11D48]">Vi xử lý (CPU)</Link></li>
+              <li><Link href="/products?category=MAINBOARD" className="hover:text-[#E11D48]">Bo mạch chủ (Mainboard)</Link></li>
+              <li><Link href="/products?category=VGA" className="hover:text-[#E11D48]">Card đồ họa (VGA)</Link></li>
+              <li><Link href="/products?category=RAM" className="hover:text-[#E11D48]">RAM DDR4 / DDR5</Link></li>
+            </ul>
+          </div>
+
+          <div>
+            <h3 className="text-xs font-extrabold uppercase tracking-wider text-[#0F172A]">
+              Công cụ &amp; Dịch vụ
+            </h3>
+            <ul className="mt-3 space-y-2 text-xs">
+              <li>
+                <Link href="/build-pc" className="inline-flex items-center gap-1.5 hover:text-[#E11D48]">
+                  <Wrench className="h-3.5 w-3.5 text-[#E11D48]" />
+                  Build PC Tự động
+                </Link>
+              </li>
+              <li>
+                <Link href="/verify-document" className="inline-flex items-center gap-1.5 hover:text-[#E11D48]">
+                  <ShieldCheck className="h-3.5 w-3.5 text-[#10B981]" />
+                  Xác thực chứng từ PDF / QR
+                </Link>
+              </li>
+              <li>
+                <Link href="/checkout" className="inline-flex items-center gap-1.5 hover:text-[#E11D48]">
+                  <Truck className="h-3.5 w-3.5 text-slate-600" />
+                  Tính phí vận chuyển Leaflet Map
+                </Link>
+              </li>
+            </ul>
+          </div>
+
+          <div>
+            <h3 className="text-xs font-extrabold uppercase tracking-wider text-[#0F172A]">
+              Thông tin đồ án
+            </h3>
+            <p className="mt-3 text-xs leading-relaxed">
+              Môn Thương mại Điện tử (<strong>ECOM430984</strong>) · Next.js App Router, Prisma ORM &amp;
+              MySQL 8.0 InnoDB.
+            </p>
+            <div className="mt-3 flex flex-wrap gap-3 font-mono text-[11px]">
+              <Link href="/sitemap.xml" className="text-[#475569] underline hover:text-[#E11D48]">
+                sitemap.xml
+              </Link>
+              <Link href="/robots.txt" className="text-[#475569] underline hover:text-[#E11D48]">
+                robots.txt
+              </Link>
+              <Link href="/api/health" className="text-[#475569] underline hover:text-[#E11D48]">
+                /api/health
+              </Link>
+            </div>
+          </div>
         </div>
 
-        <nav
-          aria-label="Liên kết hệ thống"
-          className="flex flex-wrap items-center gap-x-5 gap-y-2 text-[11px] text-slate-600"
-        >
-          <Link href="/api/health" className="transition hover:text-blue-600">
-            /api/health
-          </Link>
-          <Link href="/sitemap.xml" className="transition hover:text-blue-600">
-            /sitemap.xml
-          </Link>
-          <Link href="/robots.txt" className="transition hover:text-blue-600">
-            /robots.txt
-          </Link>
-          <Link href="/verify-quote" className="transition hover:text-blue-600">
-            Xác thực báo giá
-          </Link>
-          <Link href="/orders" className="transition hover:text-blue-600">
-            Đơn hàng của tôi
-          </Link>
-        </nav>
+        <div className="mt-8 border-t border-slate-100 pt-5 text-center text-[11px] text-[#475569]">
+          © 2026 TechForge PC — Dữ liệu sản phẩm &amp; thanh toán phục vụ mô phỏng đồ án học phần.
+        </div>
       </div>
     </footer>
   );

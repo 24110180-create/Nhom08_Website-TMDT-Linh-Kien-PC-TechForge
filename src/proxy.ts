@@ -1,45 +1,66 @@
-import { NextResponse } from "next/server";
-import type { NextRequest } from "next/server";
+import { NextResponse, type NextRequest } from "next/server";
 import { AUTH_COOKIE_NAME, verifyAuthToken } from "@/lib/auth";
-import { recordSecurityEvent } from "@/lib/security-log";
 
-function applySecurityHeaders(response: NextResponse): NextResponse {
+function addSecurityHeaders(response: NextResponse): NextResponse {
   response.headers.set("X-Content-Type-Options", "nosniff");
   response.headers.set("X-Frame-Options", "SAMEORIGIN");
   response.headers.set("Referrer-Policy", "strict-origin-when-cross-origin");
   return response;
 }
 
-export async function proxy(request: NextRequest) {
+/**
+ * Next.js 16 Proxy — Chặn sớm truy cập trái phép theo RBAC 3 role (CUSTOMER / STAFF / ADMIN):
+ * - /account/*          : yêu cầu đăng nhập
+ * - /admin/operations/* : chỉ STAFF & ADMIN
+ * - /admin/dashboard/*  : chỉ ADMIN (STAFF bị chặn 403)
+ * - /api/admin/operations/* : chỉ STAFF & ADMIN (401/403 JSON)
+ * - /api/admin/bi/* & /api/admin/(users|campaigns|vouchers|flash-sales|audit-logs)/* : chỉ ADMIN
+ */
+export function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
-  const isAnalyticsApi = pathname.startsWith("/api/analytics");
-  const isAdminPage = pathname.startsWith("/admin");
 
-  if (!isAnalyticsApi && !isAdminPage) {
-    return applySecurityHeaders(NextResponse.next());
+  const isAccountPage = pathname.startsWith("/account");
+  const isAdminOpsPage =
+    pathname.startsWith("/admin/operations") ||
+    pathname.startsWith("/admin/profile");
+  const isAdminDashboardPage =
+    pathname.startsWith("/admin/dashboard") || pathname === "/admin";
+  const isAdminOpsApi =
+    pathname.startsWith("/api/admin/operations") ||
+    pathname.startsWith("/api/admin/profile") ||
+    pathname.startsWith("/api/admin/shared");
+  const isAdminOnlyApi =
+    pathname.startsWith("/api/admin/bi") ||
+    pathname.startsWith("/api/admin/users") ||
+    pathname.startsWith("/api/admin/campaigns") ||
+    pathname.startsWith("/api/admin/vouchers") ||
+    pathname.startsWith("/api/admin/flash-sales") ||
+    pathname.startsWith("/api/admin/audit-logs");
+
+  const isProtected =
+    isAccountPage ||
+    isAdminOpsPage ||
+    isAdminDashboardPage ||
+    isAdminOpsApi ||
+    isAdminOnlyApi;
+
+  if (!isProtected) {
+    return addSecurityHeaders(NextResponse.next());
   }
 
-  const token = request.cookies.get(AUTH_COOKIE_NAME)?.value;
+  const token =
+    request.cookies.get(AUTH_COOKIE_NAME)?.value ||
+    request.headers.get("authorization")?.replace(/^Bearer\s+/i, "").trim();
   const payload = token ? verifyAuthToken(token) : null;
 
   if (!payload) {
-    await recordSecurityEvent({
-      eventType: "UNAUTHORIZED_RBAC_ACCESS",
-      severity: "MEDIUM",
-      request,
-      details: { reason: "MISSING_OR_INVALID_TOKEN", path: pathname },
-    });
-
-    if (isAnalyticsApi) {
-      return applySecurityHeaders(
+    if (isAdminOpsApi || isAdminOnlyApi) {
+      return addSecurityHeaders(
         NextResponse.json(
           {
             success: false,
-            data: null,
-            error: {
-              code: "UNAUTHORIZED",
-              message: "Bạn cần đăng nhập tài khoản ADMIN để truy cập API phân tích.",
-            },
+            error: "Bạn cần đăng nhập để truy cập API quản trị.",
+            code: "UNAUTHORIZED",
           },
           { status: 401 },
         ),
@@ -47,55 +68,44 @@ export async function proxy(request: NextRequest) {
     }
 
     const loginUrl = new URL("/login", request.url);
-    loginUrl.searchParams.set("redirect", pathname);
-    return applySecurityHeaders(NextResponse.redirect(loginUrl));
+    loginUrl.searchParams.set("next", pathname);
+    return addSecurityHeaders(NextResponse.redirect(loginUrl));
   }
 
-  const isDashboardRoute = pathname.startsWith("/admin/dashboard") || isAnalyticsApi;
-  const allowed = isDashboardRoute
-    ? payload.role === "ADMIN"
-    : payload.role === "ADMIN" || payload.role === "STAFF";
+  const role = payload.role;
+  const isAllowed = isAccountPage
+    ? true
+    : isAdminOpsPage || isAdminOpsApi
+      ? role === "STAFF" || role === "ADMIN"
+      : role === "ADMIN";
 
-  if (!allowed) {
-    await recordSecurityEvent({
-      userId: payload.sub,
-      eventType: "UNAUTHORIZED_RBAC_ACCESS",
-      severity: "HIGH",
-      request,
-      details: {
-        reason: "FORBIDDEN_ROLE",
-        userRole: payload.role,
-        path: pathname,
-      },
-    });
-
-    if (isAnalyticsApi) {
-      return applySecurityHeaders(
+  if (!isAllowed) {
+    if (isAdminOpsApi || isAdminOnlyApi) {
+      return addSecurityHeaders(
         NextResponse.json(
           {
             success: false,
-            data: null,
-            error: {
-              code: "FORBIDDEN",
-              message: "Chỉ tài khoản ADMIN mới được phép truy cập /api/analytics.",
-            },
+            error: `Quyền ${role} không được phép truy cập khu vực này.`,
+            code: "FORBIDDEN",
           },
           { status: 403 },
         ),
       );
     }
 
-    const homeUrl = new URL("/", request.url);
-    homeUrl.searchParams.set("error", "forbidden");
-    return applySecurityHeaders(NextResponse.redirect(homeUrl));
+    const target = role === "STAFF" ? "/admin/operations" : "/account";
+    const redirectUrl = new URL(target, request.url);
+    redirectUrl.searchParams.set("error", "forbidden");
+    return addSecurityHeaders(NextResponse.redirect(redirectUrl));
   }
 
-  return applySecurityHeaders(NextResponse.next());
+  return addSecurityHeaders(NextResponse.next());
 }
 
 export const config = {
   matcher: [
+    "/account/:path*",
     "/admin/:path*",
-    "/api/analytics/:path*",
+    "/api/admin/:path*",
   ],
 };

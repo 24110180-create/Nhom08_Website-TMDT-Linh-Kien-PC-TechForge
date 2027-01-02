@@ -1,269 +1,332 @@
-export type CategorySlot =
-  | "CPU"
-  | "MAINBOARD"
-  | "RAM"
-  | "VGA"
-  | "SSD"
-  | "PSU"
-  | "CASE"
-  | "COOLER";
+import type { BuildSegment, CategoryCode } from "@/generated/prisma/client";
 
-export type TargetSegment = "GAMING" | "WORKSTATION" | "OFFICE";
+export const CORE_PC_SLOTS: CategoryCode[] = [
+  "CPU",
+  "MAINBOARD",
+  "RAM",
+  "VGA",
+  "SSD",
+  "PSU",
+  "CASE",
+  "COOLER",
+];
 
-export interface PcComponentSpec {
-  socket?: string | null;
-  ramType?: string | null;
-  ramSlots?: number | null;
-  maxRamGb?: number | null;
-  ramCapacityGb?: number | null;
-  tdpWatt?: number | null;
-  psuWattage?: number | null;
-  formFactor?: string | null;
-  vgaLengthMm?: number | null;
-  caseMaxVgaMm?: number | null;
-  specJson?: Record<string, unknown> | null;
+export const PERIPHERAL_SLOTS: CategoryCode[] = ["MONITOR", "KEYBOARD", "MOUSE"];
+
+export interface ProductSpecsJson {
+  // CPU
+  socket?: string;
+  cores?: string;
+  boostClock?: string;
+  tdp?: number;
+  ramSupport?: string[];
+  // MAINBOARD
+  chipset?: string;
+  ramType?: string;
+  ramSlots?: number;
+  formFactor?: string;
+  m2Slots?: number;
+  // RAM
+  capacity?: string;
+  sticks?: number;
+  bus?: string;
+  cas?: string;
+  // VGA
+  vram?: string;
+  recommendedPsu?: number;
+  lengthMm?: number;
+  // SSD
+  interface?: string;
+  readSpeed?: string;
+  // PSU
+  wattage?: number;
+  efficiency?: string;
+  standard?: string;
+  modular?: string;
+  // CASE
+  supportedFormFactors?: string[];
+  style?: string;
+  maxGpuMm?: number;
+  // COOLER
+  type?: string;
+  supportedSockets?: string[];
+  tdpRating?: number;
+  // Peripherals
+  size?: string;
+  refreshRate?: string;
+  panel?: string;
+  switchType?: string;
+  dpi?: string;
+  connection?: string;
 }
 
-export interface PcBuildComponentInput {
-  slotRole: CategorySlot;
-  quantity?: number;
+export interface BuildItemInput {
+  slotCode: CategoryCode;
   name?: string;
-  salePrice?: number;
-  spec?: PcComponentSpec | null;
+  price: number;
+  quantity?: number;
+  specs: ProductSpecsJson;
 }
 
 export interface CompatibilityIssue {
-  code:
-    | "SOCKET_MISMATCH"
-    | "RAM_TYPE_MISMATCH"
-    | "RAM_SLOTS_EXCEEDED"
-    | "RAM_CAPACITY_EXCEEDED"
-    | "PSU_WATTAGE_INSUFFICIENT"
-    | "VGA_LENGTH_EXCEEDED"
-    | "FORM_FACTOR_MISMATCH"
-    | "MISSING_CORE_COMPONENT";
+  rule: "SOCKET" | "RAM" | "FORM_FACTOR" | "PSU" | "GPU_CLEARANCE" | "COOLER_SOCKET";
   severity: "ERROR" | "WARNING";
-  slots: CategorySlot[];
+  slots: CategoryCode[];
   message: string;
 }
 
-export interface CompatibilityResult {
+export type PsuLoadLevel = "SAFE" | "MODERATE" | "DANGER";
+
+export interface CompatibilityCheckResult {
   isCompatible: boolean;
-  targetSegment: TargetSegment;
-  estimatedSystemWatt: number;
-  recommendedPsuWatt: number;
-  totalRamGb: number;
-  totalRamModules: number;
+  segment: BuildSegment;
+  totalPrice: number;
+  cpuTdp: number;
+  vgaTdp: number;
+  estimatedTdp: number;
+  requiredWattage: number;
+  psuWattage: number | null;
+  psuLoadPct: number;
+  psuLevel: PsuLoadLevel;
   errors: CompatibilityIssue[];
   warnings: CompatibilityIssue[];
 }
 
-const FORM_FACTOR_RANK: Record<string, number> = {
-  ITX: 1,
-  "MINI-ITX": 1,
-  MATX: 2,
-  "MICRO-ATX": 2,
-  ATX: 3,
-  EATX: 4,
-  "E-ATX": 4,
-};
-
-function normalizeToken(value?: string | null): string | null {
-  if (!value) return null;
-  const normalized = value.trim().toUpperCase();
-  return normalized.length > 0 ? normalized : null;
+function norm(val?: string | null): string {
+  return (val ?? "").trim().toUpperCase();
 }
 
-function getRamModulesCount(item: PcBuildComponentInput): number {
-  const qty = Math.max(1, item.quantity ?? 1);
-  const specModules = item.spec?.specJson?.modulesCount;
-  const perUnitModules =
-    typeof specModules === "number" && Number.isFinite(specModules) && specModules > 0
-      ? Math.floor(specModules)
-      : 1;
-  return qty * perUnitModules;
-}
-
-function classifyTargetSegment(params: {
-  cpuTdp: number;
-  vgaTdp: number;
-  hasDiscreteVga: boolean;
-  totalRamGb: number;
-}): TargetSegment {
-  const { cpuTdp, vgaTdp, hasDiscreteVga, totalRamGb } = params;
-
-  if (
-    totalRamGb >= 64 ||
-    (hasDiscreteVga && totalRamGb >= 32 && (vgaTdp >= 250 || cpuTdp >= 125))
-  ) {
-    return "WORKSTATION";
-  }
-
-  if (hasDiscreteVga && vgaTdp >= 100) {
-    return "GAMING";
-  }
-
-  if (hasDiscreteVga && totalRamGb >= 16) {
-    return "GAMING";
-  }
-
-  return "OFFICE";
+export function classifyBuildSegment(totalPriceVnd: number): BuildSegment {
+  if (totalPriceVnd < 15_000_000) return "OFFICE";
+  if (totalPriceVnd <= 30_000_000) return "GAMING";
+  return "WORKSTATION";
 }
 
 /**
- * Kiểm tra tương thích phần cứng cho cấu hình PC và tự động phân loại phân khúc.
- * - CPU socket == Mainboard socket
- * - RAM type (DDR4/DDR5), số khe RAM <= ramSlots, tổng dung lượng <= maxRamGb
- * - PSU wattage >= 1.25 * (CPU TDP + VGA TDP + 100W)
- * - VGA length <= Case max VGA length
- * - Phân loại targetSegment: GAMING / WORKSTATION / OFFICE
+ * Thuật toán kiểm tra tương thích Build PC (4 luật chính + 2 kiểm tra phụ cho 8 linh kiện CORE_PC).
+ * - Luật 1: CPU.specs.socket === MAINBOARD.specs.socket
+ * - Luật 2: RAM.specs.ramType === MAINBOARD.specs.ramType & tổng số thanh (sticks * qty) <= ramSlots
+ * - Luật 3: MAINBOARD.specs.formFactor ∈ CASE.specs.supportedFormFactors
+ * - Luật 4: requiredWattage = (CPU.tdp + VGA.tdp + 100) * 1.25 <= PSU.specs.wattage
+ *   Thanh đo PSU đa màu: Xanh < 70% | Vàng 70–90% | Đỏ > 90%
  */
-export function checkPcCompatibility(
-  items: PcBuildComponentInput[],
-): CompatibilityResult {
+export function evaluatePcBuild(items: BuildItemInput[]): CompatibilityCheckResult {
   const errors: CompatibilityIssue[] = [];
   const warnings: CompatibilityIssue[] = [];
 
-  const cpu = items.find((item) => item.slotRole === "CPU");
-  const mainboard = items.find((item) => item.slotRole === "MAINBOARD");
-  const rams = items.filter((item) => item.slotRole === "RAM");
-  const vga = items.find((item) => item.slotRole === "VGA");
-  const psu = items.find((item) => item.slotRole === "PSU");
-  const pcCase = items.find((item) => item.slotRole === "CASE");
+  const coreItems = items.filter((item) => CORE_PC_SLOTS.includes(item.slotCode));
+  const cpu = coreItems.find((i) => i.slotCode === "CPU");
+  const mainboard = coreItems.find((i) => i.slotCode === "MAINBOARD");
+  const rams = coreItems.filter((i) => i.slotCode === "RAM");
+  const vga = coreItems.find((i) => i.slotCode === "VGA");
+  const psu = coreItems.find((i) => i.slotCode === "PSU");
+  const pcCase = coreItems.find((i) => i.slotCode === "CASE");
+  const cooler = coreItems.find((i) => i.slotCode === "COOLER");
 
-  // 1. Socket CPU == Mainboard
-  const cpuSocket = normalizeToken(cpu?.spec?.socket);
-  const mbSocket = normalizeToken(mainboard?.spec?.socket);
-  if (cpuSocket && mbSocket && cpuSocket !== mbSocket) {
-    errors.push({
-      code: "SOCKET_MISMATCH",
-      severity: "ERROR",
-      slots: ["CPU", "MAINBOARD"],
-      message: `Socket CPU (${cpuSocket}) không tương thích với Mainboard (${mbSocket}).`,
-    });
-  }
-
-  // 2. RAM type, số khe RAM, dung lượng RAM tối đa
-  const mbRamType = normalizeToken(mainboard?.spec?.ramType);
-  let totalRamGb = 0;
-  let totalRamModules = 0;
-
-  for (const ram of rams) {
-    const qty = Math.max(1, ram.quantity ?? 1);
-    const ramType = normalizeToken(ram.spec?.ramType);
-
-    if (mbRamType && ramType && ramType !== mbRamType) {
+  // Luật 1: Khớp Socket CPU <-> MAINBOARD
+  if (cpu?.specs.socket && mainboard?.specs.socket) {
+    if (norm(cpu.specs.socket) !== norm(mainboard.specs.socket)) {
       errors.push({
-        code: "RAM_TYPE_MISMATCH",
+        rule: "SOCKET",
         severity: "ERROR",
-        slots: ["RAM", "MAINBOARD"],
-        message: `Chuẩn RAM (${ramType}) không tương thích với Mainboard (${mbRamType}).`,
+        slots: ["CPU", "MAINBOARD"],
+        message: `Socket CPU (${cpu.specs.socket}) không khớp với Socket Mainboard (${mainboard.specs.socket}).`,
       });
     }
-
-    totalRamGb += (ram.spec?.ramCapacityGb ?? 0) * qty;
-    totalRamModules += getRamModulesCount(ram);
   }
 
-  const mbRamSlots = mainboard?.spec?.ramSlots;
-  if (typeof mbRamSlots === "number" && totalRamModules > mbRamSlots) {
-    errors.push({
-      code: "RAM_SLOTS_EXCEEDED",
-      severity: "ERROR",
-      slots: ["RAM", "MAINBOARD"],
-      message: `Tổng số thanh RAM (${totalRamModules}) vượt quá số khe RAM của Mainboard (${mbRamSlots} khe).`,
-    });
+  // Luật 2: Khớp ramType & tổng số thanh RAM <= ramSlots
+  if (mainboard?.specs.ramType && rams.length > 0) {
+    let totalSticks = 0;
+    for (const ram of rams) {
+      const qty = Math.max(1, ram.quantity ?? 1);
+      totalSticks += (ram.specs.sticks ?? 1) * qty;
+      if (ram.specs.ramType && norm(ram.specs.ramType) !== norm(mainboard.specs.ramType)) {
+        errors.push({
+          rule: "RAM",
+          severity: "ERROR",
+          slots: ["RAM", "MAINBOARD"],
+          message: `RAM ${ram.specs.ramType} không tương thích với khe RAM ${mainboard.specs.ramType} trên Mainboard.`,
+        });
+      }
+    }
+    if (mainboard.specs.ramSlots && totalSticks > mainboard.specs.ramSlots) {
+      errors.push({
+        rule: "RAM",
+        severity: "ERROR",
+        slots: ["RAM", "MAINBOARD"],
+        message: `Tổng số thanh RAM (${totalSticks}) vượt quá số khe trên Mainboard (${mainboard.specs.ramSlots} khe).`,
+      });
+    }
   }
 
-  const mbMaxRamGb = mainboard?.spec?.maxRamGb;
-  if (typeof mbMaxRamGb === "number" && totalRamGb > mbMaxRamGb) {
-    errors.push({
-      code: "RAM_CAPACITY_EXCEEDED",
-      severity: "ERROR",
-      slots: ["RAM", "MAINBOARD"],
-      message: `Tổng dung lượng RAM (${totalRamGb}GB) vượt quá mức hỗ trợ tối đa của Mainboard (${mbMaxRamGb}GB).`,
-    });
+  // Luật 3: Mainboard formFactor phải nằm trong Case supportedFormFactors
+  if (mainboard?.specs.formFactor && pcCase?.specs.supportedFormFactors?.length) {
+    const supported = pcCase.specs.supportedFormFactors.map(norm);
+    if (!supported.includes(norm(mainboard.specs.formFactor))) {
+      errors.push({
+        rule: "FORM_FACTOR",
+        severity: "ERROR",
+        slots: ["MAINBOARD", "CASE"],
+        message: `Mainboard chuẩn ${mainboard.specs.formFactor} không lắp vừa Case (hỗ trợ: ${pcCase.specs.supportedFormFactors.join(", ")}).`,
+      });
+    }
   }
 
-  // 3. Công suất PSU >= 1.25 * (CPU TDP + VGA TDP + 100W)
-  const cpuTdp = Math.max(0, cpu?.spec?.tdpWatt ?? 0);
-  const vgaTdp = Math.max(0, vga?.spec?.tdpWatt ?? 0);
-  const estimatedSystemWatt = cpuTdp + vgaTdp + 100;
-  const recommendedPsuWatt = Math.ceil(1.25 * estimatedSystemWatt);
+  // Luật 4: Công suất PSU >= (CPU.tdp + VGA.tdp + 100) * 1.25
+  const cpuTdp = Math.max(0, Number(cpu?.specs.tdp ?? 0));
+  const vgaTdp = Math.max(0, Number(vga?.specs.tdp ?? 0));
+  const estimatedTdp = cpuTdp + vgaTdp + 100;
+  const requiredWattage = Math.ceil(estimatedTdp * 1.25);
+  const psuWattage = psu?.specs.wattage ? Number(psu.specs.wattage) : null;
 
-  const psuWattage = psu?.spec?.psuWattage;
-  if (typeof psuWattage === "number" && psuWattage < recommendedPsuWatt) {
-    errors.push({
-      code: "PSU_WATTAGE_INSUFFICIENT",
-      severity: "ERROR",
-      slots: ["PSU", "CPU", "VGA"],
-      message: `Công suất nguồn (${psuWattage}W) thấp hơn mức khuyến nghị an toàn (${recommendedPsuWatt}W = 1.25 × [${cpuTdp}W CPU + ${vgaTdp}W VGA + 100W]).`,
-    });
+  let psuLoadPct = 0;
+  let psuLevel: PsuLoadLevel = "SAFE";
+  if (psuWattage && psuWattage > 0) {
+    psuLoadPct = Math.round((estimatedTdp / psuWattage) * 100);
+    if (psuLoadPct > 90 || psuWattage < requiredWattage) {
+      psuLevel = "DANGER";
+    } else if (psuLoadPct >= 70) {
+      psuLevel = "MODERATE";
+    } else {
+      psuLevel = "SAFE";
+    }
+
+    if (psuWattage < requiredWattage) {
+      errors.push({
+        rule: "PSU",
+        severity: "ERROR",
+        slots: ["PSU", "CPU", "VGA"],
+        message: `Nguồn ${psuWattage}W không đủ tải an toàn (khuyến nghị ≥ ${requiredWattage}W = 1.25 × [${cpuTdp}W + ${vgaTdp}W + 100W]).`,
+      });
+    }
   }
 
-  // 4. Chiều dài VGA <= giới hạn Case
-  const vgaLengthMm = vga?.spec?.vgaLengthMm;
-  const caseMaxVgaMm = pcCase?.spec?.caseMaxVgaMm;
-  if (
-    typeof vgaLengthMm === "number" &&
-    typeof caseMaxVgaMm === "number" &&
-    vgaLengthMm > caseMaxVgaMm
-  ) {
-    errors.push({
-      code: "VGA_LENGTH_EXCEEDED",
-      severity: "ERROR",
-      slots: ["VGA", "CASE"],
-      message: `Chiều dài VGA (${vgaLengthMm}mm) vượt quá giới hạn tối đa của Case (${caseMaxVgaMm}mm).`,
-    });
-  }
-
-  // Kiểm tra phụ: Form factor Mainboard vs Case
-  const mbForm = normalizeToken(mainboard?.spec?.formFactor);
-  const caseForm = normalizeToken(pcCase?.spec?.formFactor);
-  if (
-    mbForm &&
-    caseForm &&
-    FORM_FACTOR_RANK[mbForm] &&
-    FORM_FACTOR_RANK[caseForm] &&
-    FORM_FACTOR_RANK[mbForm] > FORM_FACTOR_RANK[caseForm]
-  ) {
-    errors.push({
-      code: "FORM_FACTOR_MISMATCH",
-      severity: "ERROR",
-      slots: ["MAINBOARD", "CASE"],
-      message: `Kích thước Mainboard (${mbForm}) lớn hơn chuẩn tối đa mà Case (${caseForm}) hỗ trợ.`,
-    });
-  }
-
-  // Cảnh báo nếu thiếu linh kiện cốt lõi
-  const requiredSlots: CategorySlot[] = ["CPU", "MAINBOARD", "RAM", "PSU"];
-  const missingSlots = requiredSlots.filter(
-    (slot) => !items.some((item) => item.slotRole === slot),
-  );
-  if (missingSlots.length > 0) {
+  // Kiểm tra phụ: Chiều dài VGA vs Case maxGpuMm & Cooler socket
+  if (vga?.specs.lengthMm && pcCase?.specs.maxGpuMm && vga.specs.lengthMm > pcCase.specs.maxGpuMm) {
     warnings.push({
-      code: "MISSING_CORE_COMPONENT",
+      rule: "GPU_CLEARANCE",
       severity: "WARNING",
-      slots: missingSlots,
-      message: `Cấu hình hiện thiếu linh kiện cốt lõi: ${missingSlots.join(", ")}.`,
+      slots: ["VGA", "CASE"],
+      message: `Chiều dài VGA (${vga.specs.lengthMm}mm) vượt mức tối đa của Case (${pcCase.specs.maxGpuMm}mm).`,
     });
   }
 
-  const targetSegment = classifyTargetSegment({
-    cpuTdp,
-    vgaTdp,
-    hasDiscreteVga: Boolean(vga),
-    totalRamGb,
-  });
+  if (cpu?.specs.socket && cooler?.specs.supportedSockets?.length) {
+    const supported = cooler.specs.supportedSockets.map(norm);
+    if (!supported.includes(norm(cpu.specs.socket))) {
+      warnings.push({
+        rule: "COOLER_SOCKET",
+        severity: "WARNING",
+        slots: ["COOLER", "CPU"],
+        message: `Tản nhiệt có thể chưa kèm ngàm hỗ trợ socket ${cpu.specs.socket}.`,
+      });
+    }
+  }
+
+  const totalPrice = items.reduce(
+    (sum, item) => sum + Number(item.price) * Math.max(1, item.quantity ?? 1),
+    0,
+  );
 
   return {
     isCompatible: errors.length === 0,
-    targetSegment,
-    estimatedSystemWatt,
-    recommendedPsuWatt,
-    totalRamGb,
-    totalRamModules,
+    segment: classifyBuildSegment(totalPrice),
+    totalPrice,
+    cpuTdp,
+    vgaTdp,
+    estimatedTdp,
+    requiredWattage,
+    psuWattage,
+    psuLoadPct,
+    psuLevel,
     errors,
     warnings,
   };
+}
+
+/**
+ * Kiểm tra 1 sản phẩm ứng viên có tương thích với các linh kiện đã chọn trong Drawer Build PC không.
+ */
+export function isCandidateCompatible(
+  slotCode: CategoryCode,
+  candidateSpecs: ProductSpecsJson,
+  selected: Partial<Record<CategoryCode, ProductSpecsJson>>,
+): boolean {
+  if (!CORE_PC_SLOTS.includes(slotCode)) return true;
+
+  const cpu = slotCode === "CPU" ? candidateSpecs : selected.CPU;
+  const mb = slotCode === "MAINBOARD" ? candidateSpecs : selected.MAINBOARD;
+  const ram = slotCode === "RAM" ? candidateSpecs : selected.RAM;
+  const vga = slotCode === "VGA" ? candidateSpecs : selected.VGA;
+  const psu = slotCode === "PSU" ? candidateSpecs : selected.PSU;
+  const pcCase = slotCode === "CASE" ? candidateSpecs : selected.CASE;
+
+  if (cpu?.socket && mb?.socket && norm(cpu.socket) !== norm(mb.socket)) return false;
+  if (mb?.ramType && ram?.ramType && norm(mb.ramType) !== norm(ram.ramType)) return false;
+  if (mb?.ramSlots && ram?.sticks && ram.sticks > mb.ramSlots) return false;
+  if (
+    mb?.formFactor &&
+    pcCase?.supportedFormFactors?.length &&
+    !pcCase.supportedFormFactors.map(norm).includes(norm(mb.formFactor))
+  ) {
+    return false;
+  }
+  if (psu?.wattage && (cpu?.tdp || vga?.tdp)) {
+    const req = Math.ceil(((cpu?.tdp ?? 0) + (vga?.tdp ?? 0) + 100) * 1.25);
+    if (psu.wattage < req) return false;
+  }
+  return true;
+}
+
+/**
+ * Trích xuất 3–4 thông số tóm tắt hiển thị trên Product Card từ cột JSON specs.
+ */
+export function extractSpecHighlights(code: CategoryCode, specs: ProductSpecsJson): string[] {
+  switch (code) {
+    case "CPU":
+      return [specs.socket, specs.cores, specs.boostClock, specs.tdp ? `${specs.tdp}W` : null].filter(
+        Boolean,
+      ) as string[];
+    case "MAINBOARD":
+      return [specs.socket, specs.chipset, specs.ramType, specs.formFactor].filter(
+        Boolean,
+      ) as string[];
+    case "RAM":
+      return [specs.ramType, specs.capacity, specs.bus, specs.cas].filter(Boolean) as string[];
+    case "VGA":
+      return [
+        specs.vram,
+        specs.tdp ? `${specs.tdp}W` : null,
+        specs.recommendedPsu ? `PSU ${specs.recommendedPsu}W` : null,
+        specs.lengthMm ? `${specs.lengthMm}mm` : null,
+      ].filter(Boolean) as string[];
+    case "SSD":
+      return [specs.capacity, specs.interface, specs.readSpeed].filter(Boolean) as string[];
+    case "PSU":
+      return [
+        specs.wattage ? `${specs.wattage}W` : null,
+        specs.efficiency,
+        specs.standard,
+        specs.modular,
+      ].filter(Boolean) as string[];
+    case "CASE":
+      return [
+        specs.style,
+        specs.supportedFormFactors?.join("/"),
+        specs.maxGpuMm ? `GPU ≤${specs.maxGpuMm}mm` : null,
+      ].filter(Boolean) as string[];
+    case "COOLER":
+      return [
+        specs.type,
+        specs.tdpRating ? `TDP ${specs.tdpRating}W` : null,
+        specs.supportedSockets?.slice(0, 3).join("/"),
+      ].filter(Boolean) as string[];
+    case "MONITOR":
+      return [specs.size, specs.panel, specs.refreshRate].filter(Boolean) as string[];
+    case "KEYBOARD":
+      return [specs.switchType, specs.connection, specs.size].filter(Boolean) as string[];
+    case "MOUSE":
+      return [specs.dpi, specs.connection, specs.size].filter(Boolean) as string[];
+  }
 }
