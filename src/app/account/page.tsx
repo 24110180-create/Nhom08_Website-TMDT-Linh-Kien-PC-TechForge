@@ -10,7 +10,7 @@ async function AccountContent() {
   const user = await getSessionUser();
   if (!user) redirect("/login?next=/account");
 
-  const [dbUser, orders, completedAgg, builds, vouchers, reviewCount, invoices] =
+  const [dbUser, orders, completedAgg, builds, vouchers, reviewCount, invoices, returns] =
     await Promise.all([
       prisma.user.findUnique({
         where: { id: user.id },
@@ -82,6 +82,27 @@ async function AccountContent() {
         where: { userId: user.id, docType: "ORDER_INVOICE" },
         select: { docCode: true, referenceId: true },
         orderBy: { createdAt: "desc" },
+      }),
+      prisma.returnRequest.findMany({
+        where: { userId: user.id },
+        orderBy: { createdAt: "desc" },
+        include: {
+          order: { select: { orderCode: true } },
+          orderItem: {
+            include: {
+              product: {
+                select: {
+                  name: true,
+                  slug: true,
+                  sku: true,
+                  imageUrl: true,
+                  category: { select: { code: true } },
+                },
+              },
+            },
+          },
+        },
+        take: 50,
       }),
     ]);
 
@@ -171,6 +192,30 @@ async function AccountContent() {
         usageLimit: v.usageLimit,
         endAt: v.endAt.toISOString(),
         remaining: Math.max(0, v.usageLimit - v.usedCount),
+      }))}
+      returns={returns.map((r) => ({
+        id: r.id,
+        rmaCode: r.rmaCode,
+        orderId: r.orderId,
+        orderItemId: r.orderItemId,
+        orderCode: r.order.orderCode,
+        type: r.type,
+        reason: r.reason,
+        quantity: r.quantity,
+        refundAmount: Number(r.refundAmount),
+        customerNote: r.customerNote,
+        status: r.status,
+        staffNote: r.staffNote,
+        restocked: r.restocked,
+        resolvedAt: r.resolvedAt ? r.resolvedAt.toISOString() : null,
+        createdAt: r.createdAt.toISOString(),
+        product: {
+          name: r.orderItem.product.name,
+          slug: r.orderItem.product.slug,
+          sku: r.orderItem.product.sku,
+          imageUrl: r.orderItem.product.imageUrl,
+          categoryCode: r.orderItem.product.category.code,
+        },
       }))}
     />
   );

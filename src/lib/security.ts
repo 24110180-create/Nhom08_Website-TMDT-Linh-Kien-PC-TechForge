@@ -71,7 +71,7 @@ export function generateShareCode(): string {
   return `TFB-${crypto.randomBytes(4).toString("hex").toUpperCase()}`;
 }
 
-export function generateDocCode(prefix: "QT" | "INV"): string {
+export function generateDocCode(prefix: "QT" | "INV" | "RMA"): string {
   const y = new Date().getFullYear();
   return `${prefix}-${y}-${crypto.randomBytes(3).toString("hex").toUpperCase()}`;
 }

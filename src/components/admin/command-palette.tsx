@@ -15,6 +15,7 @@ import {
   LayoutDashboard,
   Megaphone,
   Moon,
+  RotateCcw,
   Search,
   Sun,
   Tag,
@@ -89,6 +90,15 @@ export function CommandPalette({
         group: "Vận hành",
       },
       {
+        id: "ops-returns",
+        label: "Đổi / Trả (RMA)",
+        subtitle: "Kiểm định lỗi, duyệt hoàn tiền & cộng lại tồn kho",
+        keywords: "rma doi tra hoan tien return",
+        href: "/admin/operations?tab=returns",
+        icon: RotateCcw,
+        group: "Vận hành",
+      },
+      {
         id: "ops-verify",
         label: "Chứng từ PDF",
         subtitle: "Tra cứu QT- / INV- / TFO- & xác thực chữ ký số",
@@ -140,7 +150,7 @@ export function CommandPalette({
         },
         {
           id: "admin-summary",
-          label: "Data Summary (19 bảng)",
+          label: "Data Summary (20 bảng)",
           subtitle: "Thống kê mô tả toàn bộ CSDL MySQL",
           keywords: "data summary mysql db bang",
           href: "/admin/dashboard?tab=summary",
@@ -201,6 +211,8 @@ export function CommandPalette({
     if (!trimmed) return;
     if (upper.startsWith("QT-") || upper.startsWith("INV-")) {
       router.push(`/admin/operations?tab=verify&code=${encodeURIComponent(upper)}`);
+    } else if (upper.startsWith("RMA-")) {
+      router.push(`/admin/operations?tab=returns&q=${encodeURIComponent(upper)}`);
     } else if (upper.startsWith("TFO-")) {
       router.push(`/admin/operations?tab=orders&q=${encodeURIComponent(upper)}`);
     } else {

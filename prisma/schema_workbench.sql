@@ -1,4 +1,4 @@
--- CreateTable
+﻿-- CreateTable
 CREATE TABLE `users` (
     `id` VARCHAR(191) NOT NULL,
     `email` VARCHAR(191) NOT NULL,
@@ -344,6 +344,34 @@ CREATE TABLE `audit_logs` (
     PRIMARY KEY (`id`)
 ) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 
+-- CreateTable
+CREATE TABLE `return_requests` (
+    `id` VARCHAR(191) NOT NULL,
+    `rma_code` VARCHAR(191) NOT NULL,
+    `order_id` VARCHAR(191) NOT NULL,
+    `order_item_id` VARCHAR(191) NOT NULL,
+    `user_id` VARCHAR(191) NOT NULL,
+    `type` ENUM('RETURN_REFUND', 'EXCHANGE') NOT NULL DEFAULT 'RETURN_REFUND',
+    `reason` ENUM('DEFECTIVE', 'WRONG_ITEM', 'DAMAGED_SHIPPING', 'NOT_COMPATIBLE', 'CHANGE_OF_MIND') NOT NULL,
+    `quantity` INTEGER NOT NULL DEFAULT 1,
+    `refund_amount` DECIMAL(15, 2) NOT NULL DEFAULT 0,
+    `customer_note` TEXT NULL,
+    `status` ENUM('PENDING', 'INSPECTING', 'APPROVED', 'COMPLETED', 'REJECTED') NOT NULL DEFAULT 'PENDING',
+    `staff_note` TEXT NULL,
+    `restocked` BOOLEAN NOT NULL DEFAULT false,
+    `resolved_by_id` VARCHAR(191) NULL,
+    `resolved_at` DATETIME(3) NULL,
+    `created_at` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+    `updated_at` DATETIME(3) NOT NULL,
+
+    UNIQUE INDEX `return_requests_rma_code_key`(`rma_code`),
+    INDEX `return_requests_user_id_created_at_idx`(`user_id`, `created_at`),
+    INDEX `return_requests_status_created_at_idx`(`status`, `created_at`),
+    INDEX `return_requests_order_id_idx`(`order_id`),
+    INDEX `return_requests_order_item_id_idx`(`order_item_id`),
+    PRIMARY KEY (`id`)
+) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+
 -- AddForeignKey
 ALTER TABLE `products` ADD CONSTRAINT `products_category_id_fkey` FOREIGN KEY (`category_id`) REFERENCES `categories`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
 
@@ -415,3 +443,16 @@ ALTER TABLE `event_logs` ADD CONSTRAINT `event_logs_product_id_fkey` FOREIGN KEY
 
 -- AddForeignKey
 ALTER TABLE `audit_logs` ADD CONSTRAINT `audit_logs_user_id_fkey` FOREIGN KEY (`user_id`) REFERENCES `users`(`id`) ON DELETE SET NULL ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE `return_requests` ADD CONSTRAINT `return_requests_order_id_fkey` FOREIGN KEY (`order_id`) REFERENCES `orders`(`id`) ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE `return_requests` ADD CONSTRAINT `return_requests_order_item_id_fkey` FOREIGN KEY (`order_item_id`) REFERENCES `order_items`(`id`) ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE `return_requests` ADD CONSTRAINT `return_requests_user_id_fkey` FOREIGN KEY (`user_id`) REFERENCES `users`(`id`) ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE `return_requests` ADD CONSTRAINT `return_requests_resolved_by_id_fkey` FOREIGN KEY (`resolved_by_id`) REFERENCES `users`(`id`) ON DELETE SET NULL ON UPDATE CASCADE;
+

@@ -13,6 +13,7 @@ import {
   Mail,
   Megaphone,
   RefreshCw,
+  RotateCcw,
   ShieldAlert,
   TrendingUp,
   Users,
@@ -45,6 +46,10 @@ interface OverviewData {
     purchases: number;
     securityAlertCount: number;
     lockedUsers: number;
+    pendingReturns?: number;
+    completedReturns?: number;
+    totalRefunded?: number;
+    returnRatePct?: number;
   };
 }
 
@@ -494,7 +499,7 @@ export function BiDashboardClient({
               : tab === "marketing"
                 ? "Chiến dịch UTM, Voucher & Email Cron"
                 : tab === "summary"
-                  ? "Data Summary (19 bảng vật lý MySQL)"
+                  ? "Data Summary (20 bảng vật lý MySQL)"
                   : `Trung tâm Phân tích Kinh doanh — ${adminName}`}
           </h1>
         </div>
@@ -537,7 +542,7 @@ export function BiDashboardClient({
           { id: "bi" as const, label: "Tổng quan BI (5 biểu đồ)", icon: TrendingUp },
           { id: "users" as const, label: "Quản lý User / Role", icon: Users },
           { id: "marketing" as const, label: "UTM / Voucher / Email Cron", icon: Megaphone },
-          { id: "summary" as const, label: "Data Summary (19 bảng)", icon: Database },
+          { id: "summary" as const, label: "Data Summary (20 bảng)", icon: Database },
         ].map((t) => {
           const Icon = t.icon;
           const active = tab === t.id;
@@ -625,6 +630,46 @@ export function BiDashboardClient({
                 <ShieldAlert className="h-5 w-5" />
               </span>
             </div>
+          </div>
+
+          {/* Thanh chỉ số Hậu mãi / Hoàn trả (RMA) */}
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#E2E8F0] bg-white px-5 py-3 text-xs shadow-2xs">
+            <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
+              <span className="inline-flex items-center gap-1.5 font-bold text-[#0F172A]">
+                <RotateCcw className="h-4 w-4 text-violet-600" />
+                Chỉ số Hậu mãi (RMA):
+              </span>
+              <span className="text-[#475569]">
+                Tỷ lệ hoàn trả:{" "}
+                <strong className="font-mono text-[#0F172A] tabular-nums">
+                  {overview?.kpis.returnRatePct ?? 0}%
+                </strong>
+              </span>
+              <span className="text-[#475569]">
+                Tổng hoàn tiền:{" "}
+                <strong className="font-mono text-[#E11D48] tabular-nums">
+                  {formatVnd(overview?.kpis.totalRefunded ?? 0)}
+                </strong>
+              </span>
+              <span className="text-[#475569]">
+                Đơn RMA hoàn tất:{" "}
+                <strong className="font-mono text-emerald-700 tabular-nums">
+                  {overview?.kpis.completedReturns ?? 0}
+                </strong>
+              </span>
+              <span className="text-[#475569]">
+                Chờ duyệt:{" "}
+                <strong className="font-mono text-amber-700 tabular-nums">
+                  {overview?.kpis.pendingReturns ?? 0}
+                </strong>
+              </span>
+            </div>
+            <Link
+              href="/admin/operations?tab=returns"
+              className="rounded-lg bg-violet-50 px-3 py-1.5 text-[11px] font-bold text-violet-700 ring-1 ring-violet-200 transition-colors hover:bg-violet-100"
+            >
+              Mở xử lý RMA →
+            </Link>
           </div>
 
           {/* Hàng 2: Time-series & Funnel */}
@@ -908,13 +953,13 @@ export function BiDashboardClient({
         </div>
       )}
 
-      {/* === TAB 4: DATA SUMMARY (19 TABLES) === */}
+      {/* === TAB 4: DATA SUMMARY (20 TABLES) === */}
       {tab === "summary" && (
         <div className="space-y-5">
           <div className="rounded-2xl border border-[#E2E8F0] bg-white p-5">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h2 className="text-base font-extrabold text-[#0F172A]">
-                Thống kê mô tả toàn bộ 19 bảng vật lý MySQL (17 nhóm thực thể)
+                Thống kê mô tả toàn bộ 20 bảng vật lý MySQL (18 nhóm thực thể)
               </h2>
               {summary?.dateRange.from && summary?.dateRange.to && (
                 <span className="font-mono text-xs text-[#475569]">

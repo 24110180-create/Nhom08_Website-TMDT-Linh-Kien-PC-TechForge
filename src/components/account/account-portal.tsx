@@ -3,8 +3,10 @@
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import * as Dialog from "@radix-ui/react-dialog";
 import { AnimatePresence, motion } from "framer-motion";
 import {
+  AlertCircle,
   ArrowRight,
   Check,
   CheckCircle2,
@@ -20,8 +22,10 @@ import {
   FileDown,
   KeyRound,
   MapPin,
+  MessageSquare,
   Package,
   RefreshCw,
+  RotateCcw,
   Save,
   Search,
   Share2,
@@ -33,6 +37,7 @@ import {
   User,
   Wallet,
   Wrench,
+  X,
 } from "lucide-react";
 import { toast } from "sonner";
 import { CopyableCode } from "@/components/shared/copyable-code";
@@ -42,9 +47,16 @@ import {
   ORDER_STEPS,
   PAYMENT_METHOD_LABEL,
   PAYMENT_STATUS_META,
+  RETURN_REASON_LABEL,
+  RETURN_STATUS_META,
+  RETURN_STEPS,
+  RETURN_TYPE_LABEL,
   type OrderStatusKey,
   type PaymentMethodKey,
   type PaymentStatusKey,
+  type ReturnReasonKey,
+  type ReturnStatusKey,
+  type ReturnTypeKey,
 } from "@/lib/order-status";
 import { formatVnd } from "@/lib/security";
 
@@ -116,7 +128,32 @@ export interface VoucherDTO {
   remaining: number;
 }
 
-type AccountTab = "orders" | "builds" | "vouchers" | "profile";
+export interface ReturnRequestDTO {
+  id: string;
+  rmaCode: string;
+  orderId: string;
+  orderItemId: string;
+  orderCode: string;
+  type: string;
+  reason: string;
+  quantity: number;
+  refundAmount: number;
+  customerNote: string | null;
+  status: string;
+  staffNote: string | null;
+  restocked: boolean;
+  resolvedAt: string | null;
+  createdAt: string;
+  product: {
+    name: string;
+    slug: string;
+    sku: string;
+    imageUrl: string;
+    categoryCode: string;
+  };
+}
+
+type AccountTab = "orders" | "returns" | "builds" | "vouchers" | "profile";
 
 const ORDER_PAGE_SIZE = 5;
 
@@ -169,6 +206,7 @@ export function AccountPortal({
   orders,
   builds,
   vouchers,
+  returns,
 }: {
   user: {
     id: string;
@@ -186,6 +224,7 @@ export function AccountPortal({
   orders: OrderDTO[];
   builds: BuildDTO[];
   vouchers: VoucherDTO[];
+  returns: ReturnRequestDTO[];
 }) {
   const router = useRouter();
   const [tab, setTab] = useState<AccountTab>("orders");
@@ -204,6 +243,85 @@ export function AccountPortal({
 
   // Vouchers filter
   const [voucherFilter, setVoucherFilter] = useState<"ALL" | "PERCENT" | "FIXED">("ALL");
+
+  // RMA Create Dialog state
+  const [rmaDialogOrder, setRmaDialogOrder] = useState<OrderDTO | null>(null);
+  const [rmaItemId, setRmaItemId] = useState("");
+  const [rmaQty, setRmaQty] = useState(1);
+  const [rmaType, setRmaType] = useState<ReturnTypeKey>("RETURN_REFUND");
+  const [rmaReason, setRmaReason] = useState<ReturnReasonKey>("DEFECTIVE");
+  const [rmaNote, setRmaNote] = useState("");
+  const [rmaSubmitting, setRmaSubmitting] = useState(false);
+
+  const rmaByOrderItemId = useMemo(() => {
+    const map = new Map<string, ReturnRequestDTO>();
+    for (const r of returns) {
+      if (!map.has(r.orderItemId)) {
+        map.set(r.orderItemId, r);
+      }
+    }
+    return map;
+  }, [returns]);
+
+  const activeRmaCount = useMemo(
+    () =>
+      returns.filter((r) =>
+        ["PENDING", "INSPECTING", "APPROVED"].includes(r.status),
+      ).length,
+    [returns],
+  );
+
+  function openRmaDialog(order: OrderDTO) {
+    const firstAvailable =
+      order.items.find((it) => {
+        const prev = rmaByOrderItemId.get(it.id);
+        return !prev || !["PENDING", "INSPECTING", "APPROVED"].includes(prev.status);
+      }) ?? order.items[0];
+    setRmaDialogOrder(order);
+    setRmaItemId(firstAvailable?.id ?? "");
+    setRmaQty(1);
+    setRmaType("RETURN_REFUND");
+    setRmaReason("DEFECTIVE");
+    setRmaNote("");
+  }
+
+  async function submitRmaRequest(e: React.FormEvent) {
+    e.preventDefault();
+    if (!rmaDialogOrder || !rmaItemId) return;
+    setRmaSubmitting(true);
+    try {
+      const res = await fetch("/api/returns", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+        body: JSON.stringify({
+          orderId: rmaDialogOrder.id,
+          orderItemId: rmaItemId,
+          type: rmaType,
+          reason: rmaReason,
+          quantity: rmaQty,
+          customerNote: rmaNote.trim() || undefined,
+        }),
+      });
+      const json = (await res.json()) as {
+        success: boolean;
+        error?: string;
+        data?: { rmaCode: string };
+      };
+      if (!res.ok || !json.success) {
+        toast.error(json.error ?? "Không thể gửi yêu cầu Đổi / Trả.");
+        return;
+      }
+      toast.success(`Đã gửi yêu cầu ${json.data?.rmaCode ?? "RMA"} thành công!`);
+      setRmaDialogOrder(null);
+      setTab("returns");
+      router.refresh();
+    } catch {
+      toast.error("Lỗi kết nối máy chủ.");
+    } finally {
+      setRmaSubmitting(false);
+    }
+  }
 
   // Profile edit state
   const [fullName, setFullName] = useState(user.fullName);
@@ -469,6 +587,7 @@ export function AccountPortal({
     icon: React.ComponentType<{ className?: string }>;
   }> = [
     { id: "orders", label: "Đơn hàng của tôi", shortLabel: "Đơn hàng", count: orders.length, icon: Package },
+    { id: "returns", label: "Đổi / Trả (RMA)", shortLabel: "Đổi/Trả", count: returns.length, icon: RotateCcw },
     { id: "builds", label: "Cấu hình PC đã lưu", shortLabel: "Build PC", count: builds.length, icon: Cpu },
     { id: "vouchers", label: "Kho Voucher", shortLabel: "Voucher", count: vouchers.length, icon: Ticket },
     { id: "profile", label: "Hồ sơ & Bảo mật", shortLabel: "Hồ sơ", icon: User },
@@ -932,13 +1051,31 @@ export function AccountPortal({
                                       {formatVnd(it.unitPrice * it.quantity)}
                                     </span>
                                     {o.status === "COMPLETED" && (
-                                      <Link
-                                        href={`/products/${it.productSlug}#reviews`}
-                                        className="inline-flex items-center gap-1 rounded-md bg-amber-50 px-2 py-0.5 text-[10px] font-bold text-amber-800 ring-1 ring-amber-200 hover:bg-amber-100"
-                                      >
-                                        <Star className="h-2.5 w-2.5 fill-amber-400 text-amber-500" />
-                                        Đánh giá
-                                      </Link>
+                                      <div className="flex flex-wrap items-center justify-end gap-1">
+                                        {rmaByOrderItemId.has(it.id) && (
+                                          <button
+                                            type="button"
+                                            onClick={() => setTab("returns")}
+                                            className={`rounded-md border px-2 py-0.5 text-[10px] font-bold ${
+                                              RETURN_STATUS_META[
+                                                rmaByOrderItemId.get(it.id)!.status as ReturnStatusKey
+                                              ]?.badge ?? "border-slate-200 bg-slate-50 text-slate-600"
+                                            }`}
+                                          >
+                                            RMA:{" "}
+                                            {RETURN_STATUS_META[
+                                              rmaByOrderItemId.get(it.id)!.status as ReturnStatusKey
+                                            ]?.label ?? rmaByOrderItemId.get(it.id)!.status}
+                                          </button>
+                                        )}
+                                        <Link
+                                          href={`/products/${it.productSlug}#reviews`}
+                                          className="inline-flex items-center gap-1 rounded-md bg-amber-50 px-2 py-0.5 text-[10px] font-bold text-amber-800 ring-1 ring-amber-200 hover:bg-amber-100"
+                                        >
+                                          <Star className="h-2.5 w-2.5 fill-amber-400 text-amber-500" />
+                                          Đánh giá
+                                        </Link>
+                                      </div>
                                     )}
                                   </div>
                                 </li>
@@ -1027,6 +1164,16 @@ export function AccountPortal({
                                 >
                                   Theo dõi đơn
                                 </Link>
+                                {o.status === "COMPLETED" && (
+                                  <button
+                                    type="button"
+                                    onClick={() => openRmaDialog(o)}
+                                    className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-violet-200 bg-violet-50 px-3 text-xs font-semibold text-violet-700 transition-colors hover:bg-violet-100"
+                                  >
+                                    <RotateCcw className="h-3.5 w-3.5" />
+                                    Đổi / Trả hàng
+                                  </button>
+                                )}
                                 <Link
                                   href={`/verify-document?code=${encodeURIComponent(verifyCode)}`}
                                   className="inline-flex h-8 items-center gap-1 rounded-lg border border-emerald-200 bg-emerald-50 px-3 text-xs font-semibold text-emerald-700 transition-colors hover:bg-emerald-100"
@@ -1086,6 +1233,228 @@ export function AccountPortal({
                         <ChevronRight className="h-3.5 w-3.5" />
                       </button>
                     </div>
+                  </div>
+                )}
+              </motion.div>
+            )}
+
+            {/* ==================== TAB 1.5: RETURNS / RMA ==================== */}
+            {tab === "returns" && (
+              <motion.div
+                key="returns"
+                initial={{ opacity: 0, y: 6 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -4 }}
+                transition={{ duration: 0.16 }}
+                className="space-y-4"
+              >
+                <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#E2E8F0] bg-white px-5 py-4 shadow-2xs">
+                  <div>
+                    <h2 className="text-base font-extrabold text-[#0F172A]">
+                      Yêu cầu Đổi / Trả &amp; Hoàn tiền (RMA) ({returns.length})
+                    </h2>
+                    <p className="text-xs text-[#475569]">
+                      Theo dõi tiến trình kiểm tra kỹ thuật, phản hồi từ kỹ thuật viên và trạng thái hoàn tiền.
+                    </p>
+                  </div>
+                  <div className="flex items-center gap-2 text-xs">
+                    <span className="rounded-full bg-amber-50 px-3 py-1 font-bold text-amber-800 ring-1 ring-amber-200 tabular-nums">
+                      {activeRmaCount} đang xử lý
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setStatusFilter("COMPLETED");
+                        setTab("orders");
+                      }}
+                      className="inline-flex h-8 items-center gap-1 rounded-lg bg-[#E11D48] px-3 font-bold text-white hover:bg-[#BE123C]"
+                    >
+                      <RotateCcw className="h-3.5 w-3.5" />
+                      Tạo từ đơn hoàn thành
+                    </button>
+                  </div>
+                </div>
+
+                {returns.length === 0 ? (
+                  <div className="rounded-2xl border border-[#E2E8F0] bg-white px-6 py-12 text-center">
+                    <RotateCcw className="mx-auto h-9 w-9 text-slate-300" />
+                    <p className="mt-2 text-sm font-bold text-[#0F172A]">
+                      Chưa có yêu cầu Đổi / Trả nào
+                    </p>
+                    <p className="mt-1 text-xs text-[#475569]">
+                      Bạn có thể gửi yêu cầu đổi mới hoặc hoàn tiền ngay trên các đơn hàng ở trạng thái <strong>Hoàn thành</strong>.
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setStatusFilter("COMPLETED");
+                        setTab("orders");
+                      }}
+                      className="mt-3 inline-flex items-center gap-1.5 rounded-lg bg-[#E11D48] px-4 py-2 text-xs font-bold text-white"
+                    >
+                      Xem đơn đã hoàn thành
+                    </button>
+                  </div>
+                ) : (
+                  <div className="space-y-3.5">
+                    {returns.map((r) => {
+                      const stMeta = RETURN_STATUS_META[r.status as ReturnStatusKey];
+                      const stepIdx = stMeta?.stepIndex ?? 0;
+                      return (
+                        <article
+                          key={r.id}
+                          className="overflow-hidden rounded-2xl border border-[#E2E8F0] bg-white shadow-2xs transition-colors hover:border-violet-200"
+                        >
+                          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 bg-slate-50/70 px-4 py-3 sm:px-5">
+                            <div className="flex flex-wrap items-center gap-2">
+                              <CopyableCode code={r.rmaCode} variant="doc" size="sm" />
+                              <span className="text-xs text-slate-400">·</span>
+                              <CopyableCode code={r.orderCode} variant="order" size="sm" />
+                              <span className="text-xs text-[#475569] tabular-nums">
+                                {new Date(r.createdAt).toLocaleDateString("vi-VN")}
+                              </span>
+                            </div>
+                            <div className="flex flex-wrap items-center gap-1.5">
+                              <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-[10.5px] font-bold text-slate-700">
+                                {RETURN_TYPE_LABEL[r.type as ReturnTypeKey] ?? r.type}
+                              </span>
+                              <span
+                                className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[11px] font-bold ${
+                                  stMeta?.badge ?? "border-slate-200 bg-slate-50 text-slate-700"
+                                }`}
+                              >
+                                <span
+                                  className={`h-1.5 w-1.5 rounded-full ${stMeta?.dot ?? "bg-slate-400"}`}
+                                />
+                                {stMeta?.label ?? r.status}
+                              </span>
+                            </div>
+                          </div>
+
+                          <div className="space-y-4 p-4 sm:p-5">
+                            {r.status !== "REJECTED" ? (
+                              <div className="rounded-xl bg-[#F8FAFC] px-3 py-3 sm:px-5">
+                                <div className="relative flex items-center justify-between">
+                                  <div className="absolute right-4 left-4 top-3 h-0.5 bg-slate-200" />
+                                  <div
+                                    className="absolute left-4 top-3 h-0.5 bg-violet-500 transition-all duration-300"
+                                    style={{
+                                      width: `${Math.max(0, (stepIdx / (RETURN_STEPS.length - 1)) * 100)}%`,
+                                      maxWidth: "calc(100% - 2rem)",
+                                    }}
+                                  />
+                                  {RETURN_STEPS.map((st, idx) => {
+                                    const done = stepIdx >= idx;
+                                    const current = stepIdx === idx;
+                                    return (
+                                      <div
+                                        key={st.key}
+                                        className="relative z-10 flex flex-col items-center gap-1.5 text-center"
+                                      >
+                                        <span
+                                          className={`flex h-6 w-6 items-center justify-center rounded-full text-[10px] font-bold transition-all ${
+                                            done
+                                              ? current
+                                                ? "bg-violet-600 text-white ring-4 ring-violet-100"
+                                                : "bg-violet-500 text-white"
+                                              : "border border-slate-300 bg-white text-slate-400"
+                                          }`}
+                                        >
+                                          {done ? <Check className="h-3.5 w-3.5" /> : idx + 1}
+                                        </span>
+                                        <span
+                                          className={`text-[10.5px] font-semibold whitespace-nowrap ${
+                                            done ? "text-violet-700" : "text-slate-400"
+                                          }`}
+                                        >
+                                          {st.label}
+                                        </span>
+                                      </div>
+                                    );
+                                  })}
+                                </div>
+                              </div>
+                            ) : (
+                              <div className="flex items-start gap-2 rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs text-rose-800">
+                                <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-rose-600" />
+                                <p>
+                                  Yêu cầu đã bị <strong>Từ chối</strong>. Vui lòng xem ghi chú phản hồi từ bộ phận kỹ thuật bên dưới.
+                                </p>
+                              </div>
+                            )}
+
+                            <div className="flex flex-wrap items-center justify-between gap-3">
+                              <div className="flex min-w-0 items-center gap-3">
+                                <Link
+                                  href={`/products/${r.product.slug}`}
+                                  className="h-14 w-14 shrink-0 overflow-hidden rounded-xl border border-slate-200 bg-slate-50"
+                                >
+                                  <ProductImage
+                                    src={r.product.imageUrl}
+                                    alt={r.product.name}
+                                    categoryCode={r.product.categoryCode}
+                                    className="h-full w-full object-cover"
+                                  />
+                                </Link>
+                                <div className="min-w-0 space-y-1">
+                                  <Link
+                                    href={`/products/${r.product.slug}`}
+                                    className="line-clamp-1 text-xs font-bold text-[#0F172A] hover:text-[#E11D48] sm:text-[13px]"
+                                  >
+                                    {r.product.name}
+                                  </Link>
+                                  <div className="flex flex-wrap items-center gap-2">
+                                    <CopyableCode code={r.product.sku} variant="sku" />
+                                    <span className="font-mono text-[11px] font-semibold text-[#475569] tabular-nums">
+                                      SL: ×{r.quantity}
+                                    </span>
+                                    {r.restocked && (
+                                      <span className="rounded-md bg-emerald-50 px-2 py-0.5 text-[10px] font-bold text-emerald-700 ring-1 ring-emerald-200">
+                                        Đã hoàn kho
+                                      </span>
+                                    )}
+                                  </div>
+                                  <p className="text-[11px] text-[#475569]">
+                                    Lý do:{" "}
+                                    <strong className="text-[#0F172A]">
+                                      {RETURN_REASON_LABEL[r.reason as ReturnReasonKey] ?? r.reason}
+                                    </strong>
+                                  </p>
+                                </div>
+                              </div>
+                              <div className="text-right">
+                                <p className="text-[10.5px] font-medium text-[#475569]">
+                                  {r.type === "RETURN_REFUND" ? "Số tiền hoàn dự kiến" : "Hình thức xử lý"}
+                                </p>
+                                <p className="font-mono text-base font-extrabold text-[#E11D48] tabular-nums">
+                                  {r.type === "RETURN_REFUND" ? formatVnd(r.refundAmount) : "Đổi mới 1–1"}
+                                </p>
+                              </div>
+                            </div>
+
+                            {(r.customerNote || r.staffNote) && (
+                              <div className="grid gap-2.5 sm:grid-cols-2">
+                                {r.customerNote && (
+                                  <div className="rounded-xl border border-slate-100 bg-[#F8FAFC] p-3 text-xs">
+                                    <p className="font-bold text-[#475569]">Ghi chú của bạn</p>
+                                    <p className="mt-1 text-[#0F172A]">{r.customerNote}</p>
+                                  </div>
+                                )}
+                                {r.staffNote && (
+                                  <div className="rounded-xl border border-violet-200 bg-violet-50/60 p-3 text-xs">
+                                    <p className="flex items-center gap-1 font-bold text-violet-800">
+                                      <MessageSquare className="h-3.5 w-3.5" />
+                                      Phản hồi từ TechForge PC
+                                    </p>
+                                    <p className="mt-1 text-violet-950">{r.staffNote}</p>
+                                  </div>
+                                )}
+                              </div>
+                            )}
+                          </div>
+                        </article>
+                      );
+                    })}
                   </div>
                 )}
               </motion.div>
@@ -1579,6 +1948,159 @@ export function AccountPortal({
           </AnimatePresence>
         </div>
       </div>
+
+      {/* Create RMA Radix Dialog Modal */}
+      <Dialog.Root
+        open={Boolean(rmaDialogOrder)}
+        onOpenChange={(open) => {
+          if (!open) setRmaDialogOrder(null);
+        }}
+      >
+        <Dialog.Portal>
+          <Dialog.Overlay className="fixed inset-0 z-[70] bg-slate-950/55 backdrop-blur-xs" />
+          <Dialog.Content className="fixed top-1/2 left-1/2 z-[80] w-[94vw] max-w-lg -translate-x-1/2 -translate-y-1/2 rounded-2xl bg-white p-5 shadow-2xl outline-none ring-1 ring-slate-200">
+            <div className="flex items-start justify-between gap-3 border-b border-slate-100 pb-3">
+              <div>
+                <Dialog.Title className="flex items-center gap-2 text-base font-extrabold text-[#0F172A]">
+                  <RotateCcw className="h-4 w-4 text-violet-600" />
+                  Gửi yêu cầu Đổi / Trả hàng (RMA)
+                </Dialog.Title>
+                <Dialog.Description className="mt-0.5 text-xs text-[#475569]">
+                  Đơn hàng{" "}
+                  <strong className="font-mono text-[#0F172A]">
+                    {rmaDialogOrder?.orderCode}
+                  </strong>{" "}
+                  · Kỹ thuật viên phản hồi trong vòng 24 giờ.
+                </Dialog.Description>
+              </div>
+              <Dialog.Close className="flex h-8 w-8 items-center justify-center rounded-lg text-slate-400 hover:bg-slate-100 hover:text-[#0F172A]">
+                <X className="h-4 w-4" />
+              </Dialog.Close>
+            </div>
+
+            {rmaDialogOrder && (
+              <form onSubmit={(e) => void submitRmaRequest(e)} className="mt-4 space-y-3.5 text-xs">
+                <div>
+                  <label className="mb-1 block font-semibold text-[#475569]">
+                    Chọn sản phẩm cần Đổi / Trả
+                  </label>
+                  <select
+                    value={rmaItemId}
+                    onChange={(e) => {
+                      setRmaItemId(e.target.value);
+                      setRmaQty(1);
+                    }}
+                    className="h-10 w-full rounded-xl border border-slate-200 bg-[#F8FAFC] px-3 font-medium outline-none focus:border-violet-500"
+                  >
+                    {rmaDialogOrder.items.map((it) => {
+                      const prev = rmaByOrderItemId.get(it.id);
+                      const blocked =
+                        prev && ["PENDING", "INSPECTING", "APPROVED"].includes(prev.status);
+                      return (
+                        <option key={it.id} value={it.id} disabled={Boolean(blocked)}>
+                          {it.productName} ({it.productSku}) · SL mua: {it.quantity}
+                          {blocked ? ` [Đang xử lý ${prev.rmaCode}]` : ""}
+                        </option>
+                      );
+                    })}
+                  </select>
+                </div>
+
+                <div className="grid grid-cols-2 gap-3">
+                  <div>
+                    <label className="mb-1 block font-semibold text-[#475569]">
+                      Hình thức yêu cầu
+                    </label>
+                    <select
+                      value={rmaType}
+                      onChange={(e) => setRmaType(e.target.value as ReturnTypeKey)}
+                      className="h-10 w-full rounded-xl border border-slate-200 bg-[#F8FAFC] px-3 font-medium outline-none focus:border-violet-500"
+                    >
+                      <option value="RETURN_REFUND">Trả hàng &amp; Hoàn tiền</option>
+                      <option value="EXCHANGE">Đổi sản phẩm mới</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label className="mb-1 block font-semibold text-[#475569]">
+                      Số lượng yêu cầu
+                    </label>
+                    <input
+                      type="number"
+                      min={1}
+                      max={
+                        rmaDialogOrder.items.find((i) => i.id === rmaItemId)?.quantity ?? 1
+                      }
+                      value={rmaQty}
+                      onChange={(e) =>
+                        setRmaQty(Math.max(1, Number(e.target.value) || 1))
+                      }
+                      className="h-10 w-full rounded-xl border border-slate-200 bg-[#F8FAFC] px-3 font-mono font-bold outline-none focus:border-violet-500"
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <label className="mb-1 block font-semibold text-[#475569]">
+                    Lý do Đổi / Trả
+                  </label>
+                  <select
+                    value={rmaReason}
+                    onChange={(e) => setRmaReason(e.target.value as ReturnReasonKey)}
+                    className="h-10 w-full rounded-xl border border-slate-200 bg-[#F8FAFC] px-3 font-medium outline-none focus:border-violet-500"
+                  >
+                    {(Object.entries(RETURN_REASON_LABEL) as Array<[ReturnReasonKey, string]>).map(
+                      ([key, label]) => (
+                        <option key={key} value={key}>
+                          {label}
+                        </option>
+                      ),
+                    )}
+                  </select>
+                </div>
+
+                <div>
+                  <label className="mb-1 block font-semibold text-[#475569]">
+                    Mô tả chi tiết tình trạng sản phẩm
+                  </label>
+                  <textarea
+                    rows={3}
+                    value={rmaNote}
+                    onChange={(e) => setRmaNote(e.target.value)}
+                    placeholder="Ví dụ: Quạt VGA kêu to khi chạy tải nặng, còn nguyên hộp và phụ kiện..."
+                    className="w-full rounded-xl border border-slate-200 bg-[#F8FAFC] p-3 outline-none focus:border-violet-500"
+                  />
+                </div>
+
+                {rmaType === "RETURN_REFUND" && (
+                  <div className="flex items-center justify-between rounded-xl bg-violet-50 px-3.5 py-2.5 text-violet-900">
+                    <span className="font-medium">Số tiền hoàn dự kiến</span>
+                    <strong className="font-mono text-sm font-extrabold tabular-nums">
+                      {formatVnd(
+                        (rmaDialogOrder.items.find((i) => i.id === rmaItemId)?.unitPrice ?? 0) *
+                          rmaQty,
+                      )}
+                    </strong>
+                  </div>
+                )}
+
+                <div className="flex justify-end gap-2 pt-2">
+                  <Dialog.Close className="h-9 rounded-xl border border-slate-200 px-4 font-semibold text-slate-700 hover:bg-slate-50">
+                    Hủy
+                  </Dialog.Close>
+                  <button
+                    type="submit"
+                    disabled={rmaSubmitting}
+                    className="inline-flex h-9 items-center gap-1.5 rounded-xl bg-[#E11D48] px-4 font-bold text-white hover:bg-[#BE123C] disabled:opacity-50"
+                  >
+                    <RotateCcw className="h-3.5 w-3.5" />
+                    {rmaSubmitting ? "Đang gửi..." : "Gửi yêu cầu RMA"}
+                  </button>
+                </div>
+              </form>
+            )}
+          </Dialog.Content>
+        </Dialog.Portal>
+      </Dialog.Root>
     </div>
   );
 }

@@ -24,7 +24,7 @@ export async function GET(request: NextRequest) {
       ...(utm && utm !== "ALL" ? { utmSource: utm } : {}),
     };
 
-    const [orders, events, lockedUsers, securityAlerts] = await Promise.all([
+    const [orders, events, lockedUsers, securityAlerts, returns] = await Promise.all([
       prisma.order.findMany({
         where: orderWhere,
         include: {
@@ -49,6 +49,12 @@ export async function GET(request: NextRequest) {
           status: { in: ["FAILURE", "WARNING"] },
           ...(startDate ? { createdAt: { gte: startDate } } : {}),
         },
+      }),
+      prisma.returnRequest.findMany({
+        where: {
+          ...(startDate ? { createdAt: { gte: startDate } } : {}),
+        },
+        select: { status: true, refundAmount: true },
       }),
     ]);
 
@@ -84,6 +90,23 @@ export async function GET(request: NextRequest) {
     const buildConversionPct =
       buildStarts > 0 ? Math.round((purchases / buildStarts) * 1000) / 10 : 0;
 
+    let pendingReturns = 0;
+    let completedReturns = 0;
+    let totalRefunded = 0;
+    for (const r of returns) {
+      if (r.status === "PENDING") pendingReturns++;
+      if (r.status === "COMPLETED") {
+        completedReturns++;
+        totalRefunded += Number(r.refundAmount);
+      } else if (r.status === "APPROVED") {
+        totalRefunded += Number(r.refundAmount);
+      }
+    }
+    const returnRatePct =
+      validOrders > 0
+        ? Math.round((completedReturns / validOrders) * 1000) / 10
+        : 0;
+
     return apiSuccess({
       kpis: {
         totalRevenue,
@@ -96,6 +119,10 @@ export async function GET(request: NextRequest) {
         purchases,
         securityAlertCount: securityAlerts + lockedUsers,
         lockedUsers,
+        pendingReturns,
+        completedReturns,
+        totalRefunded,
+        returnRatePct,
       },
     });
   } catch {

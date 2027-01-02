@@ -35,6 +35,7 @@ export async function GET(request: NextRequest) {
       pendingOrders,
       confirmedOrders,
       issuedDocsCount,
+      pendingReturns,
       recentPendingOrders,
     ] = await Promise.all([
       prisma.product.count({ where: { isActive: true } }),
@@ -47,6 +48,7 @@ export async function GET(request: NextRequest) {
       prisma.order.count({ where: { status: "PENDING" } }),
       prisma.order.count({ where: { status: "CONFIRMED" } }),
       prisma.digitalDocument.count(),
+      prisma.returnRequest.count({ where: { status: "PENDING" } }),
       prisma.order.findMany({
         where: { status: "PENDING" },
         include: {
@@ -66,6 +68,7 @@ export async function GET(request: NextRequest) {
         pendingOrders,
         confirmedOrders,
         issuedDocsCount,
+        pendingReturns,
       },
       lowStockItems: lowStockItems.map((p) => ({
         id: p.id,

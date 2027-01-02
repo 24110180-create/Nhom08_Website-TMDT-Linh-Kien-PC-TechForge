@@ -25,6 +25,7 @@ import {
   Menu,
   Moon,
   Palette,
+  RotateCcw,
   Search,
   Sun,
   Tag,
@@ -50,6 +51,7 @@ interface AdminUserInfo {
 
 interface NavCounts {
   pendingOrders: number;
+  pendingReturns: number;
   lowStockCount: number;
   outOfStock: number;
   lockedUsers: number;
@@ -74,12 +76,13 @@ function getBreadcrumb(pathname: string, tab: string | null): string {
   if (pathname === "/admin/dashboard") {
     if (tab === "users") return "Quản trị / Tài khoản & Phân quyền";
     if (tab === "marketing") return "Quản trị / UTM, Voucher & Email Cron";
-    if (tab === "summary") return "Quản trị / Data Summary (19 bảng)";
+    if (tab === "summary") return "Quản trị / Data Summary (20 bảng)";
     return "Chiến lược / Executive BI Dashboard";
   }
   if (pathname === "/admin/operations") {
     if (tab === "products") return "Vận hành / Linh kiện & Specs";
     if (tab === "orders") return "Vận hành / Quản lý & Duyệt Đơn hàng";
+    if (tab === "returns") return "Vận hành / Đổi / Trả & Hoàn tiền (RMA)";
     if (tab === "verify") return "Vận hành / Tra cứu Chứng từ PDF";
     if (tab === "promotions") return "Tham khảo / Khuyến mãi & Voucher (Chỉ xem)";
     return "Vận hành / Tổng quan việc cần làm";
@@ -118,6 +121,7 @@ export function AdminShell({
   const [treeOpen, setTreeOpen] = useState(true);
   const [counts, setCounts] = useState<NavCounts>({
     pendingOrders: 0,
+    pendingReturns: 0,
     lowStockCount: 0,
     outOfStock: 0,
     lockedUsers: 0,
@@ -161,15 +165,22 @@ export function AdminShell({
           cache: "no-store",
         });
         let pendingOrders = 0;
+        let pendingReturns = 0;
         let lowStockCount = 0;
         let outOfStock = 0;
         if (invRes.ok) {
           const j = (await invRes.json()) as {
             data?: {
-              summary?: { pendingOrders?: number; lowStockCount?: number; outOfStock?: number };
+              summary?: {
+                pendingOrders?: number;
+                pendingReturns?: number;
+                lowStockCount?: number;
+                outOfStock?: number;
+              };
             };
           };
           pendingOrders = j.data?.summary?.pendingOrders ?? 0;
+          pendingReturns = j.data?.summary?.pendingReturns ?? 0;
           lowStockCount = j.data?.summary?.lowStockCount ?? 0;
           outOfStock = j.data?.summary?.outOfStock ?? 0;
         }
@@ -187,7 +198,7 @@ export function AdminShell({
         }
 
         if (active) {
-          setCounts({ pendingOrders, lowStockCount, outOfStock, lockedUsers });
+          setCounts({ pendingOrders, pendingReturns, lowStockCount, outOfStock, lockedUsers });
         }
       } catch {
         // Silent fail — sidebar badges are non-blocking
@@ -263,6 +274,15 @@ export function AdminShell({
           countTone: "rose",
         },
         {
+          id: "ops-returns",
+          label: "Đổi / Trả (RMA)",
+          href: "/admin/operations?tab=returns",
+          match: (p, t) => p === "/admin/operations" && t === "returns",
+          icon: RotateCcw,
+          count: counts.pendingReturns > 0 ? counts.pendingReturns : undefined,
+          countTone: "rose",
+        },
+        {
           id: "ops-verify",
           label: "Chứng từ PDF",
           href: "/admin/operations?tab=verify",
@@ -304,6 +324,16 @@ export function AdminShell({
           dotColor: "bg-[#E11D48]",
         },
         {
+          id: "tree-returns",
+          label: "Đổi / Trả (RMA)",
+          href: "/admin/operations?tab=returns",
+          match: (p, t) => p === "/admin/operations" && t === "returns",
+          icon: RotateCcw,
+          count: counts.pendingReturns > 0 ? counts.pendingReturns : undefined,
+          countTone: "rose",
+          dotColor: "bg-violet-400",
+        },
+        {
           id: "tree-verify",
           label: "Chứng từ PDF",
           href: "/admin/operations?tab=verify",
@@ -322,6 +352,16 @@ export function AdminShell({
           count: counts.pendingOrders,
           countTone: "rose",
           dotColor: "bg-[#E11D48]",
+        },
+        {
+          id: "quick-returns",
+          label: "RMA chờ duyệt",
+          href: "/admin/operations?tab=returns",
+          match: () => false,
+          icon: RotateCcw,
+          count: counts.pendingReturns,
+          countTone: "rose",
+          dotColor: "bg-violet-400",
         },
         {
           id: "quick-low",

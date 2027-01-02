@@ -104,6 +104,27 @@ enum AuditStatus {
   WARNING
 }
 
+enum ReturnType {
+  RETURN_REFUND
+  EXCHANGE
+}
+
+enum ReturnReason {
+  DEFECTIVE
+  WRONG_ITEM
+  DAMAGED_SHIPPING
+  NOT_COMPATIBLE
+  CHANGE_OF_MIND
+}
+
+enum ReturnStatus {
+  PENDING
+  INSPECTING
+  APPROVED
+  COMPLETED
+  REJECTED
+}
+
 // =============================================================================
 // 1. users — Tài khoản người dùng & phân quyền 3 role
 // =============================================================================
@@ -127,6 +148,8 @@ model User {
   emailLogs        EmailLog[]
   eventLogs        EventLog[]
   auditLogs        AuditLog[]
+  returnRequests   ReturnRequest[] @relation("CustomerReturns")
+  resolvedReturns  ReturnRequest[] @relation("ResolvedReturns")
 
   @@index([role])
   @@index([lockedUntil])
@@ -291,9 +314,10 @@ model Order {
   user     User        @relation(fields: [userId], references: [id], onDelete: Restrict)
   voucher  Voucher?    @relation(fields: [voucherId], references: [id], onDelete: SetNull)
   pcBuild  PcBuild?    @relation(fields: [pcBuildId], references: [id], onDelete: SetNull)
-  items    OrderItem[]
-  payments Payment[]
-  reviews  Review[]
+  items          OrderItem[]
+  payments       Payment[]
+  reviews        Review[]
+  returnRequests ReturnRequest[]
 
   @@index([userId, createdAt])
   @@index([status, createdAt])
@@ -315,8 +339,9 @@ model OrderItem {
   unitPrice         Decimal @map("unit_price") @db.Decimal(15, 2)
   costPriceSnapshot Decimal @map("cost_price_snapshot") @db.Decimal(15, 2)
 
-  order   Order   @relation(fields: [orderId], references: [id], onDelete: Cascade)
-  product Product @relation(fields: [productId], references: [id], onDelete: Restrict)
+  order          Order           @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  product        Product         @relation(fields: [productId], references: [id], onDelete: Restrict)
+  returnRequests ReturnRequest[]
 
   @@index([orderId])
   @@index([productId])
@@ -534,4 +559,38 @@ model AuditLog {
   @@index([status, createdAt])
   @@index([userId])
   @@map("audit_logs")
+}
+
+// =============================================================================
+// 18. return_requests — Yêu cầu Đổi / Trả & Hoàn tiền (Reverse Logistics / RMA)
+// =============================================================================
+model ReturnRequest {
+  id           String       @id @default(cuid())
+  rmaCode      String       @unique @map("rma_code")
+  orderId      String       @map("order_id")
+  orderItemId  String       @map("order_item_id")
+  userId       String       @map("user_id")
+  type         ReturnType   @default(RETURN_REFUND)
+  reason       ReturnReason
+  quantity     Int          @default(1)
+  refundAmount Decimal      @default(0) @map("refund_amount") @db.Decimal(15, 2)
+  customerNote String?      @map("customer_note") @db.Text
+  status       ReturnStatus @default(PENDING)
+  staffNote    String?      @map("staff_note") @db.Text
+  restocked    Boolean      @default(false)
+  resolvedById String?      @map("resolved_by_id")
+  resolvedAt   DateTime?    @map("resolved_at")
+  createdAt    DateTime     @default(now()) @map("created_at")
+  updatedAt    DateTime     @updatedAt @map("updated_at")
+
+  order      Order     @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  orderItem  OrderItem @relation(fields: [orderItemId], references: [id], onDelete: Cascade)
+  user       User      @relation("CustomerReturns", fields: [userId], references: [id], onDelete: Cascade)
+  resolvedBy User?     @relation("ResolvedReturns", fields: [resolvedById], references: [id], onDelete: SetNull)
+
+  @@index([userId, createdAt])
+  @@index([status, createdAt])
+  @@index([orderId])
+  @@index([orderItemId])
+  @@map("return_requests")
 }

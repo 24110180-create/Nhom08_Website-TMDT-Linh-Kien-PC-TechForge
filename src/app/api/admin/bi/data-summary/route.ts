@@ -28,6 +28,7 @@ export async function GET(request: NextRequest) {
       emailLogs,
       eventLogs,
       auditLogs,
+      returnRequests,
       earliestOrder,
       latestOrder,
       statusGroups,
@@ -53,6 +54,7 @@ export async function GET(request: NextRequest) {
       prisma.emailLog.count(),
       prisma.eventLog.count(),
       prisma.auditLog.count(),
+      prisma.returnRequest.count(),
       prisma.order.findFirst({ orderBy: { createdAt: "asc" }, select: { createdAt: true } }),
       prisma.order.findFirst({ orderBy: { createdAt: "desc" }, select: { createdAt: true } }),
       prisma.order.groupBy({ by: ["status"], _count: { id: true } }),
@@ -87,6 +89,7 @@ export async function GET(request: NextRequest) {
         { table: "email_logs", description: "Nhật ký Email Marketing", count: emailLogs },
         { table: "event_logs", description: "Live Event Tracking (Funnel)", count: eventLogs },
         { table: "audit_logs", description: "Nhật ký an toàn & kiểm toán", count: auditLogs },
+        { table: "return_requests", description: "Yêu cầu Đổi / Trả & Hoàn tiền (RMA)", count: returnRequests },
       ],
       dateRange: {
         from: earliestOrder?.createdAt.toISOString() ?? null,

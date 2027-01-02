@@ -1,4 +1,4 @@
-# Kiến trúc CSDL (17 Nhóm / 19 Bảng MySQL 8.0) & Ma trận Phân quyền 3 Role
+# Kiến trúc CSDL (18 Nhóm / 20 Bảng MySQL 8.0) & Ma trận Phân quyền 3 Role
 
 ## 1. Sơ đồ ERD tổng thể (Chuẩn Reverse Engineer MySQL Workbench)
 
@@ -12,6 +12,8 @@ erDiagram
     users ||--o{ email_logs : receives
     users ||--o{ event_logs : triggers
     users ||--o{ audit_logs : audited
+    users ||--o{ return_requests : submits
+    users ||--o{ return_requests : resolves
 
     categories ||--o{ products : classifies
     categories ||--o{ vouchers : scopes
@@ -32,11 +34,13 @@ erDiagram
     orders ||--o{ order_items : contains
     orders ||--o{ payments : paid_by
     orders ||--o{ reviews : verifies
+    orders ||--o{ return_requests : has_rma
+    order_items ||--o{ return_requests : returned_item
 
     flash_sales ||--o{ flash_sale_items : schedules
 ```
 
-### Danh mục 17 nhóm thực thể (19 bảng vật lý InnoDB `utf8mb4_unicode_ci`)
+### Danh mục 18 nhóm thực thể (20 bảng vật lý InnoDB `utf8mb4_unicode_ci`)
 
 | # | Bảng MySQL | Mục đích chính | Khóa ngoại / Ràng buộc nổi bật |
 | :-: | :--- | :--- | :--- |
@@ -57,6 +61,7 @@ erDiagram
 | 15 | `email_logs` | Lịch sử gửi / mock Email xác nhận đơn & Abandoned Cart | `user_id` FK nullable |
 | 16 | `event_logs` | Live Event Tracking (`page_view`..`purchase`), thiết bị, IP, UTM | `user_id`, `product_id` FK nullable |
 | 17 | `audit_logs` | Nhật ký an toàn & kiểm toán (login sai, RBAC 403, checksum VNPay, sửa giá/kho) | `user_id` FK nullable |
+| 18 | `return_requests` | Yêu cầu Đổi / Trả & Hoàn tiền (RMA), trạng thái kiểm định & hoàn kho tự động | `order_id`, `order_item_id`, `user_id`, `resolved_by_id` FK, `rma_code` UNIQUE |
 
 ---
 
@@ -71,8 +76,9 @@ erDiagram
 | Lưu cấu hình vào tài khoản, Giỏ hàng, Checkout | 🔒 Yêu cầu login | ✅ | ✅ | ✅ |
 | Khu vực Khách hàng (`/account`: Hồ sơ, Đơn, Build đã lưu, Voucher) | ❌ Redirect `/login` | ✅ (chỉ dữ liệu mình) | ✅ (chỉ dữ liệu mình) | ✅ |
 | Gửi Đánh giá Verified Purchase (đơn `COMPLETED`) | ❌ `401` | ✅ | ❌ | ✅ |
+| Gửi & theo dõi yêu cầu Đổi / Trả / Hoàn tiền (`/account`, `/api/returns`) | ❌ `401` | ✅ (chỉ đơn `COMPLETED` của mình) | ✅ | ✅ |
 | Khu vực Vận hành (`/admin/operations`, `/api/admin/operations/*`) | ❌ Redirect / `401` | ❌ `403` | ✅ | ✅ |
-| Quản trị SP, giá, tồn kho, duyệt đơn, tra cứu chứng từ | ❌ `401` | ❌ `403` | ✅ | ✅ |
+| Quản trị SP, giá, tồn kho, duyệt đơn, xử lý RMA, tra cứu chứng từ | ❌ `401` | ❌ `403` | ✅ | ✅ |
 | Executive BI Dashboard (`/admin/dashboard`, `/api/admin/bi/*`) | ❌ Redirect / `401` | ❌ `403` | ❌ `403` (ẩn menu) | ✅ |
 | Quản lý User/Role, Chiến dịch UTM, Voucher, Flash Sale, Audit Logs | ❌ `401` | ❌ `403` | ❌ `403` | ✅ |
 | Kích hoạt Cron quét Abandoned Cart (`POST /api/cron/abandoned-cart`) | 🔒 Cần `CRON_SECRET` | ❌ `403` | ❌ `403` | ✅ |
