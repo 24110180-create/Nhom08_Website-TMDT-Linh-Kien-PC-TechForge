@@ -211,12 +211,12 @@ CREATE TABLE `chi_tiet_don_hang` (
   COMMENT='Chi tiết dòng đơn hàng kèm giá vốn tại thời điểm mua';
 
 -- =============================================================================
--- 10. thanh_toan — Giao dịch VNPay / VietQR / Trả góp / COD
+-- 10. thanh_toan — Giao dịch VNPay Sandbox / Trả góp / COD
 -- =============================================================================
 CREATE TABLE `thanh_toan` (
     `id` VARCHAR(191) NOT NULL COMMENT 'Mã định danh giao dịch (CUID)',
     `order_id` VARCHAR(191) NOT NULL COMMENT 'Khóa ngoại trỏ tới bảng don_hang',
-    `payment_method` ENUM('VNPAY', 'VIETQR', 'INSTALLMENT', 'COD') NOT NULL COMMENT 'Phương thức: VNPay / VietQR / Trả góp / COD',
+    `payment_method` ENUM('VNPAY', 'INSTALLMENT', 'COD') NOT NULL COMMENT 'Phương thức: VNPay / Trả góp / COD',
     `amount` DECIMAL(15, 2) NOT NULL COMMENT 'Số tiền giao dịch (VNĐ)',
     `transaction_ref` VARCHAR(191) NULL COMMENT 'Mã tham chiếu giao dịch duy nhất từ cổng thanh toán',
     `vnp_secure_hash` VARCHAR(256) NULL COMMENT 'Chữ ký HMAC đối chiếu toàn vẹn VNPay',
@@ -231,7 +231,7 @@ CREATE TABLE `thanh_toan` (
     INDEX `thanh_toan_payment_status_payment_method_idx`(`payment_status`, `payment_method`),
     PRIMARY KEY (`id`)
 ) ENGINE=InnoDB DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci
-  COMMENT='Giao dịch thanh toán VNPay, VietQR, Trả góp và COD';
+  COMMENT='Giao dịch thanh toán VNPay, Trả góp và COD';
 
 -- =============================================================================
 -- 11. chung_tu_so — Báo giá PDF & Hóa đơn ký số SHA-256 / HMAC-SHA256

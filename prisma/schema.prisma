@@ -52,7 +52,6 @@ enum OrderStatus {
 
 enum PaymentMethod {
   VNPAY
-  VIETQR
   INSTALLMENT
   COD
 }
@@ -349,7 +348,7 @@ model OrderItem {
 }
 
 // =============================================================================
-// 9. thanh_toan — Giao dịch VNPay / VietQR / Trả góp / COD
+// 9. thanh_toan — Giao dịch VNPay Sandbox / Trả góp / COD
 // =============================================================================
 model Payment {
   id                String        @id @default(cuid())

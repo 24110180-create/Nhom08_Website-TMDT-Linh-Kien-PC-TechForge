@@ -52,7 +52,7 @@ erDiagram
 | 6 | `gio_hang`, `chi_tiet_gio_hang` | Giỏ hàng lưu DB phục vụ Abandoned Cart Remarketing | `gio_hang.user_id` UNIQUE FK |
 | 7 | `don_hang` | Đơn hàng, tọa độ giao hàng (`lat`, `lng`, `distance_km`, `province`), UTM | `user_id`, `voucher_id`, `pc_build_id` FK |
 | 8 | `chi_tiet_don_hang` | Dòng hàng kèm `unit_price` & `cost_price_snapshot` (tính lợi nhuận lịch sử) | `order_id`, `product_id` FK |
-| 9 | `thanh_toan` | VNPay (`vnp_secure_hash`), VietQR động, Trả góp 3–12 tháng, COD | `order_id` FK, `transaction_ref` UNIQUE |
+| 9 | `thanh_toan` | VNPay Sandbox (`vnp_secure_hash`), Trả góp 3–12 tháng, COD | `order_id` FK, `transaction_ref` UNIQUE |
 | 10 | `chung_tu_so` | Chứng từ PDF (`BUILD_QUOTE`, `ORDER_INVOICE`), `SHA-256` & `HMAC-SHA256` | `doc_code` UNIQUE, `user_id` FK nullable |
 | 11 | `danh_gia` | Đánh giá Verified Purchase (chỉ từ đơn `COMPLETED`) | `(user_id, product_id, order_id)` UNIQUE |
 | 12 | `chien_dich` | Landing Page chiến dịch tiếp thị UTM | `slug` UNIQUE |

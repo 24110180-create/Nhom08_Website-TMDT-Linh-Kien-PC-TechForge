@@ -1,6 +1,6 @@
 # TechForge PC — Website TMĐT Linh kiện PC & Build PC Tự động
 
-Đồ án cuối kỳ môn Thương mại Điện tử (**ECOM430984**) — Hệ thống Full-stack **Next.js 16 (App Router, TypeScript)** kết nối **MySQL 8.0 InnoDB + Prisma ORM 7 (`@prisma/adapter-mariadb`)** tích hợp công cụ **Build PC tự động**, **Báo giá / Hóa đơn PDF ký số QR (`SHA-256` + `HMAC-SHA256`)**, **Checkout bản đồ Leaflet/OpenStreetMap + VNPay Sandbox / VietQR / Trả góp**, **Tiếp thị số UTM / Voucher / Flash Sale / Email Cron**, và **Admin BI Dashboard (Apache ECharts + Leaflet Geo-map)**.
+Đồ án cuối kỳ môn Thương mại Điện tử (**ECOM430984**) — Hệ thống Full-stack **Next.js 16 (App Router, TypeScript)** kết nối **MySQL 8.0 InnoDB + Prisma ORM 7 (`@prisma/adapter-mariadb`)** tích hợp công cụ **Build PC tự động**, **Báo giá / Hóa đơn PDF ký số QR (`SHA-256` + `HMAC-SHA256`)**, **Checkout bản đồ Leaflet/OpenStreetMap + VNPay Sandbox / Trả góp / COD**, **Tiếp thị số UTM / Voucher / Flash Sale / Email Cron**, và **Admin BI Dashboard (Apache ECharts + Leaflet Geo-map)**.
 
 > **Nhánh phát triển hoàn chỉnh:** `AnhDuy` (tách từ `develop`).
 
@@ -19,7 +19,7 @@
 | :--- | :---: | :---: | :--- |
 | `admin@pcstore.vn` | `123456` | **ADMIN** | Toàn quyền: BI Dashboard (`/admin/dashboard`), User/Role, UTM/Voucher/Email Cron, Data Summary 19 bảng, Vận hành & Storefront |
 | `staff@pcstore.vn` | `123456` | **STAFF** | Vận hành kho & đơn hàng (`/admin/operations`), thêm/sửa linh kiện chuẩn `specs`, duyệt đơn, tra cứu PDF (ẩn BI/Lợi nhuận, chặn `403`) |
-| `customer@pcstore.vn` | `123456` | **CUSTOMER** | Mua sắm, Build PC, Giỏ hàng, Checkout Leaflet Map + VNPay/VietQR/Trả góp, `/account` (4 tab), Đánh giá Verified Purchase |
+| `customer@pcstore.vn` | `123456` | **CUSTOMER** | Mua sắm, Build PC, Giỏ hàng, Checkout Leaflet Map + VNPay Sandbox/Trả góp/COD, `/account` (5 tab kèm Đổi/Trả RMA), Đánh giá Verified Purchase |
 
 ---
 
@@ -71,5 +71,5 @@ npm.cmd run start       # Chạy bản production tại http://localhost:3000
 
 - **Cửa hàng & SEO:** `/` (Bento Grid + Flash Sale Countdown), `/products` (Bộ lọc đa tiêu chí theo JSON `specs`), `/products/[slug]` (JSON-LD `Product` / `AggregateRating` / `BreadcrumbList` + Verified Purchase Review), `/campaign/[slug]` (UTM Landing Page), `/sitemap.xml`, `/robots.txt`.
 - **Build PC & Chứng từ số:** `/build-pc` (8 linh kiện lõi check 4 quy tắc + 3 ngoại vi, Thanh đo PSU đa màu, 4 Preset 1-Click, Slide-over Drawer lọc tương thích), `/build-pc?share=<code>`, `/verify-document?code=<code>` (xác thực `SHA-256` & `HMAC-SHA256`).
-- **Thương mại & Khách hàng:** `/cart`, `/checkout` (Leaflet/OpenStreetMap + VNPay Sandbox/Simulator + VietQR động + Trả góp 3–12 tháng + COD), `/account` (4 tab).
+- **Thương mại & Khách hàng:** `/cart`, `/checkout` (Leaflet/OpenStreetMap + VNPay Sandbox + Trả góp 3–12 tháng + COD), `/account` (5 tab kèm Đổi/Trả RMA).
 - **Nội bộ & Phân tích:** `/admin/operations` (`STAFF` & `ADMIN`), `/admin/dashboard` (`ADMIN` only — 4 KPI, ECharts Time-series / Funnel / Network Top 20 mua kèm / Biên lợi nhuận cross-filter, Leaflet Vietnam Geo-map, Security Ops, User/Role, UTM Builder / Voucher / Abandoned Cart Cron, Data Summary 19 bảng).

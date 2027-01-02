@@ -79,7 +79,7 @@ export async function GET(request: NextRequest) {
         { table: "chi_tiet_gio_hang", description: "Sản phẩm trong giỏ hàng", count: cartItems },
         { table: "don_hang", description: "Đơn hàng, tọa độ & UTM", count: orders },
         { table: "chi_tiet_don_hang", description: "Dòng đơn kèm snapshot giá vốn", count: orderItems },
-        { table: "thanh_toan", description: "Giao dịch VNPay/VietQR/Trả góp/COD", count: payments },
+        { table: "thanh_toan", description: "Giao dịch VNPay Sandbox / Trả góp / COD", count: payments },
         { table: "chung_tu_so", description: "Chứng từ PDF ký số SHA-256", count: digitalDocuments },
         { table: "danh_gia", description: "Đánh giá Verified Purchase", count: reviews },
         { table: "chien_dich", description: "Chiến dịch Landing Page UTM", count: campaigns },

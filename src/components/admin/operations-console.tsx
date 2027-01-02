@@ -1654,7 +1654,6 @@ export function OperationsConsole({
               >
                 <option value="ALL">Mọi thanh toán</option>
                 <option value="VNPAY">VNPay</option>
-                <option value="VIETQR">VietQR</option>
                 <option value="INSTALLMENT">Trả góp</option>
                 <option value="COD">COD</option>
               </select>

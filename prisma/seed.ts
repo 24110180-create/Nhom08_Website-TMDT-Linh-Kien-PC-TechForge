@@ -762,13 +762,11 @@ async function main() {
 
     const methodRoll = rand();
     const paymentMethod: PaymentMethod =
-      methodRoll < 0.42
+      methodRoll < 0.65
         ? PaymentMethod.VNPAY
-        : methodRoll < 0.65
-          ? PaymentMethod.VIETQR
-          : methodRoll < 0.8
-            ? PaymentMethod.INSTALLMENT
-            : PaymentMethod.COD;
+        : methodRoll < 0.8
+          ? PaymentMethod.INSTALLMENT
+          : PaymentMethod.COD;
 
     const installmentMonths =
       paymentMethod === PaymentMethod.INSTALLMENT ? pick([3, 6, 9, 12] as const) : null;

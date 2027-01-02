@@ -15,7 +15,7 @@ import prisma from "@/lib/prisma";
 import { sanitizeText } from "@/lib/security";
 
 const ORDER_STATUSES = ["PENDING", "CONFIRMED", "SHIPPING", "COMPLETED", "CANCELLED"] as const;
-const PAYMENT_METHODS = ["VNPAY", "VIETQR", "INSTALLMENT", "COD"] as const;
+const PAYMENT_METHODS = ["VNPAY", "INSTALLMENT", "COD"] as const;
 
 const patchOrderSchema = z.object({
   id: z.string().min(1),

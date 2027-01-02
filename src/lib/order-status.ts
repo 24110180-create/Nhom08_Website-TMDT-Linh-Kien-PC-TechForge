@@ -6,7 +6,7 @@ export type OrderStatusKey =
   | "CANCELLED";
 
 export type PaymentStatusKey = "PENDING" | "PAID" | "FAILED";
-export type PaymentMethodKey = "VNPAY" | "VIETQR" | "INSTALLMENT" | "COD";
+export type PaymentMethodKey = "VNPAY" | "INSTALLMENT" | "COD";
 
 export const ORDER_STATUS_META: Record<
   OrderStatusKey,
@@ -64,7 +64,6 @@ export const PAYMENT_STATUS_META: Record<
 
 export const PAYMENT_METHOD_LABEL: Record<PaymentMethodKey, string> = {
   VNPAY: "VNPay",
-  VIETQR: "VietQR",
   INSTALLMENT: "Trả góp",
   COD: "COD",
 };

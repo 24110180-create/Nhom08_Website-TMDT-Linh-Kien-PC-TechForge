@@ -12,7 +12,7 @@
 | **Nguồn doanh thu** | Bán lẻ 8 linh kiện cốt lõi (`CPU`, `MAINBOARD`, `RAM`, `VGA`, `SSD`, `PSU`, `CASE`, `COOLER`) + bán chéo (cross-sell) 3 thiết bị ngoại vi (`MONITOR`, `KEYBOARD`, `MOUSE`). Biên lợi nhuận gộp tính trực tiếp từ `(unit_price - cost_price_snapshot) * quantity`. |
 | **Chuỗi giá trị — Thu hút (Acquisition)** | Technical SEO (`sitemap.xml`, `robots.txt`, JSON-LD `Product` / `AggregateRating` / `BreadcrumbList`), Landing Page chiến dịch UTM (`/campaign/[slug]`), link chia sẻ cấu hình PC (`/build-pc?share=<code>` — User-generated traffic). |
 | **Chuỗi giá trị — Tư vấn & Cấu hình (Consideration)** | Công cụ **Build PC tự động** kiểm tra 4 quy tắc tương thích thời gian thực, 1-Click Preset Builds (*Văn phòng ~13tr*, *Gaming 1080p ~22tr*, *Đồ họa 2K ~40tr*, *Hi-End 4K ~77tr*), xuất báo giá PDF ký số QR không cần đăng nhập. |
-| **Chuỗi giá trị — Chuyển đổi & Thanh toán (Conversion)** | Giỏ hàng DB + Voucher transaction-safe + Flash Sale Countdown + Bản đồ **Leaflet/OpenStreetMap** tính phí vận chuyển theo km (Haversine) + 4 cổng thanh toán (**VNPay Sandbox**, **VietQR động**, **Trả góp 3–12 tháng**, **COD**). |
+| **Chuỗi giá trị — Chuyển đổi & Thanh toán (Conversion)** | Giỏ hàng DB + Voucher transaction-safe + Flash Sale Countdown + Bản đồ **Leaflet/OpenStreetMap** tính phí vận chuyển theo km (Haversine) + 3 phương thức thanh toán (**VNPay Sandbox HMAC-SHA512**, **Trả góp 3–12 tháng**, **COD**). |
 | **Chuỗi giá trị — Giữ chân & Phân tích (Retention & BI)** | Email xác nhận đơn hàng & **Abandoned Cart Remarketing**, Verified Purchase Review (chỉ đơn `COMPLETED`), **Admin BI Dashboard** (Network co-purchase, Biên lợi nhuận, Phễu UTM, Geo-map, Security Ops). |
 
 ---
