@@ -24,6 +24,7 @@ import {
   MapPin,
   MessageSquare,
   Package,
+  Pencil,
   RefreshCw,
   RotateCcw,
   Save,
@@ -33,6 +34,7 @@ import {
   ShoppingCart,
   Star,
   Ticket,
+  Trash2,
   TrendingUp,
   User,
   Wallet,
@@ -40,6 +42,7 @@ import {
   X,
 } from "lucide-react";
 import { toast } from "sonner";
+import { EditBuildDialog } from "@/components/account/edit-build-dialog";
 import { CopyableCode } from "@/components/shared/copyable-code";
 import { ProductImage } from "@/components/shared/product-image";
 import {
@@ -243,6 +246,8 @@ export function AccountPortal({
   // Builds actions
   const [buildPdfId, setBuildPdfId] = useState<string | null>(null);
   const [buildCartId, setBuildCartId] = useState<string | null>(null);
+  const [editingBuild, setEditingBuild] = useState<BuildDTO | null>(null);
+  const [deletingBuildId, setDeletingBuildId] = useState<string | null>(null);
 
   // Vouchers filter
   const [voucherFilter, setVoucherFilter] = useState<"ALL" | "PERCENT" | "FIXED">("ALL");
@@ -523,6 +528,26 @@ export function AccountPortal({
     const url = `${origin}/build-pc?share=${encodeURIComponent(shareCode)}`;
     void navigator.clipboard?.writeText(url);
     toast.success("Đã sao chép link chia sẻ cấu hình PC!");
+  }
+
+  async function deleteSavedBuild(build: BuildDTO) {
+    setDeletingBuildId(build.id);
+    try {
+      const res = await fetch(`/api/build-pc/${encodeURIComponent(build.id)}`, {
+        method: "DELETE",
+        credentials: "include",
+      });
+      if (!res.ok) {
+        toast.error("Không thể xóa cấu hình này.");
+        return;
+      }
+      toast.success(`Đã xóa cấu hình "${build.name}".`);
+      router.refresh();
+    } catch {
+      toast.error("Lỗi kết nối máy chủ.");
+    } finally {
+      setDeletingBuildId(null);
+    }
   }
 
   async function saveProfile(e: React.FormEvent) {
@@ -1574,19 +1599,29 @@ export function AccountPortal({
                               </button>
                               <button
                                 type="button"
+                                onClick={() => setEditingBuild(b)}
+                                className="col-span-2 inline-flex h-8 items-center justify-center gap-1.5 rounded-lg border border-rose-200 bg-rose-50 text-xs font-bold text-[#E11D48] transition-colors hover:bg-rose-100"
+                              >
+                                <Pencil className="h-3.5 w-3.5" />
+                                Sửa / Đổi linh kiện
+                              </button>
+                              <button
+                                type="button"
                                 onClick={() => copyBuildShareLink(b.shareCode)}
                                 className="inline-flex h-8 items-center justify-center gap-1.5 rounded-lg border border-slate-200 bg-white text-xs font-semibold text-[#475569] hover:border-slate-400 hover:text-[#0F172A]"
                               >
                                 <Share2 className="h-3.5 w-3.5" />
                                 Copy link
                               </button>
-                              <Link
-                                href={`/build-pc?share=${encodeURIComponent(b.shareCode)}`}
-                                className="inline-flex h-8 items-center justify-center gap-1 rounded-lg bg-[#F8FAFC] border border-slate-200 text-xs font-semibold text-[#0F172A] hover:border-rose-300 hover:text-[#E11D48]"
+                              <button
+                                type="button"
+                                disabled={deletingBuildId === b.id}
+                                onClick={() => void deleteSavedBuild(b)}
+                                className="inline-flex h-8 items-center justify-center gap-1 rounded-lg border border-slate-200 bg-white text-xs font-semibold text-slate-500 hover:border-rose-300 hover:bg-rose-50 hover:text-[#E11D48] disabled:opacity-40"
                               >
-                                <Wrench className="h-3.5 w-3.5" />
-                                Mở Studio
-                              </Link>
+                                <Trash2 className="h-3.5 w-3.5" />
+                                {deletingBuildId === b.id ? "Đang xóa..." : "Xóa"}
+                              </button>
                             </div>
                           </div>
                         </article>
@@ -1923,6 +1958,16 @@ export function AccountPortal({
           </AnimatePresence>
         </div>
       </div>
+
+      {/* Edit / Swap Component Modal for Saved PC Builds */}
+      <EditBuildDialog
+        build={editingBuild}
+        onClose={() => setEditingBuild(null)}
+        onSaved={() => router.refresh()}
+        onBuyNow={(buyParam, buildId) => {
+          router.push(`/checkout?buy=${buyParam}&buildId=${encodeURIComponent(buildId)}`);
+        }}
+      />
 
       {/* Create RMA Radix Dialog Modal */}
       <Dialog.Root
