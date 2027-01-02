@@ -1046,13 +1046,107 @@ body {
 
 html.dark .precision-console {
   --pc-canvas: #0b0f17;
-  --pc-surface: #121826;
-  --pc-surface-subtle: #0e131e;
-  --pc-line: rgba(255, 255, 255, 0.09);
-  --pc-line-strong: rgba(255, 255, 255, 0.16);
+  --pc-surface: #111826;
+  --pc-surface-subtle: #161f30;
+  --pc-surface-elevated: #1c273c;
+  --pc-line: rgba(148, 163, 184, 0.2);
+  --pc-line-strong: rgba(148, 163, 184, 0.34);
   --pc-ink: #f1f5f9;
-  --pc-muted: #94a3b8;
+  --pc-muted: #9fb0c7;
   background: var(--pc-canvas) !important;
+  color: var(--pc-ink);
+}
+
+/* Dark-mode contrast fix inside 3 roles (fixes invisible #334155 tabs, muted rose/violet & nested chips) */
+html.dark .precision-console .bg-white,
+html.dark .precision-console .bg-white\/95,
+html.dark .precision-console .bg-white\/90 {
+  background-color: var(--pc-surface) !important;
+}
+
+html.dark .precision-console .bg-\[\#F8FAFC\],
+html.dark .precision-console .bg-slate-50,
+html.dark .precision-console .bg-slate-50\/70 {
+  background-color: var(--pc-surface-subtle) !important;
+}
+
+html.dark .precision-console .bg-slate-100,
+html.dark .precision-console .bg-slate-100\/80,
+html.dark .precision-console .bg-slate-200,
+html.dark .precision-console .bg-slate-200\/70 {
+  background-color: var(--pc-surface-elevated) !important;
+}
+
+html.dark .precision-console .text-\[\#0F172A\],
+html.dark .precision-console .text-slate-900,
+html.dark .precision-console .text-slate-800 {
+  color: #f8fafc !important;
+}
+
+html.dark .precision-console .text-\[\#334155\],
+html.dark .precision-console .text-slate-700 {
+  color: #dbe4f0 !important;
+}
+
+html.dark .precision-console .text-\[\#475569\],
+html.dark .precision-console .text-slate-600 {
+  color: #b4c2d6 !important;
+}
+
+html.dark .precision-console .text-slate-500,
+html.dark .precision-console .text-slate-400 {
+  color: #96a7bf !important;
+}
+
+html.dark .precision-console .text-\[\#E11D48\],
+html.dark .precision-console .text-\[\#e11d48\] {
+  color: #fb7185 !important;
+}
+
+html.dark .precision-console .text-violet-600,
+html.dark .precision-console .text-violet-700,
+html.dark .precision-console .text-violet-900 {
+  color: #c4b5fd !important;
+}
+
+html.dark .precision-console .text-amber-500 {
+  color: #fbbf24 !important;
+}
+
+html.dark .precision-console .bg-rose-50\/70 {
+  background-color: rgba(244, 63, 94, 0.16) !important;
+}
+
+html.dark .precision-console .border-\[\#E2E8F0\],
+html.dark .precision-console .border-slate-100,
+html.dark .precision-console .border-slate-200,
+html.dark .precision-console .border-slate-300 {
+  border-color: var(--pc-line) !important;
+}
+
+html.dark .precision-console button.bg-white,
+html.dark .precision-console a.bg-white {
+  background-color: var(--pc-surface-elevated) !important;
+  border-color: var(--pc-line-strong) !important;
+  color: #f1f5f9 !important;
+}
+
+html.dark .precision-console button.bg-white:hover,
+html.dark .precision-console a.bg-white:hover {
+  background-color: #24324c !important;
+}
+
+html.dark .precision-console input:not([type="checkbox"]):not([type="radio"]),
+html.dark .precision-console select,
+html.dark .precision-console textarea {
+  background-color: #0e1522 !important;
+  border-color: var(--pc-line-strong) !important;
+  color: #f1f5f9 !important;
+}
+
+html.dark .precision-console input::placeholder,
+html.dark .precision-console textarea::placeholder {
+  color: #8093ae !important;
 }
 
 /* Sharp 4px–6px radii (keeps rounded-full on round status dots, avatars & switches!) */

@@ -776,7 +776,7 @@ export function AccountPortal({
                       onClick={() => setTab(n.id)}
                       className={`relative flex shrink-0 items-center justify-between gap-2 rounded-[4px] px-3.5 py-2.5 text-left text-xs font-bold transition-colors ${
                         active
-                          ? "text-[#0F172A] bg-rose-50/70"
+                          ? "bg-rose-50/70 text-[#0F172A]"
                           : "text-[#475569] hover:bg-slate-100/80 hover:text-[#0F172A]"
                       }`}
                     >
