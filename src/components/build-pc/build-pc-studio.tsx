@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import * as Dialog from "@radix-ui/react-dialog";
 import {
   AlertTriangle,
   Bookmark,
@@ -14,7 +15,6 @@ import {
   RotateCcw,
   Search,
   Share2,
-  ShoppingCart,
   Sparkles,
   Trash2,
   X,
@@ -37,7 +37,6 @@ import { formatVnd } from "@/lib/security";
 import { CATEGORY_META } from "@/lib/specs-display";
 
 const DRAFT_STORAGE_KEY = "tf_pc_build_draft_v1";
-const LOCAL_CART_KEY = "tf_local_cart_v1";
 
 interface SelectedSlotItem {
   product: PublicProductDTO;
@@ -110,8 +109,9 @@ export function BuildPcStudio({
   const [exportingPdf, setExportingPdf] = useState(false);
   const [sharing, setSharing] = useState(false);
   const [saving, setSaving] = useState(false);
-  const [addingToCart, setAddingToCart] = useState(false);
   const [buyingNow, setBuyingNow] = useState(false);
+  const [saveDialogOpen, setSaveDialogOpen] = useState(false);
+  const [saveNameInput, setSaveNameInput] = useState(initialBuildName || "Cấu hình PC của tôi");
 
   // Tải draft từ localStorage nếu không có shareCode (hoãn vào microtask để tránh cascading render)
   useEffect(() => {
@@ -345,11 +345,22 @@ export function BuildPcStudio({
     }
   }
 
-  async function handleSaveToAccount() {
+  function openSaveDialog() {
+    if (selectedItemsList.length === 0) {
+      toast.error("Vui lòng chọn ít nhất 1 linh kiện trước khi lưu.");
+      return;
+    }
+    setSaveNameInput(buildName.trim() || "Cấu hình PC của tôi");
+    setSaveDialogOpen(true);
+  }
+
+  async function handleSaveToAccount(e?: React.FormEvent) {
+    e?.preventDefault();
     if (selectedItemsList.length === 0) {
       toast.error("Vui lòng chọn ít nhất 1 linh kiện.");
       return;
     }
+    const finalName = saveNameInput.trim() || buildName.trim() || "Cấu hình PC của tôi";
     setSaving(true);
     try {
       const res = await fetch("/api/build-pc", {
@@ -357,7 +368,7 @@ export function BuildPcStudio({
         headers: { "Content-Type": "application/json" },
         credentials: "include",
         body: JSON.stringify({
-          name: buildName,
+          name: finalName,
           saveToAccount: true,
           items: selectedItemsList.map((it) => ({
             productId: it.product.id,
@@ -367,6 +378,7 @@ export function BuildPcStudio({
       });
       if (res.status === 401) {
         toast.info("Vui lòng đăng nhập để lưu cấu hình — hệ thống đã giữ nguyên bản nháp.");
+        setSaveDialogOpen(false);
         router.push("/login?next=/build-pc");
         return;
       }
@@ -379,11 +391,18 @@ export function BuildPcStudio({
         toast.error(json.error ?? "Không thể lưu cấu hình.");
         return;
       }
+      setBuildName(finalName);
       setShareResult({
         code: json.data.shareCode,
         url: `${window.location.origin}${json.data.shareUrl}`,
       });
-      toast.success("Đã lưu cấu hình PC vào tài khoản của bạn!");
+      setSaveDialogOpen(false);
+      toast.success(`Đã lưu "${finalName}" vào Cấu hình PC!`, {
+        action: {
+          label: "Xem ngay",
+          onClick: () => router.push("/account?tab=builds"),
+        },
+      });
     } finally {
       setSaving(false);
     }
@@ -412,60 +431,6 @@ export function BuildPcStudio({
       router.push(`/checkout?buy=${buyParam}`);
     } finally {
       setBuyingNow(false);
-    }
-  }
-
-  async function handleAddAllToCart() {
-    if (selectedItemsList.length === 0 || addingToCart) {
-      if (selectedItemsList.length === 0) toast.error("Chưa có linh kiện nào để thêm vào giỏ.");
-      return;
-    }
-    setAddingToCart(true);
-    try {
-      const payloadItems = selectedItemsList.map((it) => ({
-        productId: it.product.id,
-        quantity: it.quantity,
-      }));
-
-      // Lưu cấu hình vào giỏ để dành — KHÔNG ép chuyển sang thanh toán ngay!
-      const res = await fetch("/api/cart", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        credentials: "include",
-        body: JSON.stringify({ items: payloadItems }),
-      });
-
-      if (res.status === 401) {
-        const raw = localStorage.getItem(LOCAL_CART_KEY);
-        const localCart = raw
-          ? (JSON.parse(raw) as Array<{ productId: string; quantity: number }>)
-          : [];
-        const map = new Map(localCart.map((c) => [c.productId, c.quantity]));
-        for (const it of payloadItems) {
-          map.set(it.productId, (map.get(it.productId) ?? 0) + it.quantity);
-        }
-        localStorage.setItem(
-          LOCAL_CART_KEY,
-          JSON.stringify(
-            Array.from(map.entries()).map(([productId, quantity]) => ({ productId, quantity })),
-          ),
-        );
-        toast.info("Đã giữ tạm bộ PC vào giỏ. Đăng nhập để đồng bộ nhé!");
-        return;
-      }
-
-      if (!res.ok) {
-        toast.error("Không thể thêm cấu hình vào Giỏ hàng.");
-        return;
-      }
-
-      localStorage.removeItem(LOCAL_CART_KEY);
-      window.dispatchEvent(new Event("tf-cart-updated"));
-      toast.success(`Đã thêm ${selectedItemsList.length} linh kiện vào Giỏ hàng để dành!`);
-    } catch {
-      toast.error("Không thể thêm vào giỏ hàng.");
-    } finally {
-      setAddingToCart(false);
     }
   }
 
@@ -846,12 +811,12 @@ export function BuildPcStudio({
 
               <button
                 type="button"
-                onClick={handleAddAllToCart}
-                disabled={addingToCart || selectedItemsList.length === 0}
-                className="flex w-full items-center justify-center gap-2 rounded-lg border border-rose-200 bg-rose-50 px-4 py-2.5 text-xs font-bold text-[#E11D48] transition-all hover:bg-rose-100 disabled:opacity-45 active:scale-95"
+                onClick={openSaveDialog}
+                disabled={saving || selectedItemsList.length === 0}
+                className="flex w-full items-center justify-center gap-2 rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-xs font-bold text-emerald-800 transition-all hover:bg-emerald-100 disabled:opacity-45 active:scale-95"
               >
-                <ShoppingCart className="h-3.5 w-3.5" />
-                {addingToCart ? "Đang thêm..." : "Thêm vào Giỏ hàng để đó"}
+                <Bookmark className="h-4 w-4 text-emerald-600" />
+                {saving ? "Đang lưu..." : "Lưu vào Cấu hình PC (Đặt tên)"}
               </button>
 
               <div className="grid grid-cols-2 gap-2">
@@ -874,16 +839,13 @@ export function BuildPcStudio({
                   {sharing ? "Đang tạo..." : "Chia sẻ link"}
                 </button>
               </div>
-
-              <button
-                type="button"
-                onClick={handleSaveToAccount}
-                disabled={saving || selectedItemsList.length === 0}
-                className="flex w-full items-center justify-center gap-1.5 rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] px-3 py-2 text-xs font-semibold text-[#0F172A] transition-all hover:border-emerald-400 hover:bg-emerald-50 disabled:opacity-45"
-              >
-                <Bookmark className="h-3.5 w-3.5 text-[#10B981]" />
-                {saving ? "Đang lưu..." : "Lưu cấu hình vào tài khoản"}
-              </button>
+              <p className="text-center text-[10.5px] text-[#475569]">
+                Lưu thành 1 gói gọn gàng tại{" "}
+                <Link href="/account?tab=builds" className="font-bold text-[#E11D48] hover:underline">
+                  Cấu hình PC đã lưu
+                </Link>{" "}
+                — không làm rối giỏ hàng.
+              </p>
             </div>
           </div>
         </aside>
@@ -1037,6 +999,85 @@ export function BuildPcStudio({
           </div>
         </div>
       )}
+      {/* Save PC Build Name Modal */}
+      <Dialog.Root open={saveDialogOpen} onOpenChange={setSaveDialogOpen}>
+        <Dialog.Portal>
+          <Dialog.Overlay className="fixed inset-0 z-[70] bg-slate-950/60 backdrop-blur-xs" />
+          <Dialog.Content className="fixed top-1/2 left-1/2 z-[80] w-[94vw] max-w-md -translate-x-1/2 -translate-y-1/2 rounded-2xl bg-white p-5 shadow-2xl outline-none ring-1 ring-slate-200">
+            <div className="flex items-start justify-between gap-3 border-b border-slate-100 pb-3">
+              <div>
+                <Dialog.Title className="flex items-center gap-2 text-base font-extrabold text-[#0F172A]">
+                  <Bookmark className="h-4 w-4 text-emerald-600" />
+                  Lưu vào Cấu hình PC
+                </Dialog.Title>
+                <Dialog.Description className="mt-0.5 text-xs text-[#475569]">
+                  Đặt tên dễ nhớ để quản lý, đổi từng linh kiện hoặc đặt mua trọn bộ sau này.
+                </Dialog.Description>
+              </div>
+              <Dialog.Close className="flex h-8 w-8 items-center justify-center rounded-lg text-slate-400 hover:bg-slate-100 hover:text-[#0F172A]">
+                <X className="h-4 w-4" />
+              </Dialog.Close>
+            </div>
+
+            <form onSubmit={(e) => void handleSaveToAccount(e)} className="mt-4 space-y-4 text-xs">
+              <div>
+                <label
+                  htmlFor="save-build-name-input"
+                  className="mb-1.5 block font-bold text-[#475569]"
+                >
+                  Tên cấu hình PC
+                </label>
+                <input
+                  id="save-build-name-input"
+                  autoFocus
+                  required
+                  minLength={2}
+                  maxLength={120}
+                  value={saveNameInput}
+                  onChange={(e) => setSaveNameInput(e.target.value)}
+                  placeholder="Ví dụ: PC Gaming 2K 35 triệu, Máy đồ họa văn phòng..."
+                  className="h-10 w-full rounded-xl border border-slate-200 bg-[#F8FAFC] px-3 text-sm font-semibold text-[#0F172A] outline-none focus:border-[#E11D48] focus:bg-white"
+                />
+              </div>
+
+              <div className="grid grid-cols-3 gap-2 rounded-xl bg-[#F8FAFC] p-3 text-center ring-1 ring-slate-100">
+                <div>
+                  <span className="block text-[10px] text-[#475569]">Linh kiện</span>
+                  <strong className="font-mono text-sm font-extrabold text-[#0F172A]">
+                    {selectedItemsList.length} món
+                  </strong>
+                </div>
+                <div>
+                  <span className="block text-[10px] text-[#475569]">Công suất</span>
+                  <strong className="font-mono text-sm font-extrabold text-[#0F172A]">
+                    {evaluation.estimatedTdp}W
+                  </strong>
+                </div>
+                <div>
+                  <span className="block text-[10px] text-[#475569]">Tổng tiền</span>
+                  <strong className="font-mono text-sm font-extrabold text-[#E11D48]">
+                    {formatVnd(evaluation.totalPrice)}
+                  </strong>
+                </div>
+              </div>
+
+              <div className="flex justify-end gap-2 pt-1">
+                <Dialog.Close className="h-9 rounded-xl border border-slate-200 px-4 font-semibold text-slate-700 hover:bg-slate-50">
+                  Hủy
+                </Dialog.Close>
+                <button
+                  type="submit"
+                  disabled={saving}
+                  className="inline-flex h-9 items-center gap-1.5 rounded-xl bg-[#E11D48] px-4 font-bold text-white hover:bg-[#BE123C] disabled:opacity-50"
+                >
+                  <Bookmark className="h-3.5 w-3.5" />
+                  {saving ? "Đang lưu..." : "Xác nhận lưu"}
+                </button>
+              </div>
+            </form>
+          </Dialog.Content>
+        </Dialog.Portal>
+      </Dialog.Root>
     </div>
   );
 }

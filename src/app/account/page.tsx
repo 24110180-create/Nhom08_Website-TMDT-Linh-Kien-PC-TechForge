@@ -5,8 +5,18 @@ import { AccountPortal } from "@/components/account/account-portal";
 import { getSessionUser } from "@/lib/auth";
 import prisma from "@/lib/prisma";
 
-async function AccountContent() {
+async function AccountContent({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
   await connection();
+  const sp = await searchParams;
+  const tabRaw = typeof sp.tab === "string" ? sp.tab : "";
+  const initialTab =
+    tabRaw === "builds" || tabRaw === "vouchers" || tabRaw === "profile"
+      ? tabRaw
+      : "orders";
   const user = await getSessionUser();
   if (!user) redirect("/login?next=/account");
 
@@ -115,6 +125,7 @@ async function AccountContent() {
 
   return (
     <AccountPortal
+      initialTab={initialTab}
       user={{
         id: user.id,
         fullName: user.fullName,
@@ -221,11 +232,15 @@ async function AccountContent() {
   );
 }
 
-export default function AccountPage() {
+export default function AccountPage({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
   return (
     <div className="mx-auto w-full max-w-[1600px] space-y-5 px-3 py-6 sm:px-5 lg:px-6">
       <Suspense fallback={<div className="h-96 animate-pulse rounded-2xl bg-white" />}>
-        <AccountContent />
+        <AccountContent searchParams={searchParams} />
       </Suspense>
     </div>
   );

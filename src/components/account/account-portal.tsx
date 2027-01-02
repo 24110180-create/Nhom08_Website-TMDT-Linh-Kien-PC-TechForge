@@ -207,6 +207,7 @@ const ORDER_STATUS_TABS: Array<{ key: OrderFilterKey; label: string }> = [
 ];
 
 export function AccountPortal({
+  initialTab = "orders",
   user,
   stats,
   orders,
@@ -214,6 +215,7 @@ export function AccountPortal({
   vouchers,
   returns,
 }: {
+  initialTab?: AccountTab;
   user: {
     id: string;
     fullName: string;
@@ -233,7 +235,7 @@ export function AccountPortal({
   returns: ReturnRequestDTO[];
 }) {
   const router = useRouter();
-  const [tab, setTab] = useState<AccountTab>("orders");
+  const [tab, setTab] = useState<AccountTab>(initialTab);
 
   // Orders filter / search / expand / pagination
   const [statusFilter, setStatusFilter] = useState<OrderFilterKey>("ALL");
