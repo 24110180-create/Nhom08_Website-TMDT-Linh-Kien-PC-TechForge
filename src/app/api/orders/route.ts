@@ -28,7 +28,7 @@ const createOrderSchema = z.object({
   province: z.string().trim().min(2).max(120),
   lat: z.number().min(-90).max(90),
   lng: z.number().min(-180).max(180),
-  paymentMethod: z.enum(["VNPAY", "VIETQR", "INSTALLMENT", "COD"]),
+  paymentMethod: z.enum(["VNPAY", "INSTALLMENT", "COD"]),
   installmentMonths: z.union([z.literal(3), z.literal(6), z.literal(9), z.literal(12)]).optional(),
   voucherCode: z.string().trim().max(50).optional().nullable(),
   pcBuildId: z.string().optional().nullable(),

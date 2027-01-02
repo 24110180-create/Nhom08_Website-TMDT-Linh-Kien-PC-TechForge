@@ -12,7 +12,8 @@ export async function GET(request: NextRequest) {
 
   const txnRef = params.vnp_TxnRef ?? "";
   const responseCode = params.vnp_ResponseCode ?? "99";
-  const isSim = params.sim === "success" || params.sim === "fail";
+  const allowSimulator = process.env.ALLOW_PAYMENT_SIMULATOR === "true";
+  const isSim = allowSimulator && (params.sim === "success" || params.sim === "fail");
 
   const payment = txnRef
     ? await prisma.payment.findUnique({
@@ -25,7 +26,14 @@ export async function GET(request: NextRequest) {
     return NextResponse.redirect(`${baseUrl}/checkout?paymentStatus=not_found`);
   }
 
-  // Nếu không phải Internal Sandbox Simulator thì bắt buộc xác minh HMAC-SHA512
+  // Chặn ghi đè đơn đã thanh toán thành công (idempotency)
+  if (payment.paymentStatus === "PAID") {
+    return NextResponse.redirect(
+      `${baseUrl}/checkout?order=${encodeURIComponent(payment.order.orderCode)}&paymentStatus=success`,
+    );
+  }
+
+  // Bắt buộc xác minh HMAC-SHA512 và đối chiếu số tiền (chỉ bỏ qua khi ALLOW_PAYMENT_SIMULATOR=true)
   if (!isSim) {
     const check = verifyVnpaySignature(params);
     if (!check.isValid) {
@@ -36,6 +44,22 @@ export async function GET(request: NextRequest) {
         request,
         status: "FAILURE",
         details: `Sai chữ ký HMAC-SHA512 cho giao dịch ${txnRef} (đơn ${payment.order.orderCode}).`,
+      });
+      return NextResponse.redirect(
+        `${baseUrl}/checkout?order=${encodeURIComponent(payment.order.orderCode)}&paymentStatus=invalid_signature`,
+      );
+    }
+
+    const expectedAmount = Math.round(Number(payment.order.totalAmount) * 100);
+    const receivedAmount = Number(params.vnp_Amount);
+    if (!Number.isFinite(receivedAmount) || receivedAmount !== expectedAmount) {
+      await recordAuditLog({
+        userId: payment.order.userId,
+        action: "VNPAY_AMOUNT_MISMATCH",
+        targetResource: "/api/payments/vnpay/return",
+        request,
+        status: "FAILURE",
+        details: `Lệch số tiền đơn ${payment.order.orderCode}: nhận ${params.vnp_Amount}, thực tế ${expectedAmount}.`,
       });
       return NextResponse.redirect(
         `${baseUrl}/checkout?order=${encodeURIComponent(payment.order.orderCode)}&paymentStatus=invalid_signature`,

@@ -257,7 +257,7 @@ export default function HomePage() {
             icon: CreditCard,
             color: "text-blue-600 bg-blue-50",
             title: "Thanh toán đa kênh",
-            desc: "VNPay Sandbox, VietQR động & Trả góp",
+            desc: "VNPay Sandbox, Trả góp & COD",
           },
           {
             icon: MapPin,

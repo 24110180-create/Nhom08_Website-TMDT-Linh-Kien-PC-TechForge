@@ -50,7 +50,10 @@ export function createVnpayPaymentUrl(input: {
     vnp_OrderType: "other",
     vnp_Amount: String(Math.round(input.amountVnd) * 100),
     vnp_ReturnUrl: input.returnUrl,
-    vnp_IpAddr: input.ipAddress || "127.0.0.1",
+    vnp_IpAddr:
+      !input.ipAddress || input.ipAddress === "::1" || input.ipAddress.startsWith("::")
+        ? "127.0.0.1"
+        : input.ipAddress,
     vnp_CreateDate: formatVnpDate(new Date()),
   };
 

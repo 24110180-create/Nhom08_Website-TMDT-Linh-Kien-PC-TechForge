@@ -64,14 +64,20 @@ export async function POST(request: NextRequest) {
       });
     }
 
-    // URL giả lập để demo nhanh khi không truy cập được cổng VNPay thật
-    const simulatorSuccessUrl = `${returnUrl}?vnp_TxnRef=${encodeURIComponent(txnRef)}&vnp_ResponseCode=00&vnp_Amount=${Math.round(Number(order.totalAmount) * 100)}&sim=success`;
-    const simulatorFailUrl = `${returnUrl}?vnp_TxnRef=${encodeURIComponent(txnRef)}&vnp_ResponseCode=24&vnp_Amount=${Math.round(Number(order.totalAmount) * 100)}&sim=fail`;
+    // Chỉ bật đường giả lập dự phòng khi chủ động đặt ALLOW_PAYMENT_SIMULATOR=true trong .env
+    const simulatorEnabled = process.env.ALLOW_PAYMENT_SIMULATOR === "true";
+    const simulatorSuccessUrl = simulatorEnabled
+      ? `${returnUrl}?vnp_TxnRef=${encodeURIComponent(txnRef)}&vnp_ResponseCode=00&vnp_Amount=${Math.round(Number(order.totalAmount) * 100)}&sim=success`
+      : null;
+    const simulatorFailUrl = simulatorEnabled
+      ? `${returnUrl}?vnp_TxnRef=${encodeURIComponent(txnRef)}&vnp_ResponseCode=24&vnp_Amount=${Math.round(Number(order.totalAmount) * 100)}&sim=fail`
+      : null;
 
     return apiSuccess({
       paymentUrl: url,
       txnRef,
       isDevSandbox,
+      simulatorEnabled,
       simulatorSuccessUrl,
       simulatorFailUrl,
     });

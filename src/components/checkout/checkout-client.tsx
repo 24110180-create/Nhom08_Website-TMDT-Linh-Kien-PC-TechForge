@@ -10,7 +10,6 @@ import {
   FileDown,
   Lock,
   MapPin,
-  QrCode,
   ShieldAlert,
   Tag,
   Truck,
@@ -45,7 +44,7 @@ interface CreatedOrderInfo {
   orderCode: string;
   status: string;
   totalAmount: number;
-  paymentMethod: "VNPAY" | "VIETQR" | "INSTALLMENT" | "COD";
+  paymentMethod: "VNPAY" | "INSTALLMENT" | "COD";
   paymentStatus: string;
   monthlyPayment?: number | null;
   installmentMonths?: number | null;
@@ -77,15 +76,17 @@ export function CheckoutClient({
   const [appliedVoucher, setAppliedVoucher] = useState<string | null>(null);
   const [discountAmount, setDiscountAmount] = useState(0);
 
-  const [paymentMethod, setPaymentMethod] = useState<"VNPAY" | "VIETQR" | "INSTALLMENT" | "COD">("VNPAY");
+  const [paymentMethod, setPaymentMethod] = useState<"VNPAY" | "INSTALLMENT" | "COD">("VNPAY");
   const [installmentMonths, setInstallmentMonths] = useState<3 | 6 | 9 | 12>(6);
   const [submitting, setSubmitting] = useState(false);
 
   const [createdOrder, setCreatedOrder] = useState<CreatedOrderInfo | null>(null);
   const [vnpayUrls, setVnpayUrls] = useState<{
     paymentUrl: string;
-    simulatorSuccessUrl: string;
-    simulatorFailUrl: string;
+    isDevSandbox: boolean;
+    simulatorEnabled: boolean;
+    simulatorSuccessUrl: string | null;
+    simulatorFailUrl: string | null;
   } | null>(null);
   const [downloadingPdf, setDownloadingPdf] = useState(false);
 
@@ -183,7 +184,7 @@ export function CheckoutClient({
             status: string;
             totalAmount: number;
             payment: {
-              paymentMethod: "VNPAY" | "VIETQR" | "INSTALLMENT" | "COD";
+              paymentMethod: "VNPAY" | "INSTALLMENT" | "COD";
               paymentStatus: string;
               monthlyPayment: number | null;
               installmentMonths: number | null;
@@ -220,8 +221,10 @@ export function CheckoutClient({
           success: boolean;
           data?: {
             paymentUrl: string;
-            simulatorSuccessUrl: string;
-            simulatorFailUrl: string;
+            isDevSandbox: boolean;
+            simulatorEnabled: boolean;
+            simulatorSuccessUrl: string | null;
+            simulatorFailUrl: string | null;
           };
         };
         if (payRes.ok && payJson.success && payJson.data) {
@@ -231,20 +234,6 @@ export function CheckoutClient({
       toast.success(`Đã tạo đơn hàng #${o.orderCode}!`);
     } finally {
       setSubmitting(false);
-    }
-  }
-
-  async function confirmVietQr() {
-    if (!createdOrder) return;
-    const res = await fetch("/api/payments/vietqr/confirm", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      credentials: "include",
-      body: JSON.stringify({ orderId: createdOrder.id }),
-    });
-    if (res.ok) {
-      setCreatedOrder({ ...createdOrder, paymentStatus: "PAID", status: "CONFIRMED" });
-      toast.success("Đã xác nhận thanh toán VietQR mô phỏng!");
     }
   }
 
@@ -330,7 +319,6 @@ export function CheckoutClient({
   }
 
   if (createdOrder) {
-    const vietQrImg = `https://img.vietqr.io/image/VCB-0123456789-compact2.png?amount=${Math.round(createdOrder.totalAmount)}&addInfo=${encodeURIComponent(createdOrder.orderCode)}&accountName=TECHFORGE%20PC`;
     return (
       <div className="mx-auto max-w-2xl space-y-5 rounded-2xl border border-[#E2E8F0] bg-white p-6 shadow-sm sm:p-8">
         <div className="flex items-center gap-3">
@@ -352,57 +340,54 @@ export function CheckoutClient({
         {/* VNPay Sandbox Actions */}
         {createdOrder.paymentMethod === "VNPAY" && vnpayUrls && (
           <div className="space-y-3 rounded-xl border border-blue-200 bg-blue-50/70 p-4">
-            <p className="text-xs font-extrabold text-blue-900">
-              Cổng thanh toán VNPay Sandbox (đã ký HMAC-SHA512)
-            </p>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <p className="text-xs font-extrabold text-blue-900">
+                Cổng thanh toán VNPay Sandbox (ký số HMAC-SHA512)
+              </p>
+              <span
+                className={`rounded-full px-2.5 py-0.5 text-[10px] font-bold ${
+                  vnpayUrls.isDevSandbox
+                    ? "bg-amber-100 text-amber-800"
+                    : "bg-emerald-100 text-emerald-800"
+                }`}
+              >
+                {vnpayUrls.isDevSandbox ? "Chưa gắn key thật trong .env" : "Đã kết nối VNPay Sandbox thật"}
+              </span>
+            </div>
             <div className="flex flex-wrap gap-2">
               <a
-                href={vnpayUrls.simulatorSuccessUrl}
-                className="inline-flex items-center gap-1.5 rounded-lg bg-[#10B981] px-4 py-2 text-xs font-bold text-white hover:bg-emerald-700"
-              >
-                <CheckCircle2 className="h-3.5 w-3.5" />
-                Mô phỏng Thanh toán THÀNH CÔNG
-              </a>
-              <a
-                href={vnpayUrls.simulatorFailUrl}
-                className="inline-flex items-center gap-1.5 rounded-lg bg-[#E11D48] px-4 py-2 text-xs font-bold text-white hover:bg-[#BE123C]"
-              >
-                <ShieldAlert className="h-3.5 w-3.5" />
-                Mô phỏng THẤT BẠI
-              </a>
-              <a
                 href={vnpayUrls.paymentUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 rounded-lg border border-blue-300 bg-white px-4 py-2 text-xs font-bold text-blue-700 hover:bg-blue-50"
+                className="inline-flex items-center gap-1.5 rounded-lg bg-blue-600 px-4 py-2 text-xs font-bold text-white hover:bg-blue-700"
               >
-                Mở URL Sandbox thật
+                Thanh toán qua VNPay Sandbox
                 <ExternalLink className="h-3.5 w-3.5" />
               </a>
+              {vnpayUrls.simulatorEnabled &&
+                vnpayUrls.simulatorSuccessUrl &&
+                vnpayUrls.simulatorFailUrl && (
+                  <>
+                    <a
+                      href={vnpayUrls.simulatorSuccessUrl}
+                      className="inline-flex items-center gap-1.5 rounded-lg bg-[#10B981] px-4 py-2 text-xs font-bold text-white hover:bg-emerald-700"
+                    >
+                      <CheckCircle2 className="h-3.5 w-3.5" />
+                      Dự phòng: Mô phỏng THÀNH CÔNG
+                    </a>
+                    <a
+                      href={vnpayUrls.simulatorFailUrl}
+                      className="inline-flex items-center gap-1.5 rounded-lg bg-[#E11D48] px-4 py-2 text-xs font-bold text-white hover:bg-[#BE123C]"
+                    >
+                      <ShieldAlert className="h-3.5 w-3.5" />
+                      Dự phòng: Mô phỏng THẤT BẠI
+                    </a>
+                  </>
+                )}
             </div>
-          </div>
-        )}
-
-        {/* VietQR động */}
-        {createdOrder.paymentMethod === "VIETQR" && createdOrder.paymentStatus !== "PAID" && (
-          <div className="flex flex-col items-center gap-3 rounded-xl border border-emerald-200 bg-emerald-50/50 p-4 text-center">
-            <p className="inline-flex items-center gap-1.5 text-xs font-extrabold text-emerald-900">
-              <QrCode className="h-4 w-4" />
-              Quét mã VietQR động ({formatVnd(createdOrder.totalAmount)} · ND: {createdOrder.orderCode})
-            </p>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src={vietQrImg}
-              alt={`Mã VietQR thanh toán đơn ${createdOrder.orderCode}`}
-              className="h-56 w-auto rounded-lg border border-emerald-200 bg-white p-2"
-            />
-            <button
-              type="button"
-              onClick={confirmVietQr}
-              className="rounded-lg bg-[#10B981] px-5 py-2 text-xs font-bold text-white hover:bg-emerald-700"
-            >
-              Xác nhận đã chuyển khoản (Demo)
-            </button>
+            {!vnpayUrls.isDevSandbox && (
+              <p className="text-[11px] text-blue-800">
+                Chọn <strong>Thẻ nội địa &amp; Tài khoản ngân hàng → NCB</strong> để thanh toán bằng thẻ test (không trừ tiền thật).
+              </p>
+            )}
           </div>
         )}
 
@@ -532,10 +517,9 @@ export function CheckoutClient({
             </h2>
           </div>
 
-          <div className="grid gap-3 sm:grid-cols-2">
+          <div className="grid gap-3 sm:grid-cols-3">
             {[
-              { id: "VNPAY" as const, title: "VNPay Sandbox", desc: "Ký HMAC-SHA512 + Simulator demo" },
-              { id: "VIETQR" as const, title: "VietQR động", desc: "QR tự điền số tiền & mã đơn" },
+              { id: "VNPAY" as const, title: "VNPay Sandbox", desc: "Ký số HMAC-SHA512 · Thẻ test NCB" },
               { id: "INSTALLMENT" as const, title: "Trả góp mô phỏng", desc: "Kỳ hạn 3 / 6 / 9 / 12 tháng" },
               { id: "COD" as const, title: "Thanh toán khi nhận hàng", desc: "Kiểm tra hàng trước khi trả tiền" },
             ].map((m) => (

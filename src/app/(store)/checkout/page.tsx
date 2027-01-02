@@ -4,7 +4,7 @@ import { CheckoutClient } from "@/components/checkout/checkout-client";
 import { CheckoutStepper } from "@/components/checkout/checkout-stepper";
 
 export const metadata: Metadata = {
-  title: "Thanh toán — Leaflet Map, VNPay, VietQR & Trả góp",
+  title: "Thanh toán — Leaflet Map, VNPay Sandbox & Trả góp",
   description: "Tính phí vận chuyển theo khoảng cách thực tế qua Leaflet Map và thanh toán điện tử an toàn.",
 };
 
