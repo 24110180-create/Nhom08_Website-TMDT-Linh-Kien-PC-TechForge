@@ -131,8 +131,10 @@ export async function POST(request: NextRequest) {
     );
 
     const shareCode = generateShareCode();
-    const utmSource = request.cookies.get("tf_utm_source")?.value || null;
-    const utmCampaign = request.cookies.get("tf_utm_campaign")?.value || null;
+    const utmSource =
+      request.cookies.get("tf_utm_source")?.value?.trim().toLowerCase() || null;
+    const utmCampaign =
+      request.cookies.get("tf_utm_campaign")?.value?.trim().toLowerCase() || null;
 
     const buildName = sanitizeText(
       parsed.data.name || `Cấu hình ${evaluation.segment} (${shareCode})`,

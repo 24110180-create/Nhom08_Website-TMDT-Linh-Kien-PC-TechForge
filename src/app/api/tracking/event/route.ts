@@ -23,6 +23,17 @@ const eventSchema = z.object({
   deviceType: z.enum(["Desktop", "Mobile"]).optional(),
 });
 
+function normalizeUtmValue(raw: string | null | undefined, maxLen = 100): string | null {
+  if (!raw) return null;
+  const cleaned = raw
+    .trim()
+    .toLowerCase()
+    .replace(/[^a-z0-9_.\-\s]/g, "")
+    .replace(/\s+/g, "_")
+    .slice(0, maxLen);
+  return cleaned.length > 0 ? cleaned : null;
+}
+
 export async function POST(request: NextRequest) {
   try {
     const body = await request.json().catch(() => null);
@@ -39,11 +50,15 @@ export async function POST(request: NextRequest) {
       (/Mobile|Android|iPhone|iPad/i.test(ua) ? "Mobile" : "Desktop");
 
     const utmSource =
-      parsed.data.utmSource || request.cookies.get("tf_utm_source")?.value || "direct";
+      normalizeUtmValue(parsed.data.utmSource) ||
+      normalizeUtmValue(request.cookies.get("tf_utm_source")?.value) ||
+      "direct";
     const utmMedium =
-      parsed.data.utmMedium || request.cookies.get("tf_utm_medium")?.value || null;
+      normalizeUtmValue(parsed.data.utmMedium) ||
+      normalizeUtmValue(request.cookies.get("tf_utm_medium")?.value);
     const utmCampaign =
-      parsed.data.utmCampaign || request.cookies.get("tf_utm_campaign")?.value || null;
+      normalizeUtmValue(parsed.data.utmCampaign, 120) ||
+      normalizeUtmValue(request.cookies.get("tf_utm_campaign")?.value, 120);
 
     const event = await prisma.eventLog.create({
       data: {

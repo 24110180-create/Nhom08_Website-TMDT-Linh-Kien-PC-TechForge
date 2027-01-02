@@ -25,6 +25,16 @@ function setUtmCookie(name: string, val: string) {
   document.cookie = `${name}=${encodeURIComponent(val)}; Path=/; Max-Age=${60 * 60 * 24 * 7}; SameSite=Lax`;
 }
 
+function clearUtmCookie(name: string) {
+  document.cookie = `${name}=; Path=/; Max-Age=0; SameSite=Lax`;
+}
+
+function normalizeUtm(raw: string | null): string | null {
+  if (!raw) return null;
+  const cleaned = raw.trim().toLowerCase().slice(0, 100);
+  return cleaned.length > 0 ? cleaned : null;
+}
+
 export function trackClientEvent(
   eventType:
     | "page_view"
@@ -62,13 +72,22 @@ export function TrackingProvider() {
     // Không track các trang quản trị nội bộ
     if (pathname.startsWith("/admin")) return;
 
-    const utmSource = searchParams.get("utm_source");
-    const utmMedium = searchParams.get("utm_medium");
-    const utmCampaign = searchParams.get("utm_campaign");
+    const utmSource = normalizeUtm(searchParams.get("utm_source"));
+    const utmMedium = normalizeUtm(searchParams.get("utm_medium"));
+    const utmCampaign = normalizeUtm(searchParams.get("utm_campaign"));
 
-    if (utmSource) setUtmCookie("tf_utm_source", utmSource.toLowerCase());
-    if (utmMedium) setUtmCookie("tf_utm_medium", utmMedium.toLowerCase());
-    if (utmCampaign) setUtmCookie("tf_utm_campaign", utmCampaign.toLowerCase());
+    // Khi URL có bất kỳ tham số UTM mới nào, thay thế nguyên bộ 3 cookie
+    // để tránh dữ liệu chiến dịch cũ (last-touch) dính sang nguồn mới.
+    if (utmSource || utmMedium || utmCampaign) {
+      if (utmSource) setUtmCookie("tf_utm_source", utmSource);
+      else clearUtmCookie("tf_utm_source");
+
+      if (utmMedium) setUtmCookie("tf_utm_medium", utmMedium);
+      else clearUtmCookie("tf_utm_medium");
+
+      if (utmCampaign) setUtmCookie("tf_utm_campaign", utmCampaign);
+      else clearUtmCookie("tf_utm_campaign");
+    }
 
     trackClientEvent("page_view");
 

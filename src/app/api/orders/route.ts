@@ -126,9 +126,12 @@ export async function POST(request: NextRequest) {
     }
 
     const now = new Date();
-    const utmSource = request.cookies.get("tf_utm_source")?.value || "direct";
-    const utmMedium = request.cookies.get("tf_utm_medium")?.value || null;
-    const utmCampaign = request.cookies.get("tf_utm_campaign")?.value || null;
+    const utmSource =
+      request.cookies.get("tf_utm_source")?.value?.trim().toLowerCase() || "direct";
+    const utmMedium =
+      request.cookies.get("tf_utm_medium")?.value?.trim().toLowerCase() || null;
+    const utmCampaign =
+      request.cookies.get("tf_utm_campaign")?.value?.trim().toLowerCase() || null;
     const sessionId = request.cookies.get("tf_session_id")?.value || `ord_${user.id.slice(-8)}`;
     const ip = getClientIp(request);
 
